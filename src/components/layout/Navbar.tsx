@@ -1,0 +1,88 @@
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { Menu, X } from "lucide-react";
+
+const navItems = [
+  { name: "Chi Sono", href: "/chi-sono" },
+  { name: "Portfolio", href: "/portfolio" },
+  { name: "Film", href: "/film" },
+  { name: "Event", href: "/event" },
+  { name: "Contatti", href: "/contatti" },
+];
+
+export function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <header
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-in-out",
+        isScrolled ? "bg-white/95 backdrop-blur-sm py-4 shadow-sm" : "bg-transparent py-8"
+      )}
+    >
+      <div className="container mx-auto px-6 flex justify-between items-center">
+        <Link href="/" className="z-50 relative group">
+          <span className={cn(
+            "font-serif text-2xl tracking-widest font-medium uppercase transition-colors duration-500",
+            isScrolled || mobileMenuOpen ? "text-stone-900" : "text-white"
+          )}>
+            Federqua
+          </span>
+        </Link>
+
+        <nav className="hidden md:flex gap-10 items-center">
+          {navItems.map((item) => (
+            <Link
+              key={item.name}
+              href={item.href}
+              className={cn(
+                "text-xs tracking-widest uppercase font-medium transition-all duration-500 relative group",
+                isScrolled ? "text-stone-800 hover:text-black" : "text-white/90 hover:text-white"
+              )}
+            >
+              {item.name}
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-px bg-current transition-all duration-500 ease-out group-hover:w-full opacity-50" />
+            </Link>
+          ))}
+        </nav>
+
+        <button
+          className="md:hidden z-50 p-2"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        >
+          {mobileMenuOpen ? (
+            <X className="w-6 h-6 text-stone-900" />
+          ) : (
+            <Menu className={cn("w-6 h-6", isScrolled ? "text-stone-900" : "text-white")} />
+          )}
+        </button>
+
+        <div className={cn(
+          "fixed inset-0 bg-white z-40 flex flex-col items-center justify-center gap-8 transition-all duration-700 ease-in-out md:hidden",
+          mobileMenuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
+        )}>
+          {navItems.map((item) => (
+            <Link
+              key={item.name}
+              href={item.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="font-serif text-4xl text-stone-900 hover:italic transition-all duration-300"
+            >
+              {item.name}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </header>
+  );
+}
