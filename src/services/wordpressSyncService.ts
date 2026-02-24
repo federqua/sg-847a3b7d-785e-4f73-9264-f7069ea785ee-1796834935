@@ -1,22 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 // Definiamo i tipi manualmente
-export interface WordPressArticle {
-  id: string;
-  wp_id: number;
-  slug: string;
-  title: string;
-  content: string;
-  excerpt: string | null;
-  featured_image: string | null;
-  categories: string[] | null;
-  tags: string[] | null;
-  author_name: string | null;
-  published_date: string | null;
-  imported_at: string;
-  last_synced: string;
-  sync_status: string;
-}
+type WordPressArticle = Database["public"]["Tables"]["wordpress_articles"]["Row"];
 
 // Fetch all synced WordPress articles
 export async function getAllWordPressArticles(): Promise<WordPressArticle[]> {

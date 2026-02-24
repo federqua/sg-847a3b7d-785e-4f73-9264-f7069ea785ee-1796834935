@@ -1,30 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
-// Definiamo i tipi manualmente finché la generazione automatica non è pronta
-export interface Project {
-  id: string;
-  slug: string;
-  title: string;
-  couple_names: string;
-  location: string;
-  date: string;
-  story_text: string;
-  cover_image: string;
-  category: string;
-  published: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface ProjectImage {
-  id: string;
-  project_id: string;
-  image_url: string;
-  order_index: number;
-  caption: string | null;
-  alt_text: string | null;
-  created_at: string;
-}
+type Project = Database["public"]["Tables"]["projects"]["Row"];
+type ProjectImage = Database["public"]["Tables"]["project_images"]["Row"];
 
 export async function getAllProjects(): Promise<Project[]> {
   const { data, error } = await supabase
