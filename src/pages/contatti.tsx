@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Send, MapPin, Phone, Mail, Clock, CheckCircle, Loader2 } from "lucide-react";
+import { Send, MapPin, Phone, Mail, Clock, CheckCircle, Loader2, Instagram, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 interface FormData {
   name: string;
@@ -325,79 +326,93 @@ export default function Contatti() {
                 </form>
               </div>
 
-              {/* Contact Info */}
-              <div className="space-y-12">
-                {/* Info Cards */}
-                <div className="space-y-8">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-stone-200 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Mail className="w-5 h-5 text-stone-700" />
-                    </div>
-                    <div>
-                      <h3 className="font-serif text-lg text-stone-900 mb-1">Email</h3>
-                      <p className="text-stone-600 text-sm">info@federqua.it</p>
-                      <p className="text-stone-400 text-xs mt-1">Risposta entro 24-48h</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-stone-200 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Phone className="w-5 h-5 text-stone-700" />
-                    </div>
-                    <div>
-                      <h3 className="font-serif text-lg text-stone-900 mb-1">Telefono</h3>
-                      <p className="text-stone-600 text-sm">+39 123 456 789</p>
-                      <p className="text-stone-400 text-xs mt-1">Disponibile su appuntamento</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-stone-200 rounded-full flex items-center justify-center flex-shrink-0">
-                      <MapPin className="w-5 h-5 text-stone-700" />
-                    </div>
-                    <div>
-                      <h3 className="font-serif text-lg text-stone-900 mb-1">Base</h3>
-                      <p className="text-stone-600 text-sm">Milano, Italia</p>
-                      <p className="text-stone-400 text-xs mt-1">Disponibile in tutta Italia e all'estero</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-stone-200 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Clock className="w-5 h-5 text-stone-700" />
-                    </div>
-                    <div>
-                      <h3 className="font-serif text-lg text-stone-900 mb-1">Orari</h3>
-                      <p className="text-stone-600 text-sm">Lun - Ven: 9:00 - 19:00</p>
-                      <p className="text-stone-400 text-xs mt-1">Weekend su appuntamento</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Quote */}
-                <div className="bg-stone-900 text-white p-8 rounded-sm">
-                  <blockquote className="font-serif text-xl italic leading-relaxed mb-4">
-                    "Ogni matrimonio è una storia unica. Non vedo l'ora di conoscere la vostra."
-                  </blockquote>
-                  <p className="text-stone-400 text-sm">— Federqua</p>
-                </div>
-
-                {/* Social */}
+              {/* CONTACT INFO */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="space-y-8"
+              >
                 <div>
-                  <h3 className="font-serif text-lg text-stone-900 mb-4">Seguimi</h3>
-                  <div className="flex gap-4">
-                    {["Instagram", "Facebook", "Pinterest"].map((social) => (
-                      <a
-                        key={social}
-                        href="#"
-                        className="px-4 py-2 border border-stone-200 text-stone-600 text-xs tracking-widest uppercase hover:bg-stone-900 hover:text-white hover:border-stone-900 transition-all duration-300"
-                      >
-                        {social}
-                      </a>
-                    ))}
+                  <h3 className="font-serif text-2xl mb-6">Informazioni di contatto</h3>
+                  <div className="space-y-4">
+                    <a 
+                      href="mailto:federico@frontpagestudio.it" 
+                      className="flex items-center gap-4 p-4 bg-stone-50 rounded-lg hover:bg-stone-100 transition-colors group"
+                    >
+                      <div className="w-12 h-12 bg-stone-900 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Mail className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">Email</p>
+                        <p className="font-medium text-stone-900">federico@frontpagestudio.it</p>
+                      </div>
+                    </a>
+
+                    <a 
+                      href="tel:+393755906426" 
+                      className="flex items-center gap-4 p-4 bg-stone-50 rounded-lg hover:bg-stone-100 transition-colors group"
+                    >
+                      <div className="w-12 h-12 bg-stone-900 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Phone className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">Telefono</p>
+                        <p className="font-medium text-stone-900">+39 375 590 6426</p>
+                      </div>
+                    </a>
+
+                    <div className="flex items-start gap-4 p-4 bg-stone-50 rounded-lg">
+                      <div className="w-12 h-12 bg-stone-900 rounded-full flex items-center justify-center shrink-0">
+                        <MapPin className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">Studio</p>
+                        <p className="font-medium text-stone-900">Vicolo I Conservatorio 18</p>
+                        <p className="text-stone-600 text-sm">Avellino</p>
+                        <p className="text-stone-500 text-sm mt-1">Su appuntamento</p>
+                      </div>
+                    </div>
+
+                    <a 
+                      href="https://koalendar.com/e/call-per-matrimonio-frontpage-studio" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-4 p-4 bg-stone-900 text-white rounded-lg hover:bg-stone-800 transition-colors group"
+                    >
+                      <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Calendar className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-xs uppercase tracking-widest text-white/60 mb-1">Prenota</p>
+                        <p className="font-medium">Call gratuita - Prenota ora</p>
+                      </div>
+                    </a>
                   </div>
                 </div>
-              </div>
+
+                {/* SOCIAL */}
+                <div>
+                  <h3 className="font-serif text-xl mb-4">Seguimi</h3>
+                  <div className="flex gap-4">
+                    <a 
+                      href="https://www.instagram.com/frontpage.studio/"
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="w-12 h-12 bg-stone-900 rounded-full flex items-center justify-center text-white hover:bg-stone-700 transition-colors"
+                    >
+                      <Instagram className="w-5 h-5" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="p-6 bg-stone-100 rounded-lg">
+                  <p className="text-stone-600 text-sm leading-relaxed">
+                    Viaggio in tutta Italia per catturare le vostre storie più importanti. 
+                    Disponibilità limitata: solo 20 matrimoni all'anno.
+                  </p>
+                </div>
+              </motion.div>
             </div>
           </div>
         </section>

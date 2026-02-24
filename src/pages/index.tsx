@@ -11,6 +11,15 @@ import type { Tables } from "@/integrations/supabase/types";
 
 type Project = Tables<"projects">;
 
+// Tipo per le card del portfolio (solo campi necessari)
+type ProjectCard = {
+  id: string;
+  slug: string;
+  couple_names: string;
+  location: string;
+  cover_image: string;
+};
+
 // Hero images slider
 const heroImages = [
   "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop",
@@ -19,7 +28,7 @@ const heroImages = [
 ];
 
 // Mock portfolio data - sostituire con dati reali da Supabase
-const latestWeddings = [
+const latestWeddings: ProjectCard[] = [
   {
     id: "1",
     slug: "matrimonio-villa-rossi",
@@ -107,11 +116,11 @@ function HeroSlider() {
   );
 }
 
-function WeddingCard({ wedding }: { wedding: Project }) {
+function WeddingCard({ wedding }: { wedding: ProjectCard }) {
   return (
     <Link href={`/portfolio/${wedding.slug}`} className="group block relative overflow-hidden aspect-[3/4]">
       <div 
-        className="absolute inset-0 bg-cover bg-center transition-all duration-700 grayscale-0 group-hover:grayscale"
+        className="absolute inset-0 bg-cover bg-center transition-all duration-700 group-hover:grayscale"
         style={{ backgroundImage: `url(${wedding.cover_image})` }}
       />
       <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-all duration-500" />
@@ -431,19 +440,21 @@ export default function Home() {
         </section>
 
         {/* PORTFOLIO PREVIEW */}
-        <section className="py-32 px-6 bg-white">
+        <section id="portfolio" className="py-24 px-6 bg-white">
           <div className="container mx-auto max-w-6xl">
-            <div className="text-center mb-16">
-              <span className="text-stone-400 text-xs tracking-widest uppercase block mb-4">
-                Portfolio
-              </span>
-              <h2 className="text-4xl md:text-5xl font-serif text-stone-900 mb-6">
-                Ultimi Matrimoni
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-16"
+            >
+              <h2 className="font-serif text-4xl md:text-5xl text-stone-900 mb-4">
+                I matrimoni firmati Frontpage
               </h2>
-              <p className="text-stone-600 max-w-xl mx-auto font-light">
-                Ogni coppia ha una storia unica. Ecco alcune delle storie che ho avuto l'onore di raccontare.
+              <p className="text-stone-500 max-w-2xl mx-auto">
+                Storie uniche, emozioni autentiche, ricordi eterni
               </p>
-            </div>
+            </motion.div>
 
             <div className="grid md:grid-cols-3 gap-6 mb-12">
               {latestWeddings.map((wedding) => (

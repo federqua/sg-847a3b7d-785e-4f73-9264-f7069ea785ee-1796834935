@@ -133,7 +133,6 @@ function Lightbox({ images, currentIndex, isOpen, onClose, onNext, onPrev }: Lig
                     key={img.id}
                     onClick={(e) => {
                       e.stopPropagation();
-                      // Jump to this image would need additional prop
                     }}
                     className={`flex-shrink-0 w-16 h-12 rounded overflow-hidden transition-all ${
                       idx === currentIndex ? "ring-2 ring-white opacity-100" : "opacity-50 hover:opacity-75"
@@ -220,9 +219,9 @@ export default function ProjectPage() {
         <main className="min-h-screen bg-white pt-32 pb-20 px-6">
           <div className="container mx-auto max-w-4xl text-center">
             <h1 className="font-serif text-3xl mb-4">Progetto non trovato</h1>
-            <a href="/portfolio" className="text-stone-500 hover:text-stone-900 underline">
+            <Link href="/portfolio" className="text-stone-500 hover:text-stone-900 underline">
               Torna al portfolio
-            </a>
+            </Link>
           </div>
         </main>
       </>
@@ -325,12 +324,12 @@ export default function ProjectPage() {
 
           {/* Navigation */}
           <div className="flex justify-between items-center pt-12 border-t border-stone-100">
-            <a 
-              href="/portfolio/" 
+            <Link 
+              href="/portfolio" 
               className="text-xs tracking-widest uppercase text-stone-500 hover:text-black transition-colors"
             >
               ← Torna al portfolio
-            </a>
+            </Link>
           </div>
         </div>
       </main>
@@ -344,7 +343,6 @@ export default function ProjectPage() {
         onNext={nextImage}
         onPrev={prevImage}
       />
-      <div />
 
       {/* Footer */}
       <footer className="bg-white py-12 border-t border-stone-100">
@@ -353,7 +351,7 @@ export default function ProjectPage() {
           <div className="flex justify-center gap-6 mb-8 text-xs tracking-widest uppercase text-stone-500">
             <a href="#" className="hover:text-black transition-colors">Instagram</a>
             <a href="#" className="hover:text-black transition-colors">Vimeo</a>
-            <a href="/contatti/" className="hover:text-black transition-colors">Contattami</a>
+            <Link href="/contatti" className="hover:text-black transition-colors">Contattami</Link>
           </div>
           <p className="text-stone-400 text-xs">© 2026 Frontpage Studio. All rights reserved.</p>
         </div>
