@@ -7,7 +7,7 @@ const navItems = [
   { name: "Chi Sono", href: "/chi-sono" },
   { name: "Portfolio", href: "/portfolio" },
   { name: "Film", href: "/film" },
-  { name: "Event", href: "/event" },
+  { name: "Journal", href: "/blog" },
   { name: "Contatti", href: "/contatti" },
 ];
 
