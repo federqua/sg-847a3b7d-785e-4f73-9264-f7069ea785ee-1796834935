@@ -5,7 +5,10 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { getWordPressArticleBySlug, type WordPressArticle } from "@/services/wordpressSyncService";
+import { getWordPressArticleBySlug } from "@/services/wordpressSyncService";
+import type { Tables } from "@/integrations/supabase/types";
+
+type WordPressArticle = Tables<"wordpress_articles">;
 
 export default function ArticleDetail() {
   const router = useRouter();

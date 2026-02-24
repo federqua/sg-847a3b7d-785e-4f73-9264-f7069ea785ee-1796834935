@@ -5,7 +5,11 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { getProjectWithImages, type Project, type ProjectImage } from "@/services/portfolioService";
+import { getProjectWithImages } from "@/services/portfolioService";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Project = Tables<"projects">;
+type ProjectImage = Tables<"project_images">;
 
 export default function ProjectDetail() {
   const router = useRouter();

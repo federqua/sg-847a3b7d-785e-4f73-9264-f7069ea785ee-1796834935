@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
-import { getAllProjects, type Project } from "@/services/portfolioService";
+import { getAllProjects } from "@/services/portfolioService";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Project = Tables<"projects">;
 
 export default function Portfolio() {
   const [projects, setProjects] = useState<Project[]>([]);

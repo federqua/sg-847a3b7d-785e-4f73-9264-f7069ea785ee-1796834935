@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
-import { getAllWordPressArticles, type WordPressArticle } from "@/services/wordpressSyncService";
+import { getAllWordPressArticles } from "@/services/wordpressSyncService";
+import type { Tables } from "@/integrations/supabase/types";
+
+type WordPressArticle = Tables<"wordpress_articles">;
 
 export default function Blog() {
   const [articles, setArticles] = useState<WordPressArticle[]>([]);
