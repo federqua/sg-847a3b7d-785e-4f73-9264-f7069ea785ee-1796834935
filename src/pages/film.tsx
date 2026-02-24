@@ -67,7 +67,7 @@ export default function Film() {
   return (
     <>
       <Head>
-        <title>Film | Federqua - Frontpage Studio</title>
+        <title>Film | Frontpage Studio</title>
         <meta name="description" content="Showreel video matrimoni ed eventi." />
       </Head>
 
@@ -228,7 +228,7 @@ export default function Film() {
               <a href="#" className="hover:text-white transition-colors duration-300">Youtube</a>
               <a href="#" className="hover:text-white transition-colors duration-300">Email</a>
             </div>
-            <p className="text-stone-700 text-xs">© 2026 Federqua Photography. All rights reserved.</p>
+            <p className="text-stone-700 text-xs">© 2026 Frontpage Studio. All rights reserved.</p>
           </div>
         </footer>
       </main>

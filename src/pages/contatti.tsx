@@ -142,7 +142,7 @@ export default function Contatti() {
   return (
     <>
       <Head>
-        <title>Contatti | Federqua - Wedding Photography</title>
+        <title>Contatti | Frontpage Studio - Wedding Photography</title>
         <meta name="description" content="Contattami per il tuo matrimonio. Raccontiamo insieme la vostra storia." />
       </Head>
 
@@ -419,7 +419,7 @@ export default function Contatti() {
         {/* Footer */}
         <footer className="bg-white py-16 px-6 border-t border-stone-100">
           <div className="container mx-auto text-center">
-            <p className="font-serif text-stone-900 text-2xl mb-6">Federqua</p>
+            <p className="font-serif text-stone-900 text-2xl mb-6">Frontpage Studio</p>
             <p className="text-stone-500 text-sm font-light mb-8">
               Wedding Photography & Cinematography
             </p>
@@ -429,7 +429,7 @@ export default function Contatti() {
               <a href="#" className="hover:text-stone-900 transition-colors duration-300">Youtube</a>
               <a href="#" className="hover:text-stone-900 transition-colors duration-300">Email</a>
             </div>
-            <p className="text-stone-400 text-xs">© 2026 Federqua Photography. All rights reserved.</p>
+            <p className="text-stone-400 text-xs">© 2026 Frontpage Studio. All rights reserved.</p>
           </div>
         </footer>
       </main>

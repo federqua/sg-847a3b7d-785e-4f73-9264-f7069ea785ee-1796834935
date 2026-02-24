@@ -1,4 +1,4 @@
- 
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 export type Json =
   | string
   | number
@@ -15,6 +15,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      site_settings: {
+        Row: {
+          description: string | null
+          id: string
+          key: string
+          label: string | null
+          type: string | null
+          updated_at: string | null
+          value: string | null
+        }
+        Insert: {
+          description?: string | null
+          id?: string
+          key: string
+          label?: string | null
+          type?: string | null
+          updated_at?: string | null
+          value?: string | null
+        }
+        Update: {
+          description?: string | null
+          id?: string
+          key?: string
+          label?: string | null
+          type?: string | null
+          updated_at?: string | null
+          value?: string | null
+        }
+        Relationships: []
+      }
+      uploads: {
+        Row: {
+          created_at: string | null
+          file_type: string | null
+          filename: string
+          folder: string | null
+          id: string
+          size: number | null
+          uploaded_by: string | null
+          url: string
+        }
+        Insert: {
+          created_at?: string | null
+          file_type?: string | null
+          filename: string
+          folder?: string | null
+          id?: string
+          size?: number | null
+          uploaded_by?: string | null
+          url: string
+        }
+        Update: {
+          created_at?: string | null
+          file_type?: string | null
+          filename?: string
+          folder?: string | null
+          id?: string
+          size?: number | null
+          uploaded_by?: string | null
+          url?: string
+        }
+        Relationships: []
+      }
       videos: {
         Row: {
           category: string | null

@@ -36,7 +36,7 @@ export function Navbar() {
             "font-serif text-2xl tracking-widest font-medium uppercase transition-colors duration-500",
             isScrolled || mobileMenuOpen ? "text-stone-900" : "text-white"
           )}>
-            Federqua
+            Frontpage Studio
           </span>
         </Link>
 

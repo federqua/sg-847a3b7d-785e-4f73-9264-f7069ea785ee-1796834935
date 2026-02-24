@@ -23,8 +23,8 @@ export default function Blog() {
   return (
     <>
       <Head>
-        <title>Journal | Federqua - Frontpage Studio</title>
-        <meta name="description" content="Articoli, storie e ispirazioni dal mondo dei matrimoni." />
+        <title>Journal | Frontpage Studio</title>
+        <meta name="description" content="Storie, consigli e ispirazione per il tuo matrimonio." />
       </Head>
 
       <Navbar />
@@ -103,13 +103,13 @@ export default function Blog() {
 
         <footer className="bg-white pt-24 pb-12 border-t border-stone-100 mt-24">
           <div className="container mx-auto text-center">
-            <p className="font-serif text-stone-900 text-xl mb-4">Federqua</p>
+            <p className="font-serif text-stone-900 text-2xl mb-6">Frontpage Studio</p>
             <div className="flex justify-center gap-6 mb-8 text-xs tracking-widest uppercase text-stone-500">
               <a href="#" className="hover:text-black transition-colors">Instagram</a>
               <a href="#" className="hover:text-black transition-colors">Vimeo</a>
               <a href="#" className="hover:text-black transition-colors">Email</a>
             </div>
-            <p className="text-stone-400 text-xs font-light">© 2026 Federqua Photography. All rights reserved.</p>
+            <p className="text-stone-400 text-xs font-light">© 2026 Frontpage Studio. All rights reserved.</p>
           </div>
         </footer>
       </main>

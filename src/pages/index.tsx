@@ -2,12 +2,14 @@ import Head from "next/head";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { ArrowDown } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   return (
     <>
       <Head>
-        <title>Federqua | Wedding Photography</title>
+        <title>Frontpage Studio | Wedding Photography</title>
         <meta name="description" content="Fotografia di matrimonio elegante e senza tempo." />
       </Head>
 
@@ -83,13 +85,13 @@ export default function Home() {
         
         <footer className="bg-white py-12 border-t border-stone-100">
             <div className="container mx-auto text-center">
-                <p className="font-serif text-stone-900 text-xl mb-4">Federqua</p>
+                <p className="font-serif text-stone-900 text-xl mb-4">Frontpage Studio</p>
                 <div className="flex justify-center gap-6 mb-8 text-xs tracking-widest uppercase text-stone-500">
                     <a href="#" className="hover:text-black transition-colors">Instagram</a>
                     <a href="#" className="hover:text-black transition-colors">Vimeo</a>
                     <a href="#" className="hover:text-black transition-colors">Contact</a>
                 </div>
-                <p className="text-stone-400 text-xs font-light">© 2026 Federqua Photography. All rights reserved.</p>
+                <p className="text-stone-400 text-xs">© 2026 Frontpage Studio. All rights reserved.</p>
             </div>
         </footer>
       </main>
