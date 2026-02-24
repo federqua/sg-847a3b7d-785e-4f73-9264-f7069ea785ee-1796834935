@@ -6,6 +6,10 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
+import { getLatestProjects } from "@/services/portfolioService";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Project = Tables<"projects">;
 
 // Hero images slider
 const heroImages = [
@@ -332,31 +336,15 @@ export default function Home() {
           <HeroSlider />
           
           <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto">
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-xs tracking-widest uppercase mb-6 font-medium opacity-80"
-            >
-              Wedding Photographer
-            </motion.p>
             <motion.h1 
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tight mb-8"
+              className="text-3xl md:text-4xl lg:text-5xl font-serif tracking-tight mb-12"
             >
               La precisione del reportage,<br />
               <span className="italic">l'anima del matrimonio</span>
             </motion.h1>
-            <motion.p 
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="max-w-xl mx-auto text-white/90 font-light text-base md:text-lg mb-12 leading-relaxed font-serif italic"
-            >
-              Quindici anni di esperienza istituzionale al servizio delle coppie più esigenti
-            </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}

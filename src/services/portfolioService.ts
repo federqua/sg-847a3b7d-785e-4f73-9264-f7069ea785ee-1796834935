@@ -4,6 +4,23 @@ import type { Database } from "@/integrations/supabase/types";
 type Project = Database["public"]["Tables"]["projects"]["Row"];
 type ProjectImage = Database["public"]["Tables"]["project_images"]["Row"];
 
+// Get latest 3 published projects for homepage
+export async function getLatestProjects(limit: number = 3): Promise<Project[]> {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("published", true)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error("Error fetching latest projects:", error);
+    return [];
+  }
+
+  return data || [];
+}
+
 export async function getAllProjects(): Promise<Project[]> {
   const { data, error } = await supabase
     .from("projects")
