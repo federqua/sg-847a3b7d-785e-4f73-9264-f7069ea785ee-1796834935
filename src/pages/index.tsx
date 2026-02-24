@@ -13,7 +13,7 @@ export default function Home() {
         <meta name="description" content="Fotografia di matrimonio elegante e senza tempo." />
       </Head>
 
-      <Navbar />
+      <Navbar variant="transparent" />
 
       <main className="min-h-screen bg-white">
         <section className="relative h-screen w-full overflow-hidden flex items-center justify-center">

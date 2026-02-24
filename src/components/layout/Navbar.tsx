@@ -11,7 +11,11 @@ const navItems = [
   { name: "Contatti", href: "/contatti" },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  variant?: "transparent" | "solid";
+}
+
+export function Navbar({ variant = "solid" }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -23,18 +27,22 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Se variant è "transparent", usa il comportamento originale (bianco su scuro)
+  // Se variant è "solid", usa sempre testo scuro
+  const isDarkText = variant === "solid" || isScrolled || mobileMenuOpen;
+
   return (
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-in-out",
-        isScrolled ? "bg-white/95 backdrop-blur-sm py-4 shadow-sm" : "bg-transparent py-8"
+        isScrolled || variant === "solid" ? "bg-white/95 backdrop-blur-sm py-4 shadow-sm" : "bg-transparent py-8"
       )}
     >
       <div className="container mx-auto px-6 flex justify-between items-center">
         <Link href="/" className="z-50 relative group">
           <span className={cn(
             "font-serif text-2xl tracking-widest font-medium uppercase transition-colors duration-500",
-            isScrolled || mobileMenuOpen ? "text-stone-900" : "text-white"
+            isDarkText ? "text-stone-900" : "text-white"
           )}>
             Frontpage Studio
           </span>
@@ -47,7 +55,7 @@ export function Navbar() {
               href={item.href}
               className={cn(
                 "text-xs tracking-widest uppercase font-medium transition-all duration-500 relative group",
-                isScrolled ? "text-stone-800 hover:text-black" : "text-white/90 hover:text-white"
+                isDarkText ? "text-stone-800 hover:text-black" : "text-white/90 hover:text-white"
               )}
             >
               {item.name}
@@ -63,7 +71,7 @@ export function Navbar() {
           {mobileMenuOpen ? (
             <X className="w-6 h-6 text-stone-900" />
           ) : (
-            <Menu className={cn("w-6 h-6", isScrolled ? "text-stone-900" : "text-white")} />
+            <Menu className={cn("w-6 h-6", isDarkText ? "text-stone-900" : "text-white")} />
           )}
         </button>
 
