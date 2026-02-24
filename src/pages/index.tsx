@@ -356,31 +356,24 @@ export default function Home() {
             
             {/* Widget Matrimonio.com - Layout orizzontale */}
             <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
-              <script 
-                src="https://cdn1.matrimonio.com/js/wp-widget.js?symfnw-IT73-1-20260224-007-0_www_m_" 
-                async
-              />
-              <div id="wp-widget-reviews" className="flex items-center gap-4">
-                <div id="wp-widget-preview" className="flex flex-wrap items-center justify-center gap-2 text-stone-600 text-sm">
-                  <span>Leggi</span>
-                  <a 
-                    href="https://www.matrimonio.com/fotografo-matrimonio/frontpage-studio--e304379/opinioni" 
-                    rel="nofollow"
-                    className="text-stone-900 underline hover:no-underline font-medium"
-                  >
-                    le nostre recensioni
-                  </a>
-                  <span>a</span>
-                  <a href="https://www.matrimonio.com" rel="nofollow" className="inline-flex items-center">
-                    <img 
-                      src="https://cdn1.matrimonio.com/assets/img/logos/gen_logoHeader.svg" 
-                      alt="Matrimonio.com" 
-                      className="h-5"
-                    />
-                  </a>
-                </div>
+              <div className="flex items-center gap-4 text-stone-600 text-sm flex-wrap justify-center">
+                <span>Leggi</span>
+                <a 
+                  href="https://www.matrimonio.com/fotografo-matrimonio/frontpage-studio--e304379/opinioni" 
+                  rel="nofollow"
+                  className="text-stone-900 underline hover:no-underline font-medium"
+                >
+                  le nostre recensioni
+                </a>
+                <span>a</span>
+                <a href="https://www.matrimonio.com" rel="nofollow" className="inline-flex items-center">
+                  <img 
+                    src="https://cdn1.matrimonio.com/assets/img/logos/gen_logoHeader.svg" 
+                    alt="Matrimonio.com" 
+                    className="h-5"
+                  />
+                </a>
               </div>
-              <script dangerouslySetInnerHTML={{ __html: `wpShowReviews(304379, "black");` }} />
             </div>
           </div>
         </section>
