@@ -4,204 +4,180 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import { getCurrentUser, signOut } from "@/services/authService";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Save, RefreshCw, Upload, CheckCircle, AlertCircle, ExternalLink, FileText, Image, Settings } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
-import { signIn, getCurrentUser, signOut } from "@/services/authService";
-
-interface SiteSettings {
-  [key: string]: string;
-}
+import { LogOut, Upload, Settings, FileText, Image as ImageIcon } from "lucide-react";
 
 export default function AdminPage() {
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [loginError, setLoginError] = useState("");
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [user, setUser] = useState<{ email: string } | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     checkAuth();
   }, []);
 
-  const checkAuth = async () => {
-    const user = await getCurrentUser();
-    setIsAuthenticated(!!user);
-    setIsLoading(false);
-  };
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoggingIn(true);
-    setLoginError("");
-
-    const { user, error } = await signIn(loginEmail, loginPassword);
-
-    if (error) {
-      setLoginError("Email o password non valide");
-      setIsLoggingIn(false);
+  async function checkAuth() {
+    const currentUser = await getCurrentUser();
+    if (!currentUser) {
+      router.push("/login");
       return;
     }
+    setUser(currentUser);
+    setLoading(false);
+  }
 
-    if (user) {
-      setIsAuthenticated(true);
-    }
-    setIsLoggingIn(false);
-  };
-
-  const handleLogout = async () => {
+  async function handleLogout() {
     await signOut();
-    setIsAuthenticated(false);
-  };
+    router.push("/login");
+  }
 
-  if (isLoading) {
+  function handleUploadComplete(images: Array<{ url: string; path: string; originalName: string }>) {
+    console.log("Upload completato:", images);
+    // Qui poi collegheremo al salvataggio nel database
+  }
+
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
-        <Loader2 className="w-8 h-8 animate-spin text-stone-400" />
+      <div className="min-h-screen bg-stone-50 flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-stone-300 border-t-stone-900 rounded-full animate-spin" />
       </div>
     );
   }
 
-  if (!isAuthenticated) {
-    return (
-      <>
-        <Head>
-          <title>Login Admin | Frontpage Studio</title>
-          <meta name="robots" content="noindex, nofollow" />
-        </Head>
-        <div className="min-h-screen flex items-center justify-center bg-stone-50 px-4">
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <CardTitle className="font-serif text-2xl">Area Riservata</CardTitle>
-              <CardDescription>Accedi per gestire il tuo sito</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <Label htmlFor="email">Email</Label>
-                  <Input 
-                    id="email" 
-                    type="email" 
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="federico@frontpagestudio.it"
-                    required 
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="password">Password</Label>
-                  <Input 
-                    id="password" 
-                    type="password" 
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    required 
-                  />
-                </div>
-                {loginError && (
-                  <div className="p-3 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
-                    {loginError}
-                  </div>
-                )}
-                <Button type="submit" className="w-full" disabled={isLoggingIn}>
-                  {isLoggingIn ? (
-                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                  ) : null}
-                  Accedi
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
-      </>
-    );
-  }
-
   return (
-    <>
+    <div className="min-h-screen bg-stone-50">
       <Head>
         <title>Admin | Frontpage Studio</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <Navbar variant="solid" />
-
-      <div className="min-h-screen bg-stone-50 pt-24 pb-16">
-        <main className="container mx-auto px-6">
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h1 className="font-serif text-3xl mb-2">Pannello Admin</h1>
-              <p className="text-stone-500">Gestisci contenuti e immagini del tuo sito</p>
-            </div>
-            <div className="flex gap-3">
-              <Button onClick={handleLogout} variant="outline">
-                Logout
-              </Button>
-            </div>
+      <header className="bg-white border-b border-stone-200">
+        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <h1 className="font-serif text-xl">Admin</h1>
+            {user && <span className="text-sm text-stone-500">{user.email}</span>}
           </div>
+          <Button variant="ghost" size="sm" onClick={handleLogout}>
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
+          </Button>
+        </div>
+      </header>
 
-          <Tabs defaultValue="contenuti">
-            <TabsList className="mb-6">
-              <TabsTrigger value="contenuti"><FileText className="w-4 h-4 mr-2" /> Contenuti</TabsTrigger>
-              <TabsTrigger value="immagini"><Image className="w-4 h-4 mr-2" /> Immagini</TabsTrigger>
-              <TabsTrigger value="impostazioni"><Settings className="w-4 h-4 mr-2" /> Impostazioni</TabsTrigger>
-            </TabsList>
+      <main className="container mx-auto px-6 py-8">
+        <Tabs defaultValue="upload" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 lg:w-[400px]">
+            <TabsTrigger value="upload">
+              <Upload className="w-4 h-4 mr-2" />
+              Upload
+            </TabsTrigger>
+            <TabsTrigger value="projects">
+              <ImageIcon className="w-4 h-4 mr-2" />
+              Progetti
+            </TabsTrigger>
+            <TabsTrigger value="articles">
+              <FileText className="w-4 h-4 mr-2" />
+              Articoli
+            </TabsTrigger>
+            <TabsTrigger value="settings">
+              <Settings className="w-4 h-4 mr-2" />
+              Impostazioni
+            </TabsTrigger>
+          </TabsList>
 
-            <TabsContent value="contenuti" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="font-serif">Progetti Portfolio</CardTitle>
-                  <CardDescription>Gestisci i tuoi matrimoni e servizi fotografici</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-stone-500 text-sm">
-                    Funzionalità in arrivo: aggiungi, modifica e ordina i progetti del portfolio.
+          <TabsContent value="upload" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-serif">Carica Nuove Foto</CardTitle>
+                <CardDescription>
+                  Trascina le foto del matrimonio. Verranno automaticamente compresse in formato WebP 
+                  per risparmiare spazio (da 5MB a ~150KB a foto).
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ImageUploader 
+                  projectId="temp-project" 
+                  onUploadComplete={handleUploadComplete}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-serif text-base">Informazioni Storage</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-stone-600">Spazio utilizzato:</span>
+                  <span className="font-medium">~0 MB / 500 MB</span>
+                </div>
+                <div className="w-full bg-stone-200 rounded-full h-2">
+                  <div className="bg-stone-900 h-2 rounded-full" style={{ width: "0%" }} />
+                </div>
+                <p className="text-xs text-stone-500 mt-2">
+                  Con la compressione WebP, hai spazio per circa 3.000 foto ad alta qualità.
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="projects">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-serif">Gestione Progetti</CardTitle>
+                <CardDescription>
+                  Crea e modifica le gallerie matrimonio.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-stone-500 text-sm">
+                  Sezione in sviluppo. Presto potrai creare nuovi progetti e associare le foto caricate.
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="articles">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-serif">Importa da WordPress</CardTitle>
+                <CardDescription>
+                  Importa articoli e contenuti dal tuo sito WordPress esistente.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 bg-stone-100 rounded-lg">
+                  <p className="text-sm text-stone-600 mb-2">
+                    <strong>federqua.it</strong> - Sincronizzazione articoli
                   </p>
-                </CardContent>
-              </Card>
-            </TabsContent>
+                  <Button size="sm">
+                    Avvia Importazione
+                  </Button>
+                </div>
+                <p className="text-xs text-stone-500">
+                  Verranno importati: titoli, contenuti, immagini in evidenza e categorie.
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-            <TabsContent value="immagini" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="font-serif">Galleria Immagini</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-stone-500 text-sm">
-                    Carica e organizza le immagini dei progetti.
-                  </p>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="impostazioni" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="font-serif">Impostazioni Sito</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-stone-500 text-sm">
-                    Modifica testi, colori e informazioni di contatto.
-                  </p>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-
-          <div className="mt-8 text-center">
-            <Link href="/" className="text-stone-500 hover:text-stone-900 text-sm">
-              ← Torna al sito
-            </Link>
-          </div>
-        </main>
-      </div>
-    </>
+          <TabsContent value="settings">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-serif">Impostazioni</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-stone-500 text-sm">
+                  Configurazione account e preferenze.
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
   );
 }

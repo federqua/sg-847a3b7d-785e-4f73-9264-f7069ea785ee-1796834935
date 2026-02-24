@@ -1,4 +1,3 @@
-import Head from "next/head";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ArrowRight, Play, Mail, Phone, MapPin } from "lucide-react";
@@ -332,10 +331,7 @@ function ContactForm() {
 export default function Home() {
   return (
     <>
-      <Head>
-        <title>Frontpage Studio | Wedding Photography</title>
-        <meta name="description" content="Fotografia di matrimonio elegante e senza tempo. Metodo Frontpage: zero improvvisazione, stessi standard istituzionali." />
-      </Head>
+      
 
       <Navbar variant="transparent" />
 

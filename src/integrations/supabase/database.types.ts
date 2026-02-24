@@ -15,6 +15,92 @@ export type Database = {
   }
   public: {
     Tables: {
+      project_images: {
+        Row: {
+          alt_text: string | null
+          caption: string | null
+          created_at: string | null
+          id: string
+          image_url: string
+          order_index: number | null
+          project_id: string
+          storage_path: string | null
+        }
+        Insert: {
+          alt_text?: string | null
+          caption?: string | null
+          created_at?: string | null
+          id?: string
+          image_url: string
+          order_index?: number | null
+          project_id: string
+          storage_path?: string | null
+        }
+        Update: {
+          alt_text?: string | null
+          caption?: string | null
+          created_at?: string | null
+          id?: string
+          image_url?: string
+          order_index?: number | null
+          project_id?: string
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_images_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          category: string | null
+          couple_names: string
+          cover_image: string
+          created_at: string | null
+          date: string
+          id: string
+          location: string
+          published: boolean | null
+          slug: string
+          story_text: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          category?: string | null
+          couple_names: string
+          cover_image: string
+          created_at?: string | null
+          date: string
+          id?: string
+          location: string
+          published?: boolean | null
+          slug: string
+          story_text?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string | null
+          couple_names?: string
+          cover_image?: string
+          created_at?: string | null
+          date?: string
+          id?: string
+          location?: string
+          published?: boolean | null
+          slug?: string
+          story_text?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           description: string | null
@@ -52,6 +138,7 @@ export type Database = {
           filename: string
           folder: string | null
           id: string
+          project_id: string | null
           size: number | null
           uploaded_by: string | null
           url: string
@@ -62,6 +149,7 @@ export type Database = {
           filename: string
           folder?: string | null
           id?: string
+          project_id?: string | null
           size?: number | null
           uploaded_by?: string | null
           url: string
@@ -72,11 +160,20 @@ export type Database = {
           filename?: string
           folder?: string | null
           id?: string
+          project_id?: string | null
           size?: number | null
           uploaded_by?: string | null
           url?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "uploads_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       videos: {
         Row: {
