@@ -167,6 +167,25 @@ export default function Party() {
           </div>
         </section>
 
+        {/* CTA PORTFOLIO COMPLETO */}
+        <section className="py-12 bg-white px-6 border-t border-stone-100">
+          <div className="container mx-auto text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <p className="text-stone-500 mb-4">Vuoi vedere un esempio completo?</p>
+              <Link 
+                href="/portfolio/compleanno-giulia"
+                className="inline-block bg-stone-900 text-white px-8 py-4 text-xs tracking-[0.2em] uppercase hover:bg-stone-800 transition-colors"
+              >
+                Visualizza un portfolio completo
+              </Link>
+            </motion.div>
+          </div>
+        </section>
+
         {/* PACCHETTI */}
         <section className="py-20 md:py-32 px-6">
           <div className="container mx-auto max-w-6xl">
