@@ -13,6 +13,26 @@ serve(async (req) => {
   }
 
   try {
+    // Get WordPress URL from request or use default
+    let WP_API_URL = "https://www.federqua.it/wp-json/wp/v2/posts?per_page=20&_embed=true";
+    
+    if (req.method === "POST") {
+      try {
+        const body = await req.json();
+        if (body?.wpUrl) {
+          WP_API_URL = body.wpUrl;
+          // Ensure _embed=true is added
+          if (!WP_API_URL.includes("_embed")) {
+            WP_API_URL += WP_API_URL.includes("?") ? "&_embed=true" : "?_embed=true";
+          }
+        }
+      } catch {
+        // Use default URL if body parsing fails
+      }
+    }
+
+    console.log("Fetching articles from WordPress:", WP_API_URL);
+
     // Create Supabase client
     const supabaseClient = createClient(
       Deno.env.get("NEXT_PUBLIC_SUPABASE_URL") || "",

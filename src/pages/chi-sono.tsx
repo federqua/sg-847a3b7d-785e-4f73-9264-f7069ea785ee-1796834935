@@ -1,6 +1,6 @@
 import Head from "next/head";
 import { Navbar } from "@/components/layout/Navbar";
-import { Camera, Globe, BookOpen, Heart } from "lucide-react";
+import { Globe, BookOpen, Heart, Camera, Award } from "lucide-react";
 
 export default function ChiSono() {
   return (
