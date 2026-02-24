@@ -10,39 +10,100 @@ export default async function handler(
 
   const { name, email, phone, date, message } = req.body;
 
-  // Validazione base
+  // Validazione
   if (!name || !email || !message) {
     return res.status(400).json({ message: "Campi obbligatori mancanti" });
   }
 
+  // Validazione email
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ message: "Email non valida" });
+  }
+
+  // Validazione lunghezza
+  if (name.length < 2) {
+    return res.status(400).json({ message: "Il nome è troppo corto" });
+  }
+
+  if (message.length < 10) {
+    return res.status(400).json({ message: "Il messaggio è troppo corto" });
+  }
+
   try {
-    // Qui puoi integrare:
-    // 1. SendGrid
-    // 2. Resend
-    // 3. Nodemailer con SMTP
-    // 4. EmailJS
+    // Configurazione Resend
+    const RESEND_API_KEY = process.env.RESEND_API_KEY;
     
-    // Per ora logghiamo e simuliamo successo
-    console.log("📧 Nuova richiesta contatto:", {
-      name,
-      email,
-      phone,
-      date,
-      message,
-      timestamp: new Date().toISOString(),
+    if (!RESEND_API_KEY) {
+      console.log("RESEND_API_KEY non configurata, uso modalità debug");
+      console.log("📧 Nuova richiesta contatto:", {
+        name,
+        email,
+        phone: phone || "Non fornito",
+        date: date || "Non specificata",
+        message,
+        timestamp: new Date().toISOString(),
+      });
+      
+      // Simula successo in sviluppo
+      return res.status(200).json({ 
+        success: true,
+        message: "Messaggio inviato con successo! (Modalità debug - configura RESEND_API_KEY per invio reale)" 
+      });
+    }
+
+    // Invio email con Resend
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${RESEND_API_KEY}`,
+      },
+      body: JSON.stringify({
+        from: "Frontpage Studio <noreply@frontpagestudio.it>",
+        to: ["info@federqua.it"],
+        reply_to: email,
+        subject: `Nuova richiesta da ${name}`,
+        html: `
+          <h2>Nuova richiesta di contatto</h2>
+          <p><strong>Nome:</strong> ${name}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Telefono:</strong> ${phone || "Non fornito"}</p>
+          <p><strong>Data matrimonio:</strong> ${date || "Non specificata"}</p>
+          <hr/>
+          <p><strong>Messaggio:</strong></p>
+          <p>${message.replace(/\n/g, "<br/>")}</p>
+        `,
+        text: `
+Nuova richiesta di contatto
+
+Nome: ${name}
+Email: ${email}
+Telefono: ${phone || "Non fornito"}
+Data matrimonio: ${date || "Non specificata"}
+
+Messaggio:
+${message}
+        `,
+      }),
     });
 
-    // Esempio con SendGrid (da configurare):
-    // await sgMail.send({
-    //   to: "info@federqua.it",
-    //   from: "noreply@frontpagestudio.it",
-    //   subject: `Nuova richiesta da ${name}`,
-    //   text: `Nome: ${name}\nEmail: ${email}\nTelefono: ${phone || "Non fornito"}\nData matrimonio: ${date || "Non specificata"}\n\nMessaggio:\n${message}`,
-    // });
+    if (response.ok) {
+      return res.status(200).json({ 
+        success: true,
+        message: "Messaggio inviato con successo! Ti risponderò entro 24 ore." 
+      });
+    } else {
+      const errorData = await response.json();
+      console.error("Errore Resend:", errorData);
+      throw new Error("Errore nell'invio email");
+    }
 
-    return res.status(200).json({ message: "Messaggio inviato con successo!" });
   } catch (error) {
     console.error("Errore invio email:", error);
-    return res.status(500).json({ message: "Errore durante l'invio" });
+    return res.status(500).json({ 
+      success: false,
+      message: "Si è verificato un errore nell'invio. Riprova più tardi o contattami direttamente." 
+    });
   }
 }
