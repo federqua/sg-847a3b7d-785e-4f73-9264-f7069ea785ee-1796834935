@@ -103,18 +103,18 @@ function HeroSlider() {
   );
 }
 
-function WeddingCard({ wedding }: { wedding: typeof latestWeddings[0] }) {
+function WeddingCard({ wedding }: { wedding: Project }) {
   return (
     <Link href={`/portfolio/${wedding.slug}`} className="group block relative overflow-hidden aspect-[3/4]">
       <div 
         className="absolute inset-0 bg-cover bg-center transition-all duration-700 grayscale-0 group-hover:grayscale"
         style={{ backgroundImage: `url(${wedding.cover_image})` }}
       />
-      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-500" />
-      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
-        <div className="text-center text-white">
+      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-all duration-500" />
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="text-center text-white p-6">
           <p className="font-serif text-2xl md:text-3xl italic mb-2">{wedding.couple_names}</p>
-          <p className="text-xs tracking-widest uppercase opacity-80">{wedding.location}</p>
+          <p className="text-xs tracking-widest uppercase opacity-90">{wedding.location}</p>
         </div>
       </div>
     </Link>
@@ -154,10 +154,39 @@ function ContactForm() {
     date: "",
     message: "",
   });
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+    
+    if (!formData.name.trim()) {
+      newErrors.name = "Il nome è obbligatorio";
+    } else if (formData.name.trim().length < 2) {
+      newErrors.name = "Il nome deve essere almeno 2 caratteri";
+    }
+    
+    if (!formData.email.trim()) {
+      newErrors.email = "L'email è obbligatoria";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Inserisci un'email valida";
+    }
+    
+    if (!formData.message.trim()) {
+      newErrors.message = "Il messaggio è obbligatorio";
+    } else if (formData.message.trim().length < 10) {
+      newErrors.message = "Il messaggio deve essere almeno 10 caratteri";
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validateForm()) return;
+    
     setStatus("loading");
 
     try {
@@ -170,8 +199,11 @@ function ContactForm() {
       if (response.ok) {
         setStatus("success");
         setFormData({ name: "", email: "", phone: "", date: "", message: "" });
+        setErrors({});
       } else {
+        const data = await response.json();
         setStatus("error");
+        console.error("Errore:", data.message);
       }
     } catch {
       setStatus("error");
@@ -185,23 +217,33 @@ function ContactForm() {
           <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">Nome *</label>
           <input
             type="text"
-            required
             value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full px-4 py-3 bg-stone-50 border border-stone-200 focus:border-stone-400 focus:outline-none transition-colors"
+            onChange={(e) => {
+              setFormData({ ...formData, name: e.target.value });
+              if (errors.name) setErrors({ ...errors, name: "" });
+            }}
+            className={`w-full px-4 py-3 bg-stone-50 border focus:outline-none transition-colors ${
+              errors.name ? "border-red-400" : "border-stone-200 focus:border-stone-400"
+            }`}
             placeholder="Il tuo nome"
           />
+          {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
         </div>
         <div>
           <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">Email *</label>
           <input
             type="email"
-            required
             value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="w-full px-4 py-3 bg-stone-50 border border-stone-200 focus:border-stone-400 focus:outline-none transition-colors"
+            onChange={(e) => {
+              setFormData({ ...formData, email: e.target.value });
+              if (errors.email) setErrors({ ...errors, email: "" });
+            }}
+            className={`w-full px-4 py-3 bg-stone-50 border focus:outline-none transition-colors ${
+              errors.email ? "border-red-400" : "border-stone-200 focus:border-stone-400"
+            }`}
             placeholder="La tua email"
           />
+          {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
         </div>
       </div>
       <div className="grid md:grid-cols-2 gap-6">
@@ -228,13 +270,18 @@ function ContactForm() {
       <div>
         <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">Messaggio *</label>
         <textarea
-          required
           rows={5}
           value={formData.message}
-          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-          className="w-full px-4 py-3 bg-stone-50 border border-stone-200 focus:border-stone-400 focus:outline-none transition-colors resize-none"
+          onChange={(e) => {
+            setFormData({ ...formData, message: e.target.value });
+            if (errors.message) setErrors({ ...errors, message: "" });
+          }}
+          className={`w-full px-4 py-3 bg-stone-50 border focus:outline-none transition-colors resize-none ${
+            errors.message ? "border-red-400" : "border-stone-200 focus:border-stone-400"
+          }`}
           placeholder="Raccontami il vostro sogno..."
         />
+        {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
       </div>
       <button
         type="submit"
@@ -243,11 +290,27 @@ function ContactForm() {
       >
         {status === "loading" ? "Invio in corso..." : "Invia richiesta"}
       </button>
+      
       {status === "success" && (
-        <p className="text-green-600 text-sm">Grazie! Ti risponderò entro 24 ore.</p>
+        <motion.div 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded"
+        >
+          <p className="font-medium">Grazie per la tua richiesta!</p>
+          <p className="text-sm">Ti risponderò entro 24 ore.</p>
+        </motion.div>
       )}
+      
       {status === "error" && (
-        <p className="text-red-600 text-sm">Si è verificato un errore. Riprova più tardi.</p>
+        <motion.div 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded"
+        >
+          <p className="font-medium">Si è verificato un errore.</p>
+          <p className="text-sm">Riprova più tardi o contattami direttamente via email/telefono.</p>
+        </motion.div>
       )}
     </form>
   );
@@ -283,7 +346,8 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tight mb-8"
             >
-              Timeless Elegance
+              La precisione del reportage,<br />
+              <span className="italic">l'anima del matrimonio</span>
             </motion.h1>
             <motion.p 
               initial={{ opacity: 0, y: 30 }}
@@ -298,12 +362,12 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
-              <Link href="#chi-siamo">
+              <Link href="/portfolio">
                 <Button 
                   variant="outline" 
                   className="bg-transparent text-white border-white/50 hover:border-white hover:bg-white hover:text-black rounded-none px-10 py-6 text-xs tracking-widest uppercase transition-all duration-500"
                 >
-                  Scopri di più
+                  Esplora i miei wedding reportage
                 </Button>
               </Link>
             </motion.div>

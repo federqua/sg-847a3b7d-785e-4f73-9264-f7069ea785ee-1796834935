@@ -325,9 +325,9 @@ export default function ProjectPage() {
 
           {/* Navigation */}
           <div className="flex justify-between items-center pt-12 border-t border-stone-100">
-            <a
-              href="/portfolio"
-              className="text-stone-500 hover:text-stone-900 transition-colors text-sm tracking-widest uppercase"
+            <a 
+              href="/portfolio/" 
+              className="text-xs tracking-widest uppercase text-stone-500 hover:text-black transition-colors"
             >
               ← Torna al portfolio
             </a>
@@ -353,7 +353,7 @@ export default function ProjectPage() {
           <div className="flex justify-center gap-6 mb-8 text-xs tracking-widest uppercase text-stone-500">
             <a href="#" className="hover:text-black transition-colors">Instagram</a>
             <a href="#" className="hover:text-black transition-colors">Vimeo</a>
-            <a href="/contatti" className="hover:text-black transition-colors">Contact</a>
+            <a href="/contatti/" className="hover:text-black transition-colors">Contattami</a>
           </div>
           <p className="text-stone-400 text-xs">© 2026 Frontpage Studio. All rights reserved.</p>
         </div>
