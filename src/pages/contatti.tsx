@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -118,19 +119,18 @@ export default function Contatti() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  asChild
-                  className="bg-stone-900 text-white hover:bg-stone-800 rounded-none px-8 py-6 text-xs tracking-widest uppercase"
+                <Link
+                  href="/portfolio"
+                  className="bg-stone-900 text-white hover:bg-stone-800 px-8 py-3 text-xs tracking-widest uppercase inline-block transition-all duration-300"
                 >
-                  <a href="/portfolio">Vai al Portfolio</a>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-stone-300 text-stone-700 hover:bg-stone-100 rounded-none px-8 py-6 text-xs tracking-widest uppercase"
+                  Vai al Portfolio
+                </Link>
+                <Link
+                  href="/"
+                  className="border border-stone-300 text-stone-700 hover:bg-stone-100 px-8 py-3 text-xs tracking-widest uppercase inline-block transition-all duration-300"
                 >
-                  <a href="/">Torna alla Home</a>
-                </Button>
+                  Torna alla Home
+                </Link>
               </div>
             </div>
           </div>
