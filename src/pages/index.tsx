@@ -42,20 +42,42 @@ const latestFilms = [
 
 function HeroSlider({ images }: { images: string[] }) {
   const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState(0);
 
   useEffect(() => {
     if (images.length === 0) return;
     const timer = setInterval(() => {
+      setDirection(1);
       setCurrent((prev) => (prev + 1) % images.length);
     }, 6000);
     return () => clearInterval(timer);
   }, [images.length]);
 
+  const slideVariants = {
+    enter: (direction: number) => ({
+      opacity: 0,
+      scale: 1.1,
+      zIndex: 0,
+    }),
+    center: {
+      zIndex: 1,
+      opacity: 1,
+      scale: 1,
+    },
+    exit: (direction: number) => ({
+      zIndex: 0,
+      opacity: 0,
+      scale: 1.05,
+    }),
+  };
+
   if (images.length === 0) {
-    // Fallback se non ci sono immagini
     return (
       <div className="absolute inset-0 overflow-hidden">
-        <div 
+        <motion.div 
+          initial={{ scale: 1.1, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
           className="absolute inset-0 bg-cover bg-center"
           style={{ 
             backgroundImage: `url(https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop)` 
@@ -68,30 +90,50 @@ function HeroSlider({ images }: { images: string[] }) {
 
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false} custom={direction} mode="wait">
         <motion.div
           key={current}
-          initial={{ opacity: 0, scale: 1.1 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.5, ease: "easeInOut" }}
+          custom={direction}
+          variants={slideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{
+            opacity: { duration: 1.2, ease: [0.43, 0.13, 0.23, 0.96] },
+            scale: { duration: 8, ease: "linear" },
+          }}
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${images[current]})` }}
         />
       </AnimatePresence>
-      <div className="absolute inset-0 bg-black/30" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/30 to-black/50" />
       
-      {/* Indicatori */}
+      {/* Indicatori animati */}
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-3 z-20">
         {images.map((_, idx) => (
           <button
             key={idx}
-            onClick={() => setCurrent(idx)}
-            className={cn(
-              "w-12 h-1 transition-all duration-500",
-              idx === current ? "bg-white" : "bg-white/30 hover:bg-white/50"
-            )}
-          />
+            onClick={() => {
+              setDirection(idx > current ? 1 : -1);
+              setCurrent(idx);
+            }}
+            className="group relative h-1 overflow-hidden rounded-full transition-all duration-500"
+            style={{ width: idx === current ? 48 : 24 }}
+          >
+            <div className="absolute inset-0 bg-white/30" />
+            <motion.div 
+              className="absolute inset-0 bg-white"
+              initial={false}
+              animate={{ 
+                scaleX: idx === current ? 1 : 0,
+                originX: 0,
+              }}
+              transition={{ 
+                duration: idx === current ? 6 : 0.3,
+                ease: idx === current ? "linear" : "easeOut"
+              }}
+            />
+          </button>
         ))}
       </div>
     </div>
@@ -369,38 +411,68 @@ export default function Home() {
           <HeroSlider images={heroImages} />
           
           <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto">
-            <motion.h1 
-              initial={{ opacity: 0, y: 30 }}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-3xl md:text-4xl lg:text-5xl font-serif tracking-tight mb-12"
+              transition={{ duration: 1, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
             >
-              La precisione del reportage,<br />
-              <span className="italic">l'anima del matrimonio</span>
-            </motion.h1>
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif tracking-tight mb-8">
+                <motion.span 
+                  className="block"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.4 }}
+                >
+                  La precisione del reportage,
+                </motion.span>
+                <motion.span 
+                  className="block italic"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.6 }}
+                >
+                  l'anima del matrimonio
+                </motion.span>
+              </h1>
+            </motion.div>
+            
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
+              transition={{ duration: 0.8, delay: 1 }}
             >
               <Link href="/portfolio">
                 <Button 
                   variant="outline" 
-                  className="bg-transparent text-white border-white/50 hover:border-white hover:bg-white hover:text-black rounded-none px-10 py-6 text-xs tracking-widest uppercase transition-all duration-500"
+                  className="group bg-transparent text-white border-white/50 hover:border-white hover:bg-white hover:text-black rounded-none px-10 py-6 text-xs tracking-widest uppercase transition-all duration-500 relative overflow-hidden"
                 >
-                  Esplora i miei wedding reportage
+                  <span className="relative z-10 flex items-center gap-2">
+                    Esplora i miei wedding reportage
+                    <motion.span
+                      className="inline-block"
+                      animate={{ x: [0, 4, 0] }}
+                      transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </motion.span>
+                  </span>
                 </Button>
               </Link>
             </motion.div>
           </div>
 
           <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.2 }}
-            className="absolute bottom-24 left-1/2 -translate-x-1/2 animate-bounce text-white/50 hover:text-white transition-colors cursor-pointer"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 1.5 }}
+            className="absolute bottom-24 left-1/2 -translate-x-1/2 text-white/50 hover:text-white transition-colors cursor-pointer"
           >
-            <ArrowDown className="w-5 h-5" />
+            <motion.div
+              animate={{ y: [0, 8, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <ArrowDown className="w-5 h-5" />
+            </motion.div>
           </motion.div>
         </section>
 
