@@ -319,11 +319,15 @@ export default function Home() {
   useEffect(() => {
     async function loadData() {
       try {
-        // Carica immagini hero dal database
+        // Carica immagini hero dal database (MULTIPLE per slider)
         const siteImages = await getSiteImages();
-        const heroImage = siteImages.find(img => img.key === "hero");
-        if (heroImage) {
-          setHeroImages([heroImage.image_url]);
+        const heroImagesList = siteImages
+          .filter(img => img.section === "hero")
+          .sort((a, b) => (a.order_index || 0) - (b.order_index || 0))
+          .map(img => img.image_url);
+        
+        if (heroImagesList.length > 0) {
+          setHeroImages(heroImagesList);
         } else {
           // Fallback: usa i matrimoni featured come hero
           const projects = await getFeaturedProjects();
