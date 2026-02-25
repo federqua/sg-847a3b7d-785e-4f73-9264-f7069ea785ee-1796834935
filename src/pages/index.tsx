@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { getFeaturedProjects, type Project } from "@/services/portfolioService";
 import { getSiteImages, type SiteImage } from "@/services/siteImagesService";
+import { videoService, type Video } from "@/services/videoService";
 import type { Tables } from "@/integrations/supabase/types";
 
 // Tipo per le card del portfolio (solo campi necessari)
@@ -17,28 +18,6 @@ type ProjectCard = {
   location: string;
   cover_image: string;
 };
-
-// Mock videos - sostituire con dati reali
-const latestFilms = [
-  {
-    id: "1",
-    title: "Marco & Giulia - Villa Rossi",
-    youtube_id: "dQw4w9WgXcQ",
-    thumbnail: "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop",
-  },
-  {
-    id: "2",
-    title: "Alessandro & Francesca - Castello Monaci",
-    youtube_id: "dQw4w9WgXcQ",
-    thumbnail: "https://images.unsplash.com/photo-1511285560982-1356c11d4606?q=80&w=800&auto=format&fit=crop",
-  },
-  {
-    id: "3",
-    title: "Davide & Valentina - Villa Borromeo",
-    youtube_id: "dQw4w9WgXcQ",
-    thumbnail: "https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=800&auto=format&fit=crop",
-  },
-];
 
 function HeroSlider({ images }: { images: string[] }) {
   const [current, setCurrent] = useState(0);
@@ -158,17 +137,18 @@ function WeddingCard({ wedding }: { wedding: ProjectCard }) {
   );
 }
 
-function FilmCard({ film }: { film: typeof latestFilms[0] }) {
+function FilmCard({ film }: { film: Video }) {
+  const youtubeId = videoService.extractYoutubeId(film.youtube_url);
+  const thumbnailUrl = youtubeId ? videoService.getThumbnailUrl(youtubeId, "hq") : "";
+
   return (
     <a 
-      href={`https://youtube.com/watch?v=${film.youtube_id}`}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={`/film`}
       className="group block relative overflow-hidden aspect-video"
     >
       <div 
         className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-        style={{ backgroundImage: `url(${film.thumbnail})` }}
+        style={{ backgroundImage: `url(${thumbnailUrl})` }}
       />
       <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-all duration-500" />
       <div className="absolute inset-0 flex items-center justify-center">
@@ -356,6 +336,7 @@ function ContactForm() {
 export default function Home() {
   const [heroImages, setHeroImages] = useState<string[]>([]);
   const [latestWeddings, setLatestWeddings] = useState<ProjectCard[]>([]);
+  const [latestFilms, setLatestFilms] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -391,6 +372,10 @@ export default function Home() {
           cover_image: p.cover_image || "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop",
         }));
         setLatestWeddings(weddings);
+
+        // Carica video in evidenza (featured) dal database
+        const featuredVideos = await videoService.getFeatured();
+        setLatestFilms(featuredVideos.slice(0, 3));
       } catch (error) {
         console.error("Error loading homepage data:", error);
       } finally {
