@@ -321,12 +321,12 @@ export default function Home() {
       try {
         // Carica immagini hero dal database
         const siteImages = await getSiteImages();
-        const heroImage = siteImages.find(img => img.section_key === "hero");
+        const heroImage = siteImages.find(img => img.key === "hero");
         if (heroImage) {
-          setHeroImages([heroImage.url]);
+          setHeroImages([heroImage.image_url]);
         } else {
           // Fallback: usa i matrimoni featured come hero
-          const projects = await getFeaturedProjects(5);
+          const projects = await getFeaturedProjects();
           const images = projects
             .map(p => p.cover_image)
             .filter((url): url is string => !!url);
@@ -336,8 +336,8 @@ export default function Home() {
         }
 
         // Carica matrimoni featured
-        const projects = await getFeaturedProjects(3);
-        const weddings = projects.map(p => ({
+        const projects = await getFeaturedProjects();
+        const weddings = projects.slice(0, 3).map(p => ({
           id: p.id,
           slug: p.slug,
           couple_names: p.couple_names,
