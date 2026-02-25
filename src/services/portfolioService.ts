@@ -3,7 +3,9 @@ import type { Database } from "@/integrations/supabase/types";
 
 // Esporto il tipo Project
 export type Project = Database["public"]["Tables"]["projects"]["Row"];
-export type ProjectImage = Database["public"]["Tables"]["project_images"]["Row"];
+
+// Esporto il tipo ProjectGalleryImage
+export type ProjectGalleryImage = Database["public"]["Tables"]["project_gallery_images"]["Row"];
 
 // Extract YouTube ID from various URL formats
 export function extractYouTubeId(url: string): string | null {
@@ -160,7 +162,7 @@ export async function deleteProject(id: string): Promise<boolean> {
 }
 
 // Get project images
-export async function getProjectImages(projectId: string): Promise<ProjectImage[]> {
+export async function getProjectImages(projectId: string): Promise<ProjectGalleryImage[]> {
   const { data, error } = await supabase
     .from("project_images")
     .select("*")
@@ -182,7 +184,7 @@ export async function addProjectImage(image: {
   order_index: number;
   caption?: string;
   alt_text?: string;
-}): Promise<ProjectImage | null> {
+}): Promise<ProjectGalleryImage | null> {
   const { data, error } = await supabase
     .from("project_images")
     .insert([image])
