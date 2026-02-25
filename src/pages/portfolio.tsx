@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { getAllProjects } from "@/services/portfolioService";
 import type { Tables } from "@/integrations/supabase/types";
@@ -52,24 +53,42 @@ export default function Portfolio() {
           </div>
         ) : (
           <section className="container mx-auto px-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-              {projects.map((item) => (
-                <Link key={item.id} href={`/portfolio/${item.slug}`} className="group block">
-                  <div className="relative aspect-[3/2] overflow-hidden bg-stone-100 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
+              {projects.map((item, index) => (
+                <Link 
+                  key={item.id} 
+                  href={`/portfolio/${item.slug}`} 
+                  className="group relative block aspect-[4/5] overflow-hidden"
+                >
+                  {/* Immagine con effetto hover bianco e nero */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                    className="absolute inset-0"
+                  >
                     <div 
-                      className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.5s] ease-out group-hover:scale-105"
+                      className="absolute inset-0 bg-cover bg-center transition-all duration-700 ease-out group-hover:grayscale group-hover:scale-105"
                       style={{ backgroundImage: `url('${item.cover_image}')` }}
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500" />
-                  </div>
+                    {/* Overlay scuro su hover */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-500" />
+                  </motion.div>
                   
-                  <div className="text-center">
-                    <span className="text-stone-400 text-[10px] tracking-[0.2em] uppercase block mb-2">
-                      {item.category} — {item.location}
-                    </span>
-                    <h3 className="font-serif text-2xl md:text-3xl text-stone-900 group-hover:italic transition-all duration-300">
-                      {item.couple_names}
-                    </h3>
+                  {/* Testo SOPRA la foto */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 z-10">
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.6, delay: index * 0.1 + 0.2 }}
+                    >
+                      <span className="text-white/70 text-[10px] tracking-[0.3em] uppercase block mb-3 drop-shadow-lg">
+                        {item.location}
+                      </span>
+                      <h3 className="font-serif text-3xl md:text-4xl text-white drop-shadow-2xl group-hover:scale-105 transition-transform duration-500">
+                        {item.couple_names}
+                      </h3>
+                    </motion.div>
                   </div>
                 </Link>
               ))}
