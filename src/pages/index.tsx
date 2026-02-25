@@ -5,10 +5,9 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
-import { getFeaturedProjects } from "@/services/portfolioService";
+import { getFeaturedProjects, type Project } from "@/services/portfolioService";
+import { getSiteImages, type SiteImage } from "@/services/siteImagesService";
 import type { Tables } from "@/integrations/supabase/types";
-
-type Project = Tables<"projects">;
 
 // Tipo per le card del portfolio (solo campi necessari)
 type ProjectCard = {
@@ -18,38 +17,6 @@ type ProjectCard = {
   location: string;
   cover_image: string;
 };
-
-// Hero images slider
-const heroImages = [
-  "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1511285560982-1356c11d4606?q=80&w=2070&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=2070&auto=format&fit=crop",
-];
-
-// Mock portfolio data - sostituire con dati reali da Supabase
-const latestWeddings: ProjectCard[] = [
-  {
-    id: "1",
-    slug: "matrimonio-villa-rossi",
-    couple_names: "Marco & Giulia",
-    location: "Villa Rossi, Como",
-    cover_image: "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop",
-  },
-  {
-    id: "2",
-    slug: "matrimonio-castello-monaci",
-    couple_names: "Alessandro & Francesca",
-    location: "Castello Monaci, Puglia",
-    cover_image: "https://images.unsplash.com/photo-1511285560982-1356c11d4606?q=80&w=800&auto=format&fit=crop",
-  },
-  {
-    id: "3",
-    slug: "matrimonio-villa-borromeo",
-    couple_names: "Davide & Valentina",
-    location: "Villa Borromeo, Milano",
-    cover_image: "https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=800&auto=format&fit=crop",
-  },
-];
 
 // Mock videos - sostituire con dati reali
 const latestFilms = [
@@ -73,15 +40,31 @@ const latestFilms = [
   },
 ];
 
-function HeroSlider() {
+function HeroSlider({ images }: { images: string[] }) {
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
+    if (images.length === 0) return;
     const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % heroImages.length);
+      setCurrent((prev) => (prev + 1) % images.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [images.length]);
+
+  if (images.length === 0) {
+    // Fallback se non ci sono immagini
+    return (
+      <div className="absolute inset-0 overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ 
+            backgroundImage: `url(https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop)` 
+          }}
+        />
+        <div className="absolute inset-0 bg-black/30" />
+      </div>
+    );
+  }
 
   return (
     <div className="absolute inset-0 overflow-hidden">
@@ -93,14 +76,14 @@ function HeroSlider() {
           exit={{ opacity: 0 }}
           transition={{ duration: 1.5, ease: "easeInOut" }}
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${heroImages[current]})` }}
+          style={{ backgroundImage: `url(${images[current]})` }}
         />
       </AnimatePresence>
       <div className="absolute inset-0 bg-black/30" />
       
       {/* Indicatori */}
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-3 z-20">
-        {heroImages.map((_, idx) => (
+        {images.map((_, idx) => (
           <button
             key={idx}
             onClick={() => setCurrent(idx)}
@@ -329,16 +312,57 @@ function ContactForm() {
 }
 
 export default function Home() {
+  const [heroImages, setHeroImages] = useState<string[]>([]);
+  const [latestWeddings, setLatestWeddings] = useState<ProjectCard[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        // Carica immagini hero dal database
+        const siteImages = await getSiteImages();
+        const heroImage = siteImages.find(img => img.section_key === "hero");
+        if (heroImage) {
+          setHeroImages([heroImage.url]);
+        } else {
+          // Fallback: usa i matrimoni featured come hero
+          const projects = await getFeaturedProjects(5);
+          const images = projects
+            .map(p => p.cover_image)
+            .filter((url): url is string => !!url);
+          setHeroImages(images.length > 0 ? images : [
+            "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop",
+          ]);
+        }
+
+        // Carica matrimoni featured
+        const projects = await getFeaturedProjects(3);
+        const weddings = projects.map(p => ({
+          id: p.id,
+          slug: p.slug,
+          couple_names: p.couple_names,
+          location: p.location || "Location non specificata",
+          cover_image: p.cover_image || "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop",
+        }));
+        setLatestWeddings(weddings);
+      } catch (error) {
+        console.error("Error loading homepage data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, []);
+
   return (
     <>
-      
 
       <Navbar variant="transparent" />
 
       <main className="bg-white">
         {/* HERO SECTION */}
         <section className="relative h-screen w-full overflow-hidden flex items-center justify-center">
-          <HeroSlider />
+          <HeroSlider images={heroImages} />
           
           <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto">
             <motion.h1 
@@ -452,11 +476,19 @@ export default function Home() {
               </p>
             </motion.div>
 
-            <div className="grid md:grid-cols-3 gap-6 mb-12">
-              {latestWeddings.map((wedding) => (
-                <WeddingCard key={wedding.id} wedding={wedding} />
-              ))}
-            </div>
+            {loading ? (
+              <div className="grid md:grid-cols-3 gap-6 mb-12">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="aspect-[3/4] bg-stone-200 animate-pulse" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-3 gap-6 mb-12">
+                {latestWeddings.map((wedding) => (
+                  <WeddingCard key={wedding.id} wedding={wedding} />
+                ))}
+              </div>
+            )}
 
             <div className="text-center">
               <Link href="/portfolio">

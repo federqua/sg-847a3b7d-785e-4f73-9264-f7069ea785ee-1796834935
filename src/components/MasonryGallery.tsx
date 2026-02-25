@@ -2,200 +2,120 @@ import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Lightbox } from "./Lightbox";
 
-interface Image {
+interface ImageData {
   src: string;
   alt?: string;
   caption?: string;
-  aspectRatio?: number; // height / width
 }
 
 interface MasonryGalleryProps {
-  images: Image[];
-  columns?: number;
+  images: ImageData[];
+  onImageClick?: (image: ImageData, index: number) => void;
+  columns?: 2 | 3 | 4;
   gap?: number;
 }
 
-// Lazy loading hook
-function useIntersectionObserver(
-  elementRef: React.RefObject<Element>,
-  { threshold = 0, root = null, rootMargin = "100px" }
-) {
-  const [isIntersecting, setIsIntersecting] = useState(false);
-
-  useEffect(() => {
-    const node = elementRef?.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsIntersecting(true);
-          observer.disconnect(); // Only trigger once
-        }
-      },
-      { threshold, root, rootMargin }
-    );
-
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [elementRef, threshold, root, rootMargin]);
-
-  return isIntersecting;
-}
-
-// Lazy loaded image component
-function LazyImage({
-  src,
-  alt,
-  onClick,
-  aspectRatio = 1,
-}: {
-  src: string;
-  alt?: string;
-  onClick: () => void;
-  aspectRatio: number;
-}) {
-  const imgRef = useRef<HTMLDivElement>(null);
-  const isVisible = useIntersectionObserver(imgRef, { rootMargin: "200px" });
-
-  return (
-    <div
-      ref={imgRef}
-      className="relative overflow-hidden rounded cursor-pointer group"
-      style={{ aspectRatio: `1/${aspectRatio}` }}
-      onClick={onClick}
-    >
-      {/* Placeholder / Blur effect */}
-      <div className="absolute inset-0 bg-stone-200 animate-pulse" />
-
-      {/* Actual image - loads only when visible */}
-      {isVisible && (
-        <motion.img
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          src={src}
-          alt={alt || ""}
-          loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
-      )}
-
-      {/* Hover overlay */}
-      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
-        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center">
-            <svg
-              className="w-6 h-6 text-stone-900"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"
-              />
-            </svg>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function MasonryGallery({
-  images,
-  columns = 3,
-  gap = 16,
+export function MasonryGallery({ 
+  images, 
+  onImageClick,
+  columns = 3, 
+  gap = 16 
 }: MasonryGalleryProps) {
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
+  const [visibleImages, setVisibleImages] = useState<Set<number>>(new Set());
+  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
+  
   // Distribute images into columns
   const getColumns = () => {
-    const cols: Image[][] = Array.from({ length: columns }, () => []);
-    const colHeights = Array(columns).fill(0);
-
-    images.forEach((image) => {
-      // Find shortest column
-      const shortestCol = colHeights.indexOf(Math.min(...colHeights));
-      cols[shortestCol].push(image);
-      // Update height (approximate based on aspect ratio)
-      colHeights[shortestCol] += image.aspectRatio || 1;
+    const cols: ImageData[][] = Array.from({ length: columns }, () => []);
+    images.forEach((img, i) => {
+      const colIndex = i % columns;
+      cols[colIndex].push(img);
     });
-
     return cols;
   };
 
-  const columnsData = getColumns();
+  const imageCols = getColumns();
 
-  const openLightbox = (index: number) => {
-    setCurrentImageIndex(index);
-    setLightboxOpen(true);
-  };
+  // Intersection Observer for lazy loading
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = Number(entry.target.getAttribute("data-index"));
+            setVisibleImages((prev) => new Set(prev).add(index));
+          }
+        });
+      },
+      { rootMargin: "200px", threshold: 0 }
+    );
 
-  const closeLightbox = () => {
-    setLightboxOpen(false);
-  };
+    const imgElements = document.querySelectorAll("[data-masonry-img]");
+    imgElements.forEach((el) => observer.observe(el));
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % images.length);
-  };
+    return () => observer.disconnect();
+  }, [images]);
 
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  const handleImageLoad = (index: number) => {
+    setLoadedImages((prev) => new Set(prev).add(index));
   };
 
   return (
-    <>
-      <div
-        className="grid gap-4"
-        style={{
-          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-          gap: `${gap}px`,
-        }}
-      >
-        {columnsData.map((column, colIndex) => (
-          <div key={colIndex} className="flex flex-col gap-4">
-            {column.map((image, imgIndex) => {
-              // Calculate global index for lightbox
-              let globalIndex = 0;
-              for (let i = 0; i < colIndex; i++) {
-                globalIndex += columnsData[i].length;
-              }
-              globalIndex += imgIndex;
+    <div 
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+      style={{ gap: `${gap}px` }}
+    >
+      {imageCols.map((column, colIndex) => (
+        <div key={colIndex} className="flex flex-col gap-4">
+          {column.map((image, imgIndex) => {
+            const globalIndex = colIndex + imgIndex * columns;
+            const isVisible = visibleImages.has(globalIndex);
+            const isLoaded = loadedImages.has(globalIndex);
 
-              return (
-                <LazyImage
-                  key={globalIndex}
-                  src={image.src}
-                  alt={image.alt}
-                  aspectRatio={image.aspectRatio || 1.5}
-                  onClick={() => openLightbox(globalIndex)}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-
-      <Lightbox
-        images={images.map((img) => ({
-          src: img.src,
-          alt: img.alt,
-          caption: img.caption,
-        }))}
-        currentIndex={currentImageIndex}
-        isOpen={lightboxOpen}
-        onClose={closeLightbox}
-        onNext={nextImage}
-        onPrev={prevImage}
-      />
-    </>
+            return (
+              <motion.div
+                key={globalIndex}
+                data-masonry-img
+                data-index={globalIndex}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ 
+                  opacity: isLoaded ? 1 : 0.3, 
+                  y: isLoaded ? 0 : 20 
+                }}
+                transition={{ duration: 0.5, delay: imgIndex * 0.1 }}
+                className="relative overflow-hidden rounded-lg cursor-pointer group"
+                onClick={() => onImageClick?.(image, globalIndex)}
+              >
+                {isVisible ? (
+                  <>
+                    <img
+                      src={image.src}
+                      alt={image.alt || ""}
+                      className="w-full h-auto transition-transform duration-500 group-hover:scale-105"
+                      onLoad={() => handleImageLoad(globalIndex)}
+                    />
+                    {/* Hover overlay */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="bg-stone-200 animate-pulse aspect-[3/4] rounded-lg" />
+                )}
+                {image.caption && (
+                  <p className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent text-white p-3 text-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                    {image.caption}
+                  </p>
+                )}
+              </motion.div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
   );
 }

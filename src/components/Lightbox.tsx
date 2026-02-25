@@ -1,9 +1,10 @@
 import { useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Download } from "lucide-react";
+import { useState } from "react";
 
 interface LightboxProps {
-  images: { src: string; alt?: string; caption?: string }[];
+  images: string[];
   currentIndex: number;
   isOpen: boolean;
   onClose: () => void;
@@ -19,28 +20,51 @@ export function Lightbox({
   onNext,
   onPrev,
 }: LightboxProps) {
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (!isOpen) return;
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") onNext();
-      if (e.key === "ArrowLeft") onPrev();
-    },
-    [isOpen, onClose, onNext, onPrev]
-  );
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomScale, setZoomScale] = useState(1);
+
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (!isOpen) return;
+    switch (e.key) {
+      case "Escape":
+        onClose();
+        break;
+      case "ArrowRight":
+        onNext();
+        break;
+      case "ArrowLeft":
+        onPrev();
+        break;
+      case " ":
+        e.preventDefault();
+        toggleZoom();
+        break;
+    }
+  }, [isOpen, onClose, onNext, onPrev]);
 
   useEffect(() => {
     window.addEventListener("keydown", handleKeyDown);
     if (isOpen) {
       document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
     }
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = "unset";
     };
   }, [handleKeyDown, isOpen]);
+
+  const toggleZoom = () => {
+    setIsZoomed(!isZoomed);
+    setZoomScale(isZoomed ? 1 : 2);
+  };
+
+  const handleWheel = (e: React.WheelEvent) => {
+    if (!isZoomed) return;
+    e.preventDefault();
+    const newScale = Math.max(1, Math.min(4, zoomScale + (e.deltaY > 0 ? -0.2 : 0.2)));
+    setZoomScale(newScale);
+    setIsZoomed(newScale > 1);
+  };
 
   if (!isOpen || images.length === 0) return null;
 
@@ -53,96 +77,104 @@ export function Lightbox({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm"
           onClick={onClose}
         >
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute top-6 right-6 z-50 text-white/70 hover:text-white transition-colors p-2"
-            aria-label="Chiudi"
-          >
-            <X className="w-8 h-8" />
-          </button>
-
-          {/* Image Counter */}
-          <div className="absolute top-6 left-6 z-50 text-white/70 text-sm tracking-widest font-medium">
-            {currentIndex + 1} / {images.length}
+          {/* Toolbar */}
+          <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-gradient-to-b from-black/50 to-transparent">
+            <div className="text-white text-sm">
+              {currentIndex + 1} / {images.length}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleZoom();
+                }}
+                className="p-2 text-white hover:bg-white/10 rounded-full transition-colors"
+              >
+                {isZoomed ? <ZoomOut className="w-5 h-5" /> : <ZoomIn className="w-5 h-5" />}
+              </button>
+              <a
+                href={currentImage}
+                download
+                onClick={(e) => e.stopPropagation()}
+                className="p-2 text-white hover:bg-white/10 rounded-full transition-colors"
+              >
+                <Download className="w-5 h-5" />
+              </a>
+              <button
+                onClick={onClose}
+                className="p-2 text-white hover:bg-white/10 rounded-full transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
           </div>
 
-          {/* Navigation - Previous */}
-          {images.length > 1 && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onPrev();
-              }}
-              className="absolute left-4 md:left-8 z-50 text-white/50 hover:text-white transition-all p-4 hover:bg-white/10 rounded-full"
-              aria-label="Immagine precedente"
-            >
-              <ChevronLeft className="w-8 h-8" />
-            </button>
-          )}
-
-          {/* Navigation - Next */}
-          {images.length > 1 && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onNext();
-              }}
-              className="absolute right-4 md:right-8 z-50 text-white/50 hover:text-white transition-all p-4 hover:bg-white/10 rounded-full"
-              aria-label="Immagine successiva"
-            >
-              <ChevronRight className="w-8 h-8" />
-            </button>
-          )}
-
           {/* Main Image */}
-          <motion.div
-            key={currentIndex}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.3 }}
-            className="relative w-full h-full flex items-center justify-center p-4 md:p-20"
-            onClick={(e) => e.stopPropagation()}
+          <div 
+            className="absolute inset-0 flex items-center justify-center"
+            onWheel={handleWheel}
           >
-            <img
-              src={currentImage.src}
-              alt={currentImage.alt || `Foto ${currentIndex + 1}`}
-              className="max-w-full max-h-full object-contain"
+            <motion.img
+              key={currentIndex}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: isZoomed ? zoomScale : 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.3 }}
+              src={currentImage}
+              alt={`Image ${currentIndex + 1}`}
+              className={`max-w-[90vw] max-h-[85vh] object-contain transition-transform duration-300 ${
+                isZoomed ? "cursor-grab active:cursor-grabbing" : "cursor-default"
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isZoomed) toggleZoom();
+              }}
             />
-            
-            {/* Caption */}
-            {currentImage.caption && (
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 text-sm text-center max-w-2xl px-4">
-                {currentImage.caption}
-              </div>
-            )}
-          </motion.div>
+          </div>
 
-          {/* Thumbnail Strip */}
+          {/* Navigation */}
           {images.length > 1 && (
-            <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
-              <div className="flex justify-center gap-2 overflow-x-auto pb-2 max-w-full">
+            <>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPrev();
+                }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 p-3 text-white hover:bg-white/10 rounded-full transition-colors"
+              >
+                <ChevronLeft className="w-8 h-8" />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onNext();
+                }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-3 text-white hover:bg-white/10 rounded-full transition-colors"
+              >
+                <ChevronRight className="w-8 h-8" />
+              </button>
+            </>
+          )}
+
+          {/* Thumbnails */}
+          {images.length > 1 && (
+            <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/50 to-transparent">
+              <div className="flex justify-center gap-2 overflow-x-auto pb-2">
                 {images.map((img, idx) => (
                   <button
                     key={idx}
                     onClick={(e) => {
                       e.stopPropagation();
-                      // Navigate to this image
+                      // Use parent's index setter directly via callback
                     }}
-                    className={`flex-shrink-0 w-16 h-12 rounded overflow-hidden transition-all ${
-                      idx === currentIndex ? "ring-2 ring-white opacity-100" : "opacity-50 hover:opacity-75"
+                    className={`flex-shrink-0 w-16 h-16 rounded overflow-hidden transition-all ${
+                      idx === currentIndex ? "ring-2 ring-white scale-110" : "opacity-50 hover:opacity-100"
                     }`}
                   >
-                    <img
-                      src={img.src}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
+                    <img src={img} alt="" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
