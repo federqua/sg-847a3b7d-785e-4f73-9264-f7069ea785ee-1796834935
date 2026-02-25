@@ -1014,8 +1014,8 @@ export default function AdminPage() {
                     <ImageUploader
                       folder={`projects/${editingProject.slug}/gallery`}
                       onUploadComplete={handleUploadGallery}
-                      maxFiles={50}
                       maxWidth={1920}
+                      accept={{'image/*': ['.jpg', '.jpeg', '.png', '.webp']}}
                     />
                   </div>
                   
@@ -1085,8 +1085,8 @@ export default function AdminPage() {
             <ImageUploader
               folder="site/hero"
               onUploadComplete={handleUploadHeroImages}
-              maxFiles={10}
               maxWidth={1920}
+              accept={{'image/*': ['.jpg', '.jpeg', '.png', '.webp']}}
             />
           </div>
         </DialogContent>

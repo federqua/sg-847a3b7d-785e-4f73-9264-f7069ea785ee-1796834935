@@ -97,6 +97,27 @@ export async function deleteSiteImage(id: string): Promise<boolean> {
   return true;
 }
 
+// Update order of multiple images
+export async function updateSiteImageOrder(updates: { id: string; order_index: number }[]): Promise<boolean> {
+  try {
+    for (const update of updates) {
+      const { error } = await supabase
+        .from("site_images")
+        .update({ order_index: update.order_index, updated_at: new Date().toISOString() })
+        .eq("id", update.id);
+      
+      if (error) {
+        console.error("Error updating order for image", update.id, ":", error);
+        return false;
+      }
+    }
+    return true;
+  } catch (err) {
+    console.error("Error updating site image order:", err);
+    return false;
+  }
+}
+
 // Available sections for site images
 export const SITE_IMAGE_SECTIONS = [
   { key: "hero", label: "Homepage - Hero", description: "Immagine principale della homepage" },
