@@ -164,15 +164,23 @@ export default function Contatti() {
 
       <main className="min-h-screen bg-stone-50">
         {/* Hero Section */}
-        <section className="pt-32 pb-16 px-6 bg-white">
-          <div className="container mx-auto max-w-4xl text-center">
-            <span className="text-stone-400 text-xs tracking-[0.3em] uppercase block mb-6">
+        <section 
+          className="pt-32 pb-16 px-6 bg-white relative overflow-hidden"
+          style={{
+            backgroundImage: headerImage ? `url(${headerImage.image_url})` : 'none',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        >
+          <div className="absolute inset-0 bg-black/40" />
+          <div className="container mx-auto max-w-4xl text-center relative z-10">
+            <span className="text-stone-300 text-xs tracking-[0.3em] uppercase block mb-6">
               Get in Touch
             </span>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif text-stone-900 mb-8 leading-tight">
-              Iniziamo a <span className="italic text-stone-500 font-light">parlare</span>
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif text-white mb-8 leading-tight">
+              Iniziamo a <span className="italic text-stone-300 font-light">parlare</span>
             </h1>
-            <p className="text-stone-600 text-lg md:text-xl font-light leading-relaxed max-w-2xl mx-auto">
+            <p className="text-stone-200 text-lg md:text-xl font-light leading-relaxed max-w-2xl mx-auto">
               Raccontami del vostro matrimonio. Ogni storia è unica e voglio conoscere la vostra.
               Compila il form qui sotto e ti risponderò al più presto.
             </p>
