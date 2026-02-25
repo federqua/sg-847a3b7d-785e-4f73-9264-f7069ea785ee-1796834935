@@ -63,6 +63,8 @@ export type Database = {
           cover_image: string
           created_at: string | null
           date: string
+          featured: boolean | null
+          header_image: string | null
           id: string
           location: string
           published: boolean | null
@@ -77,6 +79,8 @@ export type Database = {
           cover_image: string
           created_at?: string | null
           date: string
+          featured?: boolean | null
+          header_image?: string | null
           id?: string
           location: string
           published?: boolean | null
@@ -91,11 +95,49 @@ export type Database = {
           cover_image?: string
           created_at?: string | null
           date?: string
+          featured?: boolean | null
+          header_image?: string | null
           id?: string
           location?: string
           published?: boolean | null
           slug?: string
           story_text?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      site_images: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          image_url: string
+          key: string
+          order_index: number | null
+          section: string
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url: string
+          key: string
+          order_index?: number | null
+          section: string
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string
+          key?: string
+          order_index?: number | null
+          section?: string
           title?: string
           updated_at?: string | null
         }
