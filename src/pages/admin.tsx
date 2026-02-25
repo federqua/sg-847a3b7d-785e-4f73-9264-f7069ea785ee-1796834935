@@ -58,7 +58,7 @@ import { format } from "date-fns";
 import { it } from "date-fns/locale";
 
 // Types
-type TabValue = "matrimoni" | "hero" | "immagini-altre" | "impostazioni";
+type TabValue = "matrimoni" | "party" | "hero" | "immagini-altre" | "impostazioni";
 
 interface WeddingFormData {
   title: string;
@@ -93,6 +93,17 @@ export default function AdminPage() {
     featured: false,
     published: true,
   });
+
+  // Party Sections
+  const [partySections] = useState([
+    { id: "buffet", title: "Buffet e dettagli del locale", description: "Immagini del buffet e dettagli del locale" },
+    { id: "set", title: "Un set bellissimo", description: "Foto del set prima della festa" },
+    { id: "ingresso", title: "L'inizio e l'ingresso", description: "Ingresso scenico e inizio festa" },
+    { id: "ballo", title: "Balliamo!", description: "Balli e momenti di divertimento" },
+    { id: "polaroid", title: "Le polaroid e le stampe", description: "Polaroid e stampe per gli ospiti" },
+    { id: "album", title: "Gli album", description: "Album fotografici e ricordi" }
+  ]);
+  const [partyImages, setPartyImages] = useState<SiteImage[]>([]);
 
   // Hero Images
   const [heroImages, setHeroImages] = useState<SiteImage[]>([]);
@@ -422,6 +433,10 @@ export default function AdminPage() {
                 <Heart className="w-4 h-4" />
                 Matrimoni
               </TabsTrigger>
+              <TabsTrigger value="party" className="gap-2">
+                <Home className="w-4 h-4" />
+                Party Homepage
+              </TabsTrigger>
               <TabsTrigger value="hero" className="gap-2">
                 <Home className="w-4 h-4" />
                 Hero Homepage
@@ -503,6 +518,118 @@ export default function AdminPage() {
                   <Button variant="outline" className="mt-4" onClick={() => openProjectForm()}>
                     Crea il primo matrimonio
                   </Button>
+                </div>
+              )}
+            </TabsContent>
+
+            {/* PARTY HOMEPAGE TAB */}
+            <TabsContent value="party" className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-serif text-2xl">Party Homepage</h2>
+                  <p className="text-stone-500 text-sm mt-1">
+                    Gestisci le immagini delle sezioni party ({partyImages.length} immagini)
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  {partyImages.length > 1 && (
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setIsReordering(!isReordering)}
+                    >
+                      {isReordering ? (
+                        <>
+                          <X className="w-4 h-4 mr-2" />
+                          Annulla
+                        </>
+                      ) : (
+                        <>
+                          <GripVertical className="w-4 h-4 mr-2" />
+                          Riordina
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  <Button onClick={() => setShowHeroUpload(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Aggiungi Immagini
+                  </Button>
+                </div>
+              </div>
+
+              {isReordering && (
+                <Card className="bg-amber-50 border-amber-200">
+                  <CardContent className="py-4 flex items-center justify-between">
+                    <p className="text-amber-800 text-sm">
+                      Usa le frecce per riordinare le immagini. L'ordine verrà applicato alle sezioni party.
+                    </p>
+                    <Button onClick={handleSaveOrder} size="sm" className="bg-amber-600 hover:bg-amber-700">
+                      <Save className="w-4 h-4 mr-2" />
+                      Salva Ordine
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              {partyImages.length === 0 ? (
+                <div className="text-center py-20 bg-white rounded-lg border border-dashed">
+                  <Home className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+                  <p className="text-stone-500 mb-2">Nessuna immagine party caricata</p>
+                  <p className="text-stone-400 text-sm mb-4">Carica almeno una immagine per le sezioni party</p>
+                  <Button onClick={() => setShowHeroUpload(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Carica Prima Immagine
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {partyImages.map((image, index) => (
+                    <Card key={image.id} className="overflow-hidden group">
+                      <div className="aspect-video relative overflow-hidden bg-stone-100">
+                        <img
+                          src={image.image_url}
+                          alt={image.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-3 left-3">
+                          <Badge className="bg-black/70 text-white">
+                            {index + 1}
+                          </Badge>
+                        </div>
+                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                          <Button 
+                            size="sm" 
+                            variant="secondary"
+                            disabled={index === 0 || !isReordering}
+                            onClick={() => handleMoveHeroImage(index, "up")}
+                          >
+                            <ArrowUp className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="secondary"
+                            disabled={index === heroImages.length - 1 || !isReordering}
+                            onClick={() => handleMoveHeroImage(index, "down")}
+                          >
+                            <ArrowDown className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="destructive"
+                            onClick={() => handleDeleteHeroImage(image.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      <CardContent className="p-4">
+                        <h3 className="font-medium text-sm">{image.title}</h3>
+                        <p className="text-stone-400 text-xs mt-1">
+                          Aggiunta il {format(new Date(image.created_at), "d MMM yyyy", { locale: it })}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
                 </div>
               )}
             </TabsContent>

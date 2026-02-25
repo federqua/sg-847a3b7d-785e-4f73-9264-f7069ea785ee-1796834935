@@ -10,7 +10,7 @@ interface SEOProps {
 // SEO elements that can be used in _document.tsx (returns JSX without Head wrapper)
 export function SEOElements({
   title = "Frontpage Studio di Federico Quagliuolo - Wedding Photography",
-  description = "Studio fotografico matrimoniale a Napoli - Avellino - Amalfi - Toscana - Italia",
+  description = "Studio fotografico matrimoniale a Napoli - Avellino - Amalfi - Puglia - Italia",
   image = "/og-image.png",
   url,
 }: SEOProps) {
