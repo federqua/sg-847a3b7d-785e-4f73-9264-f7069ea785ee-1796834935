@@ -30,7 +30,9 @@ import {
   GripVertical,
   ArrowUp,
   ArrowDown,
-  Save
+  Save,
+  Play,
+  Film
 } from "lucide-react";
 import { getCurrentUser, signOut } from "@/services/authService";
 import { 
@@ -44,21 +46,14 @@ import {
   type Project,
   type ProjectGalleryImage
 } from "@/services/portfolioService";
-import { 
-  getSiteImages, 
-  upsertSiteImage, 
-  deleteSiteImage,
-  updateSiteImageOrder,
-  type SiteImage 
-} from "@/services/siteImagesService";
-import { uploadImage, getStorageStats, type UploadResult } from "@/services/storageService";
+import { videoService, type Video } from "@/services/videoService";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 
 // Types
-type TabValue = "matrimoni" | "party" | "hero" | "immagini-altre" | "impostazioni";
+type TabValue = "matrimoni" | "party" | "hero" | "immagini-altre" | "impostazioni" | "video";
 
 interface WeddingFormData {
   title: string;

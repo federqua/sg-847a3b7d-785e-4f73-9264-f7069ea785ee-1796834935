@@ -25,7 +25,7 @@ export const videoService = {
       .order("created_at", { ascending: false });
     
     if (error) throw error;
-    return data || [];
+    return (data || []) as Video[];
   },
 
   async getFeatured(): Promise<Video[]> {
@@ -38,7 +38,7 @@ export const videoService = {
       .limit(5);
     
     if (error) throw error;
-    return data || [];
+    return (data || []) as Video[];
   },
 
   async getByCategory(category: string): Promise<Video[]> {
@@ -50,7 +50,7 @@ export const videoService = {
       .order("order_index", { ascending: true });
     
     if (error) throw error;
-    return data || [];
+    return (data || []) as Video[];
   },
 
   async create(video: Omit<Video, "id" | "created_at" | "updated_at">): Promise<Video> {
@@ -61,7 +61,7 @@ export const videoService = {
       .single();
     
     if (error) throw error;
-    return data;
+    return data as Video;
   },
 
   async update(id: string, video: Partial<Video>): Promise<Video> {
@@ -73,7 +73,7 @@ export const videoService = {
       .single();
     
     if (error) throw error;
-    return data;
+    return data as Video;
   },
 
   async delete(id: string): Promise<void> {
