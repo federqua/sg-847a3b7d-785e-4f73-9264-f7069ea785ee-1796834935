@@ -6,17 +6,25 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Lightbox } from "@/components/Lightbox";
 import { MasonryGallery } from "@/components/MasonryGallery";
-import { getProjectBySlug, getProjectImages, type Project, type ProjectGalleryImage } from "@/services/portfolioService";
+import { getProjectBySlug, getProjectImages, type Project } from "@/services/portfolioService";
 import { ArrowLeft, Calendar, MapPin, Heart } from "lucide-react";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
+
+interface ProjectImage {
+  id: string;
+  image_url: string;
+  order_index: number;
+  caption?: string;
+  alt_text?: string;
+}
 
 export default function PortfolioDetailPage() {
   const router = useRouter();
   const { slug } = router.query;
   
   const [project, setProject] = useState<Project | null>(null);
-  const [images, setImages] = useState<ProjectGalleryImage[]>([]);
+  const [images, setImages] = useState<ProjectImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -44,7 +52,7 @@ export default function PortfolioDetailPage() {
     setLoading(false);
   }
 
-  async function getProjectImagesBySlug(projectSlug: string): Promise<ProjectGalleryImage[]> {
+  async function getProjectImagesBySlug(projectSlug: string): Promise<ProjectImage[]> {
     // Prima ottengo il progetto per avere l'ID
     const proj = await getProjectBySlug(projectSlug);
     if (!proj) return [];

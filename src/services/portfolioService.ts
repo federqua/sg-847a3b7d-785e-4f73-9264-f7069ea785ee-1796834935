@@ -5,7 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 export type Project = Database["public"]["Tables"]["projects"]["Row"];
 
 // Esporto il tipo ProjectGalleryImage
-export type ProjectGalleryImage = Database["public"]["Tables"]["project_gallery_images"]["Row"];
+export type ProjectGalleryImage = Database["public"]["Tables"]["project_images"]["Row"];
 
 // Extract YouTube ID from various URL formats
 export function extractYouTubeId(url: string): string | null {
@@ -177,17 +177,24 @@ export async function getProjectImages(projectId: string): Promise<ProjectGaller
   return data || [];
 }
 
-// Add image to project
-export async function addProjectImage(image: {
-  project_id: string;
-  image_url: string;
-  order_index: number;
-  caption?: string;
-  alt_text?: string;
-}): Promise<ProjectGalleryImage | null> {
+// Add image to project - simplified version with just URL
+export async function addProjectImage(
+  projectId: string, 
+  imageUrl: string
+): Promise<ProjectGalleryImage | null> {
+  // Get current count for order_index
+  const { count } = await supabase
+    .from("project_images")
+    .select("*", { count: "exact", head: true })
+    .eq("project_id", projectId);
+  
   const { data, error } = await supabase
     .from("project_images")
-    .insert([image])
+    .insert([{
+      project_id: projectId,
+      image_url: imageUrl,
+      order_index: count || 0,
+    }])
     .select()
     .single();
 
