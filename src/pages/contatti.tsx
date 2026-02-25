@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Send, MapPin, Phone, Mail, Clock, CheckCircle, Loader2, Instagram, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { getSiteImageByKey } from "@/services/siteImagesService";
+import type { SiteImage } from "@/services/siteImagesService";
 
 interface FormData {
   name: string;
@@ -36,6 +38,17 @@ export default function Contatti() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [headerImage, setHeaderImage] = useState<SiteImage | null>(null);
+
+  useEffect(() => {
+    async function loadHeaderImage() {
+      const image = await getSiteImageByKey("contatti-header");
+      if (image) {
+        setHeaderImage(image);
+      }
+    }
+    loadHeaderImage();
+  }, []);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
