@@ -78,16 +78,20 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
         </div>
       </header>
 
-      {/* Mobile Menu - Separate overlay with high z-index */}
-      <div className={cn(
-        "fixed inset-0 bg-white z-[60] flex flex-col items-center justify-center gap-8 transition-all duration-500 ease-in-out md:hidden",
-        mobileMenuOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
-      )}>
+      {/* Mobile Menu Overlay */}
+      <div 
+        className={cn(
+          "fixed inset-0 z-[100] flex flex-col items-center justify-center gap-8 transition-all duration-500 ease-in-out md:hidden",
+          "bg-white shadow-2xl",
+          mobileMenuOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
+        )}
+        onClick={() => setMobileMenuOpen(false)}
+      >
         {navItems.map((item) => (
           <Link
             key={item.name}
             href={item.href}
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={(e) => e.stopPropagation()}
             className="font-serif text-4xl text-stone-900 hover:italic transition-all duration-300"
           >
             {item.name}
