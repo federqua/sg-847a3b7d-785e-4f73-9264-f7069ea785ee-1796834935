@@ -1,8 +1,23 @@
 import Head from "next/head";
 import { Navbar } from "@/components/layout/Navbar";
 import { Globe, BookOpen, Heart, Camera, Award } from "lucide-react";
+import { useState, useEffect } from "react";
+import { getSiteImageByKey } from "@/services/siteImagesService";
+import type { SiteImage } from "@/services/siteImagesService";
 
 export default function ChiSono() {
+  const [headerImage, setHeaderImage] = useState<SiteImage | null>(null);
+
+  useEffect(() => {
+    async function loadHeaderImage() {
+      const image = await getSiteImageByKey("chi-sono-header");
+      if (image) {
+        setHeaderImage(image);
+      }
+    }
+    loadHeaderImage();
+  }, []);
+
   return (
     <>
       <Head>
@@ -16,9 +31,11 @@ export default function ChiSono() {
         {/* Hero Section */}
         <section className="relative h-[70vh] w-full overflow-hidden">
           <div 
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute inset-0 bg-cover bg-center transition-opacity duration-700"
             style={{ 
-              backgroundImage: "url('https://images.unsplash.com/photo-1554048612-b6a482bc67e5?q=80&w=2070&auto=format&fit=crop')",
+              backgroundImage: headerImage 
+                ? `url('${headerImage.image_url}')` 
+                : "url('https://images.unsplash.com/photo-1554048612-b6a482bc67e5?q=80&w=2070&auto=format&fit=crop')",
             }}
           >
             <div className="absolute inset-0 bg-black/40" />
