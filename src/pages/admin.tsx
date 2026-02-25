@@ -237,17 +237,46 @@ export default function AdminPage() {
   async function handleSaveSiteImage(results: UploadResult[]) {
     if (results.length === 0) return;
     
-    const imageUrl = results[0].url;
     const section = SITE_IMAGE_SECTIONS.find(s => s.key === selectedSection);
     if (!section) return;
 
-    await upsertSiteImage({
-      key: selectedSection,
-      section: section.key,
-      title: section.label,
-      image_url: imageUrl,
-      description: section.description,
-    });
+    // Per la sezione hero, permettiamo MULTIPLE immagini
+    // Per altre sezioni, sostituiamo l'immagine esistente
+    const isHeroSection = selectedSection === "hero";
+    
+    if (!isHeroSection) {
+      // Sezione non-hero: una sola immagine, sostituisci se esiste
+      const existingImage = siteImages.find(img => img.key === selectedSection);
+      
+      await upsertSiteImage({
+        key: selectedSection,
+        section: section.key,
+        title: section.label,
+        image_url: results[0].url,
+        description: section.description,
+        order_index: 0,
+      });
+    } else {
+      // Sezione hero: MULTIPLE immagini
+      // Troviamo il prossimo order_index disponibile
+      const heroImages = siteImages.filter(img => img.section === "hero");
+      const nextOrderIndex = heroImages.length;
+      
+      // Carichiamo tutte le immagini con order_index progressivo
+      for (let i = 0; i < results.length; i++) {
+        const result = results[i];
+        const uniqueKey = `hero-${Date.now()}-${i}`;
+        
+        await upsertSiteImage({
+          key: uniqueKey,
+          section: section.key,
+          title: `${section.label} ${nextOrderIndex + i + 1}`,
+          image_url: result.url,
+          description: section.description,
+          order_index: nextOrderIndex + i,
+        });
+      }
+    }
 
     setShowImageForm(false);
     loadData();
