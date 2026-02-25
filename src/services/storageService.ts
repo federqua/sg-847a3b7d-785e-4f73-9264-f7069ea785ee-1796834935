@@ -27,6 +27,17 @@ export interface UploadResult {
   size: number;
 }
 
+// Helper: Sanitizza il nome della cartella per Supabase Storage
+function sanitizeFolderName(name: string): string {
+  return name
+    .normalize("NFD") // Decompone i caratteri accentati (è → e + ̀)
+    .replace(/[̀-ͯ]/g, "") // Rimuove i diacritici
+    .toLowerCase() // Minuscole
+    .replace(/[^a-z0-9-]/g, "-") // Sostituisce caratteri non alfanumerici con -
+    .replace(/-+/g, "-") // Rimuove trattini multipli
+    .replace(/^-|-$/g, ""); // Rimuove trattini iniziali/finali
+}
+
 export async function uploadImage(
   file: File,
   folder: string = "general",
@@ -35,15 +46,18 @@ export async function uploadImage(
   await ensureBucket();
   
   try {
+    // Sanitizza il nome della cartella
+    const sanitizedFolder = sanitizeFolderName(folder);
+    
     // Compressione lato client se necessario
     let processedFile = file;
     if (maxWidth && file.type.startsWith("image/")) {
       processedFile = await compressImage(file, maxWidth);
     }
 
-    const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const fileExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-    const filePath = `${folder}/${fileName}`;
+    const filePath = `${sanitizedFolder}/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
       .from(BUCKET_NAME)
