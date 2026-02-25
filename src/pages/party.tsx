@@ -177,7 +177,7 @@ export default function Party() {
             >
               <p className="text-stone-500 mb-4">Vuoi vedere un esempio completo?</p>
               <Link 
-                href="/portfolio/compleanno-giulia"
+                href="/party/portfolio-completo"
                 className="inline-block bg-stone-900 text-white px-8 py-4 text-xs tracking-[0.2em] uppercase hover:bg-stone-800 transition-colors"
               >
                 Visualizza un portfolio completo
