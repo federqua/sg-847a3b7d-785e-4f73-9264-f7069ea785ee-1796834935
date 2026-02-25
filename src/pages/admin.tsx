@@ -36,7 +36,11 @@ import {
   createProject, 
   updateProject, 
   deleteProject,
-  type Project 
+  getProjectImages,
+  addProjectImage,
+  deleteProjectImage,
+  type Project,
+  type ProjectGalleryImage
 } from "@/services/portfolioService";
 import { 
   getSiteImages, 
@@ -94,8 +98,18 @@ export default function AdminPage() {
   const [showImageForm, setShowImageForm] = useState(false);
   const [selectedSection, setSelectedSection] = useState<string>("");
 
-  // Storage
-  const [storageStats, setStorageStats] = useState({ used: 0, limit: 500 * 1024 * 1024 });
+  // Galleria Matrimonio
+  const [galleryImages, setGalleryImages] = useState<ProjectGalleryImage[]>([]);
+
+  // Stats
+  const [storageStats, setStorageStats] = useState<{
+    used: number;
+    max: number;
+    usedFormatted: string;
+    maxFormatted: string;
+    percentage: number;
+    files: number;
+  } | null>(null);
 
   useEffect(() => {
     checkAuth();
@@ -143,8 +157,11 @@ export default function AdminPage() {
         featured: project.featured,
         published: project.published,
       });
+      // Carica le immagini della galleria
+      loadGalleryImages(project.id);
     } else {
       setEditingProject(null);
+      setGalleryImages([]);
       setProjectForm({
         title: "",
         couple_names: "",
@@ -242,6 +259,30 @@ export default function AdminPage() {
     loadData();
   }
 
+  // ========== GALLERIA MATRIMONIO ==========
+  async function loadGalleryImages(projectId: string) {
+    const images = await getProjectImages(projectId);
+    setGalleryImages(images);
+  }
+
+  async function handleUploadGallery(results: UploadResult[]) {
+    if (!editingProject) return;
+    
+    for (const result of results) {
+      await addProjectImage(editingProject.id, result.url);
+    }
+    
+    loadGalleryImages(editingProject.id);
+  }
+
+  async function handleDeleteGalleryImage(imageId: string) {
+    if (!confirm("Sei sicuro di voler eliminare questa foto?")) return;
+    await deleteProjectImage(imageId);
+    if (editingProject) {
+      loadGalleryImages(editingProject.id);
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-50">
@@ -251,8 +292,8 @@ export default function AdminPage() {
   }
 
   const storageUsedMB = (storageStats.used / 1024 / 1024).toFixed(1);
-  const storageLimitMB = (storageStats.limit / 1024 / 1024).toFixed(0);
-  const storagePercent = (storageStats.used / storageStats.limit) * 100;
+  const storageLimitMB = (storageStats.max / 1024 / 1024).toFixed(0);
+  const storagePercent = (storageStats.used / storageStats.max) * 100;
 
   return (
     <>
@@ -644,6 +685,68 @@ export default function AdminPage() {
                 />
                 <Label>Pubblicato</Label>
               </div>
+            </div>
+
+            {/* Galleria Fotografica */}
+            <Separator />
+            
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-medium">Galleria Fotografica</h3>
+                {editingProject && (
+                  <span className="text-sm text-stone-500">
+                    {galleryImages.length} foto caricate
+                  </span>
+                )}
+              </div>
+              
+              {editingProject ? (
+                <>
+                  {/* Upload nuove foto */}
+                  <div className="border-2 border-dashed rounded-lg p-8">
+                    <ImageUploader
+                      folder={`projects/${editingProject.slug}/gallery`}
+                      onUploadComplete={handleUploadGallery}
+                      maxFiles={50}
+                      maxWidth={1920}
+                    />
+                  </div>
+                  
+                  {/* Preview foto esistenti */}
+                  {galleryImages.length > 0 && (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                      {galleryImages.map((img, idx) => (
+                        <div key={img.id} className="relative aspect-square group">
+                          <img 
+                            src={img.image_url} 
+                            alt={`Foto ${idx + 1}`}
+                            className="w-full h-full object-cover rounded-lg"
+                          />
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 rounded-lg">
+                            <Button 
+                              size="sm" 
+                              variant="ghost" 
+                              className="text-white h-8 w-8 p-0"
+                              onClick={() => handleDeleteGalleryImage(img.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                          <div className="absolute top-1 left-1 text-xs text-white bg-black/50 px-1.5 py-0.5 rounded">
+                            {idx + 1}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="bg-stone-50 border rounded-lg p-6 text-center">
+                  <p className="text-stone-500 text-sm">
+                    Salva prima il matrimonio per caricare le foto della galleria
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Azioni */}
