@@ -197,17 +197,19 @@ export async function deleteProjectImage(id: string): Promise<boolean> {
   return true;
 }
 
-// Reorder images
+// Reorder images - update each image individually
 export async function reorderImages(updates: { id: string; order_index: number }[]): Promise<boolean> {
-  const { error } = await supabase
-    .from("project_images")
-    .upsert(updates);
-
-  if (error) {
-    console.error("Error reordering images:", error);
-    return false;
+  for (const update of updates) {
+    const { error } = await supabase
+      .from("project_images")
+      .update({ order_index: update.order_index })
+      .eq("id", update.id);
+    
+    if (error) {
+      console.error("Error reordering image:", error);
+      return false;
+    }
   }
-
   return true;
 }
 

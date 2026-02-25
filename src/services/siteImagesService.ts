@@ -40,7 +40,7 @@ export async function getSiteImageByKey(key: string): Promise<SiteImage | null> 
     .from("site_images")
     .select("*")
     .eq("key", key)
-    .single();
+    .maybeSingle();
 
   if (error) {
     console.error("Error fetching site image:", error);
@@ -54,16 +54,22 @@ export async function getSiteImageByKey(key: string): Promise<SiteImage | null> 
 export async function upsertSiteImage(image: {
   key: string;
   section: string;
-  url: string;
-  alt_text?: string;
+  title: string;
+  image_url: string;
+  description?: string;
   order_index?: number;
 }): Promise<SiteImage | null> {
   const { data, error } = await supabase
     .from("site_images")
-    .upsert([{
-      ...image,
+    .upsert({
+      key: image.key,
+      section: image.section,
+      title: image.title,
+      image_url: image.image_url,
+      description: image.description || null,
+      order_index: image.order_index || 0,
       updated_at: new Date().toISOString()
-    }], { onConflict: "key" })
+    }, { onConflict: "key" })
     .select()
     .single();
 

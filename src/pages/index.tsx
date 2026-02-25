@@ -5,7 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
-import { getLatestProjects } from "@/services/portfolioService";
+import { getFeaturedProjects } from "@/services/portfolioService";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Project = Tables<"projects">;
