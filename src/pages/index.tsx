@@ -618,11 +618,10 @@ export default function Home() {
                 </ul>
               </div>
               <div>
-                <p className="text-xs tracking-widest uppercase text-stone-500 mb-6">Social</p>
+                <p className="text-xs tracking-widest uppercase text-stone-500 mb-6">Privacy</p>
                 <ul className="space-y-3">
-                  <li><a href="#" className="text-stone-400 hover:text-white transition-colors">Instagram</a></li>
-                  <li><a href="#" className="text-stone-400 hover:text-white transition-colors">Vimeo</a></li>
-                  <li><a href="#" className="text-stone-400 hover:text-white transition-colors">Facebook</a></li>
+                  <li><Link href="/privacy" className="text-stone-400 hover:text-white transition-colors">Privacy Policy</Link></li>
+                  <li><Link href="/cookie" className="text-stone-400 hover:text-white transition-colors">Cookie Policy</Link></li>
                 </ul>
               </div>
             </div>
