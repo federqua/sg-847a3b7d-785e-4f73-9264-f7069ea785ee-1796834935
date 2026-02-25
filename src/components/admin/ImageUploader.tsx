@@ -18,7 +18,7 @@ export function ImageUploader({
   folder = "general",
   onUploadComplete,
   maxWidth = 1200,
-  maxFiles = 1,
+  maxFiles = 9999,
   accept = {
     'image/*': ['.jpeg', '.jpg', '.png', '.webp', '.gif']
   }
