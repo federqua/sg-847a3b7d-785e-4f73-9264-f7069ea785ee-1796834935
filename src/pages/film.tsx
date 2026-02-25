@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, X, Volume2, VolumeX, Maximize, Info, ChevronLeft, ChevronRight } from "lucide-react";
@@ -216,21 +216,21 @@ function VideoRow({
   onVideoClick: (video: Video) => void;
   index: number;
 }) {
-  const rowRef = useState<HTMLDivElement | null>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
-  const [scrollPosition, setScrollPosition] = useState(0);
 
-  const checkScroll = useCallback((element: HTMLDivElement) => {
+  const checkScroll = useCallback(() => {
+    const element = rowRef.current;
+    if (!element) return;
     setCanScrollLeft(element.scrollLeft > 0);
     setCanScrollRight(
       element.scrollLeft < element.scrollWidth - element.clientWidth - 10
     );
-    setScrollPosition(element.scrollLeft);
   }, []);
 
   const scroll = (direction: "left" | "right") => {
-    const element = rowRef[0];
+    const element = rowRef.current;
     if (!element) return;
     
     const scrollAmount = element.clientWidth * 0.8;
@@ -239,6 +239,10 @@ function VideoRow({
       behavior: "smooth",
     });
   };
+
+  useEffect(() => {
+    checkScroll();
+  }, [category.videos, checkScroll]);
 
   return (
     <motion.div
@@ -256,29 +260,39 @@ function VideoRow({
       {/* Slider Container */}
       <div className="relative">
         {/* Left Arrow */}
-        {canScrollLeft && (
-          <button
-            onClick={() => scroll("left")}
-            className="absolute left-0 top-0 bottom-0 w-16 md:w-24 z-10 flex items-center justify-center bg-gradient-to-r from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-          >
-            <ChevronLeft className="w-8 h-8" />
-          </button>
-        )}
+        <AnimatePresence>
+          {canScrollLeft && (
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => scroll("left")}
+              className="absolute left-0 top-0 bottom-0 w-16 md:w-24 z-10 flex items-center justify-center bg-gradient-to-r from-black/80 to-transparent"
+            >
+              <ChevronLeft className="w-8 h-8" />
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         {/* Right Arrow */}
-        {canScrollRight && (
-          <button
-            onClick={() => scroll("right")}
-            className="absolute right-0 top-0 bottom-0 w-16 md:w-24 z-10 flex items-center justify-center bg-gradient-to-l from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-          >
-            <ChevronRight className="w-8 h-8" />
-          </button>
-        )}
+        <AnimatePresence>
+          {canScrollRight && (
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => scroll("right")}
+              className="absolute right-0 top-0 bottom-0 w-16 md:w-24 z-10 flex items-center justify-center bg-gradient-to-l from-black/80 to-transparent"
+            >
+              <ChevronRight className="w-8 h-8" />
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         {/* Videos Row */}
         <div
-          ref={(el) => rowRef[0] = el}
-          onScroll={(e) => checkScroll(e.currentTarget)}
+          ref={rowRef}
+          onScroll={checkScroll}
           className="flex gap-4 overflow-x-auto scrollbar-hide px-6 md:px-12 lg:px-24 pb-4"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >

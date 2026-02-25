@@ -3,12 +3,17 @@ import { supabase } from "@/integrations/supabase/client";
 export interface Video {
   id: string;
   youtube_url: string;
+  youtube_id: string;
   title: string;
   description?: string;
   category: "Seaside" | "Countryside" | "Urban" | "Mountain";
   is_featured: boolean;
-  display_order: number;
+  order_index: number;
+  duration?: string;
+  thumbnail_url?: string;
+  published: boolean;
   created_at: string;
+  updated_at: string;
 }
 
 export const videoService = {
@@ -16,7 +21,7 @@ export const videoService = {
     const { data, error } = await supabase
       .from("videos")
       .select("*")
-      .order("display_order", { ascending: true })
+      .order("order_index", { ascending: true })
       .order("created_at", { ascending: false });
     
     if (error) throw error;
@@ -28,7 +33,8 @@ export const videoService = {
       .from("videos")
       .select("*")
       .eq("is_featured", true)
-      .order("display_order", { ascending: true })
+      .eq("published", true)
+      .order("order_index", { ascending: true })
       .limit(5);
     
     if (error) throw error;
@@ -40,7 +46,8 @@ export const videoService = {
       .from("videos")
       .select("*")
       .eq("category", category)
-      .order("created_at", { ascending: false });
+      .eq("published", true)
+      .order("order_index", { ascending: true });
     
     if (error) throw error;
     return data || [];
