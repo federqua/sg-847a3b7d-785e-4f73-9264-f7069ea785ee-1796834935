@@ -1,64 +1,69 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Head from "next/head";
+import { motion, AnimatePresence } from "framer-motion";
+import { Play, X, Volume2, VolumeX, Maximize, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
-import { getAllVideos, getFeaturedVideos, getVideoCategories, extractYouTubeId, getYouTubeThumbnail } from "@/services/videoService";
-import type { Tables } from "@/integrations/supabase/types";
-import { Play, X, Clock, Eye } from "lucide-react";
+import { videoService, type Video } from "@/services/videoService";
 
-type Video = Tables<"videos">;
+interface VideoCategory {
+  name: string;
+  videos: Video[];
+}
 
 export default function Film() {
-  const [videos, setVideos] = useState<Video[]>([]);
   const [featuredVideo, setFeaturedVideo] = useState<Video | null>(null);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<VideoCategory[]>([]);
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
-  const [videosByCategory, setVideosByCategory] = useState<Record<string, Video[]>>({});
+  const [loading, setLoading] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
 
   useEffect(() => {
-    async function loadVideos() {
-      const [allVideos, featured, cats] = await Promise.all([
-        getAllVideos(),
-        getFeaturedVideos(),
-        getVideoCategories()
-      ]);
-      
-      setVideos(allVideos);
-      setFeaturedVideo(featured[0] || null);
-      setCategories(cats);
-      
-      // Raggruppa video per categoria
-      const grouped: Record<string, Video[]> = {};
-      cats.forEach(cat => {
-        grouped[cat] = allVideos.filter(v => v.category === cat);
-      });
-      setVideosByCategory(grouped);
-      
-      setLoading(false);
-    }
     loadVideos();
   }, []);
 
+  const loadVideos = async () => {
+    try {
+      const allVideos = await videoService.getAll();
+      
+      // Featured video (first featured or first video)
+      const featured = allVideos.find(v => v.is_featured) || allVideos[0];
+      setFeaturedVideo(featured);
+
+      // Group by category
+      const cats: VideoCategory[] = [
+        { name: "Seaside", videos: allVideos.filter(v => v.category === "Seaside") },
+        { name: "Countryside", videos: allVideos.filter(v => v.category === "Countryside") },
+        { name: "Urban", videos: allVideos.filter(v => v.category === "Urban") },
+        { name: "Mountain", videos: allVideos.filter(v => v.category === "Mountain") },
+      ].filter(cat => cat.videos.length > 0);
+
+      setCategories(cats);
+    } catch (error) {
+      console.error("Error loading videos:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const openVideo = (video: Video) => {
     setSelectedVideo(video);
-    document.body.style.overflow = "hidden";
+    setIsMuted(false);
   };
 
   const closeVideo = () => {
     setSelectedVideo(null);
-    document.body.style.overflow = "auto";
+    setIsMuted(true);
   };
 
   if (loading) {
     return (
       <>
         <Head>
-          <title>Film | Federqua - Frontpage Studio</title>
-          <meta name="description" content="Showreel video matrimoni ed eventi." />
+          <title>Film | Federqua Wedding</title>
+          <meta name="description" content="Wedding films by Federqua" />
         </Head>
-        <Navbar />
-        <div className="min-h-screen bg-stone-950 pt-32 flex items-center justify-center">
-          <div className="w-8 h-8 border-2 border-stone-700 border-t-stone-100 rounded-full animate-spin"></div>
+        <div className="min-h-screen bg-black flex items-center justify-center">
+          <div className="animate-pulse text-white">Loading...</div>
         </div>
       </>
     );
@@ -67,171 +72,282 @@ export default function Film() {
   return (
     <>
       <Head>
-        <title>Film | Frontpage Studio</title>
-        <meta name="description" content="Showreel video matrimoni ed eventi." />
+        <title>Film | Federqua Wedding</title>
+        <meta name="description" content="Cinematic wedding films by Federqua" />
       </Head>
 
-      <Navbar />
+      <div className="min-h-screen bg-black text-white overflow-x-hidden">
+        <Navbar />
 
-      <main className="min-h-screen bg-stone-950 text-white">
-        {/* Hero Section con Video in Evidenza */}
+        {/* Hero / Featured Video Section */}
         {featuredVideo && (
-          <section className="relative h-[85vh] w-full overflow-hidden">
-            <div 
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ 
-                backgroundImage: `url('${featuredVideo.thumbnail_url || getYouTubeThumbnail(extractYouTubeId(featuredVideo.youtube_url) || "", "max")}')` 
-              }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-r from-stone-950/80 via-transparent to-transparent" />
+          <section className="relative h-[85vh] w-full">
+            {/* Background Image with Ken Burns */}
+            <div className="absolute inset-0 overflow-hidden">
+              <motion.div
+                className="absolute inset-0 bg-cover bg-center"
+                style={{
+                  backgroundImage: `url(${videoService.getThumbnailUrl(
+                    videoService.extractYoutubeId(featuredVideo.youtube_url) || "",
+                    "maxres"
+                  )})`,
+                }}
+                initial={{ scale: 1 }}
+                animate={{ scale: 1.1 }}
+                transition={{ duration: 20, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
+              />
+              {/* Gradient Overlays */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
             </div>
 
-            <div className="relative z-10 h-full flex items-end pb-24 pt-32 px-6 md:px-12 lg:px-20">
-              <div className="max-w-3xl">
-                <span className="text-stone-400 text-xs tracking-[0.3em] uppercase mb-4 block">
-                  {featuredVideo.category} — In Evidenza
-                </span>
-                <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif mb-6 leading-tight">
+            {/* Content */}
+            <div className="relative z-10 h-full flex flex-col justify-end pb-24 px-6 md:px-12 lg:px-24">
+              <motion.div
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+                className="max-w-3xl"
+              >
+                <motion.p 
+                  className="text-sm md:text-base text-white/70 tracking-[0.3em] uppercase mb-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  In Evidenza
+                </motion.p>
+                
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-light mb-6 leading-tight">
                   {featuredVideo.title}
                 </h1>
+                
                 {featuredVideo.description && (
-                  <p className="text-stone-300 text-lg md:text-xl font-light leading-relaxed mb-8 max-w-2xl line-clamp-3">
+                  <p className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl line-clamp-3">
                     {featuredVideo.description}
                   </p>
                 )}
-                <div className="flex items-center gap-4 mb-8">
-                  <button 
+
+                <div className="flex gap-4">
+                  <button
                     onClick={() => openVideo(featuredVideo)}
-                    className="flex items-center gap-3 bg-white text-stone-900 px-8 py-4 rounded-none hover:bg-stone-200 transition-all duration-300 group"
+                    className="flex items-center gap-3 bg-white text-black px-8 py-4 rounded-md hover:bg-white/90 transition-all duration-300 font-medium"
                   >
-                    <Play className="w-5 h-5 fill-current" />
-                    <span className="text-sm tracking-widest uppercase font-medium">Riproduci</span>
+                    <Play className="w-5 h-5 fill-black" />
+                    Riproduci
                   </button>
-                  <button 
-                    onClick={() => openVideo(featuredVideo)}
-                    className="flex items-center gap-3 bg-white/10 backdrop-blur-sm text-white border border-white/30 px-8 py-4 rounded-none hover:bg-white/20 transition-all duration-300"
-                  >
-                    <Eye className="w-5 h-5" />
-                    <span className="text-sm tracking-widest uppercase font-medium">Trailer</span>
+                  
+                  <button className="flex items-center gap-3 bg-white/20 backdrop-blur-sm text-white px-8 py-4 rounded-md hover:bg-white/30 transition-all duration-300">
+                    <Info className="w-5 h-5" />
+                    Altre Info
                   </button>
                 </div>
-                {featuredVideo.duration && (
-                  <div className="flex items-center gap-2 text-stone-400 text-sm">
-                    <Clock className="w-4 h-4" />
-                    <span>{featuredVideo.duration}</span>
-                  </div>
-                )}
-              </div>
+              </motion.div>
             </div>
           </section>
         )}
 
-        {/* Griglia Video per Categoria - Stile Netflix */}
-        <section className="px-6 md:px-12 lg:px-20 py-16 space-y-16">
-          {categories.map((category) => (
-            <div key={category} className="space-y-6">
-              <h2 className="text-xl md:text-2xl font-serif text-stone-200 tracking-wide">
-                {category}
-              </h2>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {videosByCategory[category]?.map((video) => {
-                  const youtubeId = extractYouTubeId(video.youtube_url);
-                  const thumbnail = video.thumbnail_url || (youtubeId ? getYouTubeThumbnail(youtubeId, "high") : "");
-                  
-                  return (
-                    <div 
-                      key={video.id} 
-                      onClick={() => openVideo(video)}
-                      className="group cursor-pointer relative aspect-video bg-stone-900 overflow-hidden rounded-sm"
-                    >
-                      {/* Thumbnail */}
-                      <div 
-                        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-110"
-                        style={{ backgroundImage: `url('${thumbnail}')` }}
-                      />
-                      
-                      {/* Overlay Gradiente */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      
-                      {/* Play Button */}
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
-                        <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30 transform scale-75 group-hover:scale-100 transition-transform duration-500">
-                          <Play className="w-6 h-6 text-white fill-current ml-1" />
-                        </div>
-                      </div>
-                      
-                      {/* Info in basso */}
-                      <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-full group-hover:translate-y-0 transition-transform duration-500">
-                        <h3 className="text-white font-serif text-lg mb-1 line-clamp-1">{video.title}</h3>
-                        {video.duration && (
-                          <span className="text-stone-300 text-xs tracking-wider">{video.duration}</span>
-                        )}
-                      </div>
-                      
-                      {/* Bordo hover */}
-                      <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/30 transition-colors duration-500 pointer-events-none" />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+        {/* Video Categories - Netflix Style Rows */}
+        <section className="relative z-20 -mt-20 pb-20 space-y-12">
+          {categories.map((category, catIndex) => (
+            <VideoRow 
+              key={category.name} 
+              category={category} 
+              onVideoClick={openVideo}
+              index={catIndex}
+            />
           ))}
         </section>
 
-        {/* Video Modal/Lightbox */}
-        {selectedVideo && (
-          <div 
-            className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 md:p-8"
-            onClick={closeVideo}
+        {/* Full Screen Video Player Modal */}
+        <AnimatePresence>
+          {selectedVideo && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-black flex items-center justify-center"
+            >
+              {/* Close Button */}
+              <button
+                onClick={closeVideo}
+                className="absolute top-6 right-6 z-10 p-3 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+
+              {/* YouTube Player */}
+              <div className="w-full h-full">
+                <iframe
+                  src={videoService.getEmbedUrl(
+                    videoService.extractYoutubeId(selectedVideo.youtube_url) || ""
+                  )}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+
+              {/* Video Info Overlay */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black via-black/80 to-transparent"
+              >
+                <h2 className="text-3xl font-light mb-2">{selectedVideo.title}</h2>
+                <p className="text-white/70">{selectedVideo.category}</p>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}
+
+// Video Row Component with Horizontal Slider
+function VideoRow({ 
+  category, 
+  onVideoClick,
+  index 
+}: { 
+  category: VideoCategory; 
+  onVideoClick: (video: Video) => void;
+  index: number;
+}) {
+  const rowRef = useState<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [scrollPosition, setScrollPosition] = useState(0);
+
+  const checkScroll = useCallback((element: HTMLDivElement) => {
+    setCanScrollLeft(element.scrollLeft > 0);
+    setCanScrollRight(
+      element.scrollLeft < element.scrollWidth - element.clientWidth - 10
+    );
+    setScrollPosition(element.scrollLeft);
+  }, []);
+
+  const scroll = (direction: "left" | "right") => {
+    const element = rowRef[0];
+    if (!element) return;
+    
+    const scrollAmount = element.clientWidth * 0.8;
+    element.scrollBy({
+      left: direction === "left" ? -scrollAmount : scrollAmount,
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: index * 0.1 }}
+      viewport={{ once: true }}
+      className="relative group"
+    >
+      {/* Category Title */}
+      <h2 className="text-xl md:text-2xl font-light mb-4 px-6 md:px-12 lg:px-24">
+        {category.name}
+      </h2>
+
+      {/* Slider Container */}
+      <div className="relative">
+        {/* Left Arrow */}
+        {canScrollLeft && (
+          <button
+            onClick={() => scroll("left")}
+            className="absolute left-0 top-0 bottom-0 w-16 md:w-24 z-10 flex items-center justify-center bg-gradient-to-r from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           >
-            <button 
-              onClick={closeVideo}
-              className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors z-50"
-            >
-              <X className="w-8 h-8" />
-            </button>
-            
-            <div 
-              className="w-full max-w-6xl aspect-video bg-black relative"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <iframe
-                src={`https://www.youtube.com/embed/${extractYouTubeId(selectedVideo.youtube_url)}?autoplay=1&rel=0`}
-                title={selectedVideo.title}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-            
-            <div className="absolute bottom-8 left-8 right-8 max-w-2xl">
-              <h2 className="text-2xl md:text-3xl font-serif text-white mb-2">{selectedVideo.title}</h2>
-              {selectedVideo.description && (
-                <p className="text-stone-400 text-sm md:text-base line-clamp-2">{selectedVideo.description}</p>
-              )}
-            </div>
-          </div>
+            <ChevronLeft className="w-8 h-8" />
+          </button>
         )}
 
-        {/* Footer Dark */}
-        <footer className="bg-stone-950 border-t border-stone-900 py-16 px-6 mt-16">
-          <div className="container mx-auto text-center">
-            <p className="font-serif text-stone-300 text-2xl mb-6">Frontpage Studio</p>
-            <p className="text-stone-500 text-sm font-light mb-8">
-              Wedding Photography & Cinematography
-            </p>
-            <div className="flex justify-center gap-8 mb-8 text-xs tracking-[0.2em] uppercase text-stone-500">
-              <a href="#" className="hover:text-white transition-colors duration-300">Instagram</a>
-              <a href="#" className="hover:text-white transition-colors duration-300">Vimeo</a>
-              <a href="#" className="hover:text-white transition-colors duration-300">Youtube</a>
-              <a href="#" className="hover:text-white transition-colors duration-300">Email</a>
-            </div>
-            <p className="text-stone-700 text-xs">© 2026 Frontpage Studio. All rights reserved.</p>
+        {/* Right Arrow */}
+        {canScrollRight && (
+          <button
+            onClick={() => scroll("right")}
+            className="absolute right-0 top-0 bottom-0 w-16 md:w-24 z-10 flex items-center justify-center bg-gradient-to-l from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          >
+            <ChevronRight className="w-8 h-8" />
+          </button>
+        )}
+
+        {/* Videos Row */}
+        <div
+          ref={(el) => rowRef[0] = el}
+          onScroll={(e) => checkScroll(e.currentTarget)}
+          className="flex gap-4 overflow-x-auto scrollbar-hide px-6 md:px-12 lg:px-24 pb-4"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {category.videos.map((video, videoIndex) => (
+            <VideoCard
+              key={video.id}
+              video={video}
+              onClick={() => onVideoClick(video)}
+              index={videoIndex}
+            />
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// Individual Video Card
+function VideoCard({ 
+  video, 
+  onClick, 
+  index 
+}: { 
+  video: Video; 
+  onClick: () => void;
+  index: number;
+}) {
+  const youtubeId = videoService.extractYoutubeId(video.youtube_url);
+  const thumbnailUrl = videoService.getThumbnailUrl(youtubeId || "", "hq");
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.4, delay: index * 0.05 }}
+      viewport={{ once: true }}
+      onClick={onClick}
+      className="relative flex-shrink-0 w-72 md:w-80 cursor-pointer group"
+    >
+      <div className="relative aspect-video rounded-md overflow-hidden">
+        {/* Thumbnail */}
+        <img
+          src={thumbnailUrl}
+          alt={video.title}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+        />
+        
+        {/* Hover Overlay */}
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <Play className="w-8 h-8 text-white fill-white" />
           </div>
-        </footer>
-      </main>
-    </>
+        </div>
+
+        {/* Duration Badge (placeholder) */}
+        <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/80 rounded text-xs font-medium">
+          HD
+        </div>
+      </div>
+
+      {/* Title (visible on hover) */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        whileHover={{ opacity: 1, y: 0 }}
+        className="mt-2 opacity-0 group-hover:opacity-100 transition-all duration-300"
+      >
+        <h3 className="text-sm font-medium line-clamp-1">{video.title}</h3>
+        <p className="text-xs text-white/60 mt-1">{video.category}</p>
+      </motion.div>
+    </motion.div>
   );
 }
