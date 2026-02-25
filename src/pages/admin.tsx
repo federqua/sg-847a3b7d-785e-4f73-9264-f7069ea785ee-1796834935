@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
@@ -28,7 +27,10 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  GripVertical
+  GripVertical,
+  ArrowUp,
+  ArrowDown,
+  Save
 } from "lucide-react";
 import { getCurrentUser, signOut } from "@/services/authService";
 import { 
@@ -46,7 +48,7 @@ import {
   getSiteImages, 
   upsertSiteImage, 
   deleteSiteImage,
-  SITE_IMAGE_SECTIONS,
+  updateSiteImageOrder,
   type SiteImage 
 } from "@/services/siteImagesService";
 import { uploadImage, getStorageStats, type UploadResult } from "@/services/storageService";
@@ -56,7 +58,7 @@ import { format } from "date-fns";
 import { it } from "date-fns/locale";
 
 // Types
-type TabValue = "matrimoni" | "immagini" | "impostazioni";
+type TabValue = "matrimoni" | "hero" | "immagini-altre" | "impostazioni";
 
 interface WeddingFormData {
   title: string;
@@ -92,7 +94,12 @@ export default function AdminPage() {
     published: true,
   });
 
-  // Immagini Sito
+  // Hero Images
+  const [heroImages, setHeroImages] = useState<SiteImage[]>([]);
+  const [showHeroUpload, setShowHeroUpload] = useState(false);
+  const [isReordering, setIsReordering] = useState(false);
+
+  // Altre Immagini Sito
   const [siteImages, setSiteImages] = useState<SiteImage[]>([]);
   const [editingImage, setEditingImage] = useState<SiteImage | null>(null);
   const [showImageForm, setShowImageForm] = useState(false);
@@ -133,13 +140,80 @@ export default function AdminPage() {
       getStorageStats(),
     ]);
     setProjects(projectsData);
-    setSiteImages(imagesData);
+    
+    // Separa hero images da altre immagini
+    const hero = imagesData.filter(img => img.section === "hero").sort((a, b) => a.order_index - b.order_index);
+    const others = imagesData.filter(img => img.section !== "hero");
+    
+    setHeroImages(hero);
+    setSiteImages(others);
     setStorageStats(stats);
   }
 
   async function handleLogout() {
     await signOut();
     router.push("/login");
+  }
+
+  // ========== HERO IMAGES MANAGEMENT ==========
+  async function handleUploadHeroImages(results: UploadResult[]) {
+    if (results.length === 0) return;
+    
+    const nextOrderIndex = heroImages.length;
+    
+    for (let i = 0; i < results.length; i++) {
+      const result = results[i];
+      const uniqueKey = `hero-${Date.now()}-${i}`;
+      
+      await upsertSiteImage({
+        key: uniqueKey,
+        section: "hero",
+        title: `Hero Image ${nextOrderIndex + i + 1}`,
+        image_url: result.url,
+        description: "Homepage hero slider image",
+        order_index: nextOrderIndex + i,
+      });
+    }
+
+    setShowHeroUpload(false);
+    loadData();
+  }
+
+  async function handleDeleteHeroImage(id: string) {
+    if (!confirm("Sei sicuro di voler eliminare questa immagine?")) return;
+    await deleteSiteImage(id);
+    loadData();
+  }
+
+  async function handleMoveHeroImage(index: number, direction: "up" | "down") {
+    if (direction === "up" && index === 0) return;
+    if (direction === "down" && index === heroImages.length - 1) return;
+
+    const newImages = [...heroImages];
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    
+    // Scambia le immagini
+    [newImages[index], newImages[targetIndex]] = [newImages[targetIndex], newImages[index]];
+    
+    // Aggiorna order_index
+    const updates = newImages.map((img, idx) => ({
+      id: img.id,
+      order_index: idx
+    }));
+
+    await updateSiteImageOrder(updates);
+    setHeroImages(newImages);
+  }
+
+  async function handleSaveOrder() {
+    const updates = heroImages.map((img, idx) => ({
+      id: img.id,
+      order_index: idx
+    }));
+    
+    await updateSiteImageOrder(updates);
+    setIsReordering(false);
+    loadData();
   }
 
   // ========== MATRIMONI ==========
@@ -223,7 +297,7 @@ export default function AdminPage() {
     loadData();
   }
 
-  // ========== IMMAGINI SITO ==========
+  // ========== ALtre IMMAGINI SITO ==========
   function openImageForm(sectionKey: string, existingImage?: SiteImage) {
     setSelectedSection(sectionKey);
     if (existingImage) {
@@ -237,46 +311,16 @@ export default function AdminPage() {
   async function handleSaveSiteImage(results: UploadResult[]) {
     if (results.length === 0) return;
     
-    const section = SITE_IMAGE_SECTIONS.find(s => s.key === selectedSection);
-    if (!section) return;
-
-    // Per la sezione hero, permettiamo MULTIPLE immagini
-    // Per altre sezioni, sostituiamo l'immagine esistente
-    const isHeroSection = selectedSection === "hero";
+    const section = siteImages.find(img => img.section === selectedSection);
     
-    if (!isHeroSection) {
-      // Sezione non-hero: una sola immagine, sostituisci se esiste
-      const existingImage = siteImages.find(img => img.key === selectedSection);
-      
-      await upsertSiteImage({
-        key: selectedSection,
-        section: section.key,
-        title: section.label,
-        image_url: results[0].url,
-        description: section.description,
-        order_index: 0,
-      });
-    } else {
-      // Sezione hero: MULTIPLE immagini
-      // Troviamo il prossimo order_index disponibile
-      const heroImages = siteImages.filter(img => img.section === "hero");
-      const nextOrderIndex = heroImages.length;
-      
-      // Carichiamo tutte le immagini con order_index progressivo
-      for (let i = 0; i < results.length; i++) {
-        const result = results[i];
-        const uniqueKey = `hero-${Date.now()}-${i}`;
-        
-        await upsertSiteImage({
-          key: uniqueKey,
-          section: section.key,
-          title: `${section.label} ${nextOrderIndex + i + 1}`,
-          image_url: result.url,
-          description: section.description,
-          order_index: nextOrderIndex + i,
-        });
-      }
-    }
+    await upsertSiteImage({
+      key: selectedSection,
+      section: selectedSection,
+      title: section?.title || selectedSection,
+      image_url: results[0].url,
+      description: section?.description || "",
+      order_index: 0,
+    });
 
     setShowImageForm(false);
     loadData();
@@ -378,9 +422,13 @@ export default function AdminPage() {
                 <Heart className="w-4 h-4" />
                 Matrimoni
               </TabsTrigger>
-              <TabsTrigger value="immagini" className="gap-2">
+              <TabsTrigger value="hero" className="gap-2">
+                <Home className="w-4 h-4" />
+                Hero Homepage
+              </TabsTrigger>
+              <TabsTrigger value="immagini-altre" className="gap-2">
                 <ImageIcon className="w-4 h-4" />
-                Immagini Sito
+                Altre Immagini
               </TabsTrigger>
               <TabsTrigger value="impostazioni" className="gap-2">
                 <Settings className="w-4 h-4" />
@@ -459,67 +507,279 @@ export default function AdminPage() {
               )}
             </TabsContent>
 
-            {/* IMMAGINI SITO TAB */}
-            <TabsContent value="immagini" className="space-y-6">
+            {/* HERO HOMEPAGE TAB */}
+            <TabsContent value="hero" className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-serif text-2xl">Hero Homepage</h2>
+                  <p className="text-stone-500 text-sm mt-1">
+                    Gestisci le immagini dello slider in homepage ({heroImages.length} immagini)
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  {heroImages.length > 1 && (
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setIsReordering(!isReordering)}
+                    >
+                      {isReordering ? (
+                        <>
+                          <X className="w-4 h-4 mr-2" />
+                          Annulla
+                        </>
+                      ) : (
+                        <>
+                          <GripVertical className="w-4 h-4 mr-2" />
+                          Riordina
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  <Button onClick={() => setShowHeroUpload(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Aggiungi Immagini
+                  </Button>
+                </div>
+              </div>
+
+              {isReordering && (
+                <Card className="bg-amber-50 border-amber-200">
+                  <CardContent className="py-4 flex items-center justify-between">
+                    <p className="text-amber-800 text-sm">
+                      Usa le frecce per riordinare le immagini. L'ordine verrà applicato allo slider.
+                    </p>
+                    <Button onClick={handleSaveOrder} size="sm" className="bg-amber-600 hover:bg-amber-700">
+                      <Save className="w-4 h-4 mr-2" />
+                      Salva Ordine
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              {heroImages.length === 0 ? (
+                <div className="text-center py-20 bg-white rounded-lg border border-dashed">
+                  <Home className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+                  <p className="text-stone-500 mb-2">Nessuna immagine hero caricata</p>
+                  <p className="text-stone-400 text-sm mb-4">Carica almeno una immagine per lo slider</p>
+                  <Button onClick={() => setShowHeroUpload(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Carica Prima Immagine
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {heroImages.map((image, index) => (
+                    <Card key={image.id} className="overflow-hidden group">
+                      <div className="aspect-video relative overflow-hidden bg-stone-100">
+                        <img
+                          src={image.image_url}
+                          alt={image.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-3 left-3">
+                          <Badge className="bg-black/70 text-white">
+                            {index + 1}
+                          </Badge>
+                        </div>
+                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                          <Button 
+                            size="sm" 
+                            variant="secondary"
+                            disabled={index === 0 || !isReordering}
+                            onClick={() => handleMoveHeroImage(index, "up")}
+                          >
+                            <ArrowUp className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="secondary"
+                            disabled={index === heroImages.length - 1 || !isReordering}
+                            onClick={() => handleMoveHeroImage(index, "down")}
+                          >
+                            <ArrowDown className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="destructive"
+                            onClick={() => handleDeleteHeroImage(image.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      <CardContent className="p-4">
+                        <h3 className="font-medium text-sm">{image.title}</h3>
+                        <p className="text-stone-400 text-xs mt-1">
+                          Aggiunta il {format(new Date(image.created_at), "d MMM yyyy", { locale: it })}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            {/* ALTRE IMMAGINI TAB */}
+            <TabsContent value="immagini-altre" className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl">Immagini del Sito</h2>
+                <h2 className="font-serif text-2xl">Altre Immagini del Sito</h2>
                 <p className="text-stone-500 text-sm mt-1">
-                  Personalizza le immagini nelle varie sezioni del sito
+                  Gestisci le immagini delle altre sezioni
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {SITE_IMAGE_SECTIONS.map((section) => {
-                  const image = siteImages.find(img => img.key === section.key);
-                  return (
-                    <Card key={section.key}>
-                      <CardHeader>
-                        <CardTitle className="text-base">{section.label}</CardTitle>
-                        <CardDescription>{section.description}</CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        {image ? (
-                          <div className="space-y-4">
-                            <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
-                              <img 
-                                src={image.image_url} 
-                                alt={section.label}
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
-                            <div className="flex gap-2">
-                              <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="flex-1"
-                                onClick={() => openImageForm(section.key, image)}
-                              >
-                                <Upload className="w-4 h-4 mr-2" />
-                                Sostituisci
-                              </Button>
-                              <Button 
-                                variant="ghost" 
-                                size="sm"
-                                onClick={() => handleDeleteSiteImage(image.id)}
-                              >
-                                <Trash2 className="w-4 h-4 text-red-500" />
-                              </Button>
-                            </div>
+                {/* Chi Sono */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Chi Sono - Header</CardTitle>
+                    <CardDescription>Immagine nell'header della pagina Chi Sono</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {(() => {
+                      const img = siteImages.find(i => i.key === "chi-sono-header");
+                      return img ? (
+                        <div className="space-y-4">
+                          <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
+                            <img src={img.image_url} alt="Chi Sono" className="w-full h-full object-cover" />
                           </div>
-                        ) : (
-                          <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
-                            <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
-                            <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
-                            <Button size="sm" onClick={() => openImageForm(section.key)}>
-                              <Plus className="w-4 h-4 mr-2" />
-                              Carica
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm" className="flex-1" onClick={() => openImageForm("chi-sono-header", img)}>
+                              <Upload className="w-4 h-4 mr-2" />
+                              Sostituisci
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
+                              <Trash2 className="w-4 h-4 text-red-500" />
                             </Button>
                           </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+                        </div>
+                      ) : (
+                        <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
+                          <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
+                          <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
+                          <Button size="sm" onClick={() => openImageForm("chi-sono-header")}>
+                            <Plus className="w-4 h-4 mr-2" />
+                            Carica
+                          </Button>
+                        </div>
+                      );
+                    })()}
+                  </CardContent>
+                </Card>
+
+                {/* Film */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Film - Header</CardTitle>
+                    <CardDescription>Immagine nell'header della pagina Film</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {(() => {
+                      const img = siteImages.find(i => i.key === "film-header");
+                      return img ? (
+                        <div className="space-y-4">
+                          <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
+                            <img src={img.image_url} alt="Film" className="w-full h-full object-cover" />
+                          </div>
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm" className="flex-1" onClick={() => openImageForm("film-header", img)}>
+                              <Upload className="w-4 h-4 mr-2" />
+                              Sostituisci
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
+                          <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
+                          <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
+                          <Button size="sm" onClick={() => openImageForm("film-header")}>
+                            <Plus className="w-4 h-4 mr-2" />
+                            Carica
+                          </Button>
+                        </div>
+                      );
+                    })()}
+                  </CardContent>
+                </Card>
+
+                {/* Eventi */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Eventi - Header</CardTitle>
+                    <CardDescription>Immagine nell'header della pagina Eventi</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {(() => {
+                      const img = siteImages.find(i => i.key === "eventi-header");
+                      return img ? (
+                        <div className="space-y-4">
+                          <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
+                            <img src={img.image_url} alt="Eventi" className="w-full h-full object-cover" />
+                          </div>
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm" className="flex-1" onClick={() => openImageForm("eventi-header", img)}>
+                              <Upload className="w-4 h-4 mr-2" />
+                              Sostituisci
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
+                          <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
+                          <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
+                          <Button size="sm" onClick={() => openImageForm("eventi-header")}>
+                            <Plus className="w-4 h-4 mr-2" />
+                            Carica
+                          </Button>
+                        </div>
+                      );
+                    })()}
+                  </CardContent>
+                </Card>
+
+                {/* Contatti */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Contatti - Header</CardTitle>
+                    <CardDescription>Immagine nell'header della pagina Contatti</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {(() => {
+                      const img = siteImages.find(i => i.key === "contatti-header");
+                      return img ? (
+                        <div className="space-y-4">
+                          <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
+                            <img src={img.image_url} alt="Contatti" className="w-full h-full object-cover" />
+                          </div>
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm" className="flex-1" onClick={() => openImageForm("contatti-header", img)}>
+                              <Upload className="w-4 h-4 mr-2" />
+                              Sostituisci
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
+                          <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
+                          <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
+                          <Button size="sm" onClick={() => openImageForm("contatti-header")}>
+                            <Plus className="w-4 h-4 mr-2" />
+                            Carica
+                          </Button>
+                        </div>
+                      );
+                    })()}
+                  </CardContent>
+                </Card>
               </div>
             </TabsContent>
 
@@ -809,6 +1069,29 @@ export default function AdminPage() {
         </DialogContent>
       </Dialog>
 
+      {/* Dialog: Upload Hero Images */}
+      <Dialog open={showHeroUpload} onOpenChange={setShowHeroUpload}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl">
+              Aggiungi Immagini Hero
+            </DialogTitle>
+            <DialogDescription>
+              Carica una o più immagini per lo slider della homepage
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4">
+            <ImageUploader
+              folder="site/hero"
+              onUploadComplete={handleUploadHeroImages}
+              maxFiles={10}
+              maxWidth={1920}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Dialog: Carica Immagine Sito */}
       <Dialog open={showImageForm} onOpenChange={setShowImageForm}>
         <DialogContent>
@@ -817,7 +1100,10 @@ export default function AdminPage() {
               Carica Immagine
             </DialogTitle>
             <DialogDescription>
-              {SITE_IMAGE_SECTIONS.find(s => s.key === selectedSection)?.label}
+              {selectedSection === "chi-sono-header" && "Immagine header pagina Chi Sono"}
+              {selectedSection === "film-header" && "Immagine header pagina Film"}
+              {selectedSection === "eventi-header" && "Immagine header pagina Eventi"}
+              {selectedSection === "contatti-header" && "Immagine header pagina Contatti"}
             </DialogDescription>
           </DialogHeader>
           
