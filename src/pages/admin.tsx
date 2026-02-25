@@ -291,9 +291,9 @@ export default function AdminPage() {
     );
   }
 
-  const storageUsedMB = (storageStats.used / 1024 / 1024).toFixed(1);
-  const storageLimitMB = (storageStats.max / 1024 / 1024).toFixed(0);
-  const storagePercent = (storageStats.used / storageStats.max) * 100;
+  const storageUsedMB = storageStats ? (storageStats.used / 1024 / 1024).toFixed(1) : "0";
+  const storageLimitMB = storageStats ? (storageStats.max / 1024 / 1024).toFixed(0) : "1024";
+  const storagePercent = storageStats ? (storageStats.used / storageStats.max) * 100 : 0;
 
   return (
     <>
@@ -315,15 +315,21 @@ export default function AdminPage() {
               <div className="text-right hidden sm:block">
                 <p className="text-xs text-stone-500">Storage</p>
                 <p className="text-sm font-medium">
-                  {storageUsedMB} / {storageLimitMB} MB
+                  {storageStats ? `${(storageStats.used / 1024 / 1024).toFixed(1)} / ${(storageStats.max / 1024 / 1024).toFixed(0)} MB` : "Caricamento..."}
                 </p>
                 <div className="w-24 h-1 bg-stone-200 rounded-full mt-1">
                   <div 
                     className={cn(
                       "h-full rounded-full transition-all",
-                      storagePercent > 80 ? "bg-red-500" : storagePercent > 50 ? "bg-yellow-500" : "bg-green-500"
+                      storageStats 
+                        ? (storageStats.used / storageStats.max) > 0.8 
+                          ? "bg-red-500" 
+                          : (storageStats.used / storageStats.max) > 0.5 
+                            ? "bg-yellow-500" 
+                            : "bg-green-500"
+                        : "bg-stone-300"
                     )}
-                    style={{ width: `${Math.min(storagePercent, 100)}%` }}
+                    style={{ width: storageStats ? `${Math.min((storageStats.used / storageStats.max) * 100, 100)}%` : "0%" }}
                   />
                 </div>
               </div>
@@ -510,23 +516,35 @@ export default function AdminPage() {
                   <div className="space-y-4">
                     <div className="flex justify-between text-sm">
                       <span>Spazio utilizzato</span>
-                      <span className="font-medium">{storageUsedMB} MB / {storageLimitMB} MB</span>
+                      <span className="font-medium">
+                        {storageStats 
+                          ? `${(storageStats.used / 1024 / 1024).toFixed(1)} MB / ${(storageStats.max / 1024 / 1024).toFixed(0)} MB` 
+                          : "Caricamento..."}
+                      </span>
                     </div>
                     <div className="w-full h-2 bg-stone-200 rounded-full">
                       <div 
                         className={cn(
                           "h-full rounded-full transition-all",
-                          storagePercent > 80 ? "bg-red-500" : storagePercent > 50 ? "bg-yellow-500" : "bg-green-500"
+                          storageStats 
+                            ? (storageStats.used / storageStats.max) > 0.8 
+                              ? "bg-red-500" 
+                              : (storageStats.used / storageStats.max) > 0.5 
+                                ? "bg-yellow-500" 
+                                : "bg-green-500"
+                            : "bg-stone-300"
                         )}
-                        style={{ width: `${Math.min(storagePercent, 100)}%` }}
+                        style={{ width: storageStats ? `${Math.min((storageStats.used / storageStats.max) * 100, 100)}%` : "0%" }}
                       />
                     </div>
                     <p className="text-stone-500 text-sm">
-                      {storagePercent > 80 
-                        ? "⚠️ Stai per esaurire lo spazio. Contatta il supporto per espandere il piano."
-                        : storagePercent > 50
-                        ? "📊 Hai utilizzato più della metà dello spazio disponibile."
-                        : "✅ Hai ampio spazio disponibile per nuovi matrimoni."}
+                      {storageStats 
+                        ? (storageStats.used / storageStats.max) > 0.8 
+                          ? "⚠️ Stai per esaurire lo spazio. Contatta il supporto per espandere il piano."
+                          : (storageStats.used / storageStats.max) > 0.5
+                            ? "📊 Hai utilizzato più della metà dello spazio disponibile."
+                            : "✅ Hai ampio spazio disponibile per nuovi matrimoni."
+                        : "Calcolo in corso..."}
                     </p>
                   </div>
                 </CardContent>
