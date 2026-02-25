@@ -45,7 +45,7 @@ import {
   SITE_IMAGE_SECTIONS,
   type SiteImage 
 } from "@/services/siteImagesService";
-import { uploadImage, getStorageStats } from "@/services/storageService";
+import { uploadImage, getStorageStats, type UploadResult } from "@/services/storageService";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -170,13 +170,29 @@ export default function AdminPage() {
 
     if (editingProject) {
       await updateProject(editingProject.id, {
-        ...projectForm,
+        title: projectForm.title,
+        couple_names: projectForm.couple_names,
+        location: projectForm.location,
+        date: projectForm.date,
+        story_text: projectForm.story_text,
+        cover_image: projectForm.cover_image,
+        header_image: projectForm.header_image,
+        featured: projectForm.featured,
+        published: projectForm.published,
         slug,
       });
     } else {
       await createProject({
-        ...projectForm,
         slug,
+        title: projectForm.title,
+        couple_names: projectForm.couple_names,
+        location: projectForm.location,
+        date: projectForm.date,
+        story_text: projectForm.story_text,
+        cover_image: projectForm.cover_image,
+        header_image: projectForm.header_image,
+        featured: projectForm.featured,
+        published: projectForm.published,
       });
     }
 
@@ -201,7 +217,10 @@ export default function AdminPage() {
     setShowImageForm(true);
   }
 
-  async function handleSaveSiteImage(imageUrl: string) {
+  async function handleSaveSiteImage(results: UploadResult[]) {
+    if (results.length === 0) return;
+    
+    const imageUrl = results[0].url;
     const section = SITE_IMAGE_SECTIONS.find(s => s.key === selectedSection);
     if (!section) return;
 
@@ -550,7 +569,11 @@ export default function AdminPage() {
                     <div className="aspect-[3/4] border-2 border-dashed rounded-lg">
                       <ImageUploader
                         folder="projects/covers"
-                        onUploadComplete={(url) => setProjectForm({...projectForm, cover_image: url})}
+                        onUploadComplete={(results) => {
+                          if (results.length > 0) {
+                            setProjectForm({...projectForm, cover_image: results[0].url});
+                          }
+                        }}
                         maxWidth={800}
                       />
                     </div>
@@ -576,7 +599,11 @@ export default function AdminPage() {
                     <div className="aspect-video border-2 border-dashed rounded-lg">
                       <ImageUploader
                         folder="projects/headers"
-                        onUploadComplete={(url) => setProjectForm({...projectForm, header_image: url})}
+                        onUploadComplete={(results) => {
+                          if (results.length > 0) {
+                            setProjectForm({...projectForm, header_image: results[0].url});
+                          }
+                        }}
                         maxWidth={1600}
                       />
                     </div>

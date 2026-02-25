@@ -1,7 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
-type SiteImage = Database["public"]["Tables"]["site_images"]["Row"];
+// Esporto il tipo SiteImage
+export type SiteImage = Database["public"]["Tables"]["site_images"]["Row"];
 
 // Get all site images grouped by section
 export async function getSiteImages(): Promise<SiteImage[]> {
