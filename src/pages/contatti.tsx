@@ -440,13 +440,13 @@ export default function Contatti() {
 
         {/* Map Placeholder */}
         <section className="h-[400px] bg-stone-200 relative overflow-hidden">
-          <div className="absolute inset-0 bg-cover bg-center opacity-50" 
-               style={{ backgroundImage: "url('https://images.unsplash.com/photo-1516483638261-f4dbaf036963?q=80&w=2066&auto=format&fit=crop')" }} />
-          <div className="absolute inset-0 bg-stone-900/40" />
+          <div className="absolute inset-0 bg-cover bg-center opacity-70" 
+               style={{ backgroundImage: "url('https://images.unsplash.com/photo-1533105079780-92b9be482077?q=80&w=2574&auto=format&fit=crop')" }} />
+          <div className="absolute inset-0 bg-stone-900/30" />
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center text-white">
               <MapPin className="w-8 h-8 mx-auto mb-4" />
-              <p className="font-serif text-2xl">Milano, Italia</p>
+              <p className="font-serif text-2xl">Napoli - Avellino - Italia</p>
               <p className="text-white/70 text-sm mt-2">Disponibile in tutta Italia e all'estero</p>
             </div>
           </div>
