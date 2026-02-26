@@ -247,3 +247,53 @@ function formatBytes(bytes: number): string {
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 }
+
+export interface StorageFile {
+  name: string;
+  path: string;
+  url: string;
+  size: number;
+  createdAt: string;
+}
+
+export async function listAllFiles(): Promise<StorageFile[]> {
+  try {
+    const allFiles: StorageFile[] = [];
+    
+    async function listFolder(prefix: string = ""): Promise<void> {
+      const { data: items, error } = await supabase.storage
+        .from(BUCKET_NAME)
+        .list(prefix);
+      
+      if (error || !items) return;
+
+      for (const item of items) {
+        const itemPath = prefix ? `${prefix}/${item.name}` : item.name;
+        
+        if (!item.id) {
+          // It's a folder - recurse
+          await listFolder(itemPath);
+        } else {
+          // It's a file
+          const { data: { publicUrl } } = supabase.storage
+            .from(BUCKET_NAME)
+            .getPublicUrl(itemPath);
+            
+          allFiles.push({
+            name: item.name,
+            path: itemPath,
+            url: publicUrl,
+            size: item.metadata?.size || 0,
+            createdAt: item.created_at || new Date().toISOString(),
+          });
+        }
+      }
+    }
+
+    await listFolder();
+    return allFiles;
+  } catch (error) {
+    console.error("Error listing all files:", error);
+    return [];
+  }
+}
