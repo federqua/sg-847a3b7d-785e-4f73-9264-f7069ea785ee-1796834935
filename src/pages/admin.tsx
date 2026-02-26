@@ -434,7 +434,7 @@ export default function AdminPage() {
               </TabsTrigger>
               <TabsTrigger value="party-manager" className="gap-2">
                 <Home className="w-4 h-4" />
-                Party Homepage
+                Party Manager
               </TabsTrigger>
               <TabsTrigger value="hero" className="gap-2">
                 <Home className="w-4 h-4" />
