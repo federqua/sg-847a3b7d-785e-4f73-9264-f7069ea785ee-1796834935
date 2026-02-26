@@ -32,7 +32,8 @@ import {
   ArrowDown,
   Save,
   Play,
-  Film
+  Film,
+  Database
 } from "lucide-react";
 import { getCurrentUser, signOut } from "@/services/authService";
 import { 
@@ -55,7 +56,7 @@ import { format } from "date-fns";
 import { it } from "date-fns/locale";
 
 // Types
-type TabValue = "matrimoni" | "party-manager" | "hero" | "immagini-altre" | "impostazioni" | "video";
+type TabValue = "matrimoni" | "party-manager" | "hero" | "immagini-altre" | "archivio" | "impostazioni" | "video";
 
 interface WeddingFormData {
   title: string;
@@ -443,6 +444,10 @@ export default function AdminPage() {
               <TabsTrigger value="immagini-altre" className="gap-2">
                 <ImageIcon className="w-4 h-4" />
                 Altre Immagini
+              </TabsTrigger>
+              <TabsTrigger value="archivio" className="gap-2">
+                <Database className="w-4 h-4" />
+                Archivio
               </TabsTrigger>
               <TabsTrigger value="impostazioni" className="gap-2">
                 <Settings className="w-4 h-4" />
