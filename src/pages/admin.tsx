@@ -47,6 +47,7 @@ import {
   type ProjectGalleryImage
 } from "@/services/portfolioService";
 import { videoService, type Video } from "@/services/videoService";
+import { getSiteImages, upsertSiteImage, deleteSiteImage, updateSiteImageOrder, type SiteImage } from "@/services/siteImagesService";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
