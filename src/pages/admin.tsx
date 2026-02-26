@@ -33,7 +33,8 @@ import {
   Save,
   Play,
   Film,
-  Database
+  Database,
+  FileImage
 } from "lucide-react";
 import { getCurrentUser, signOut } from "@/services/authService";
 import { 
@@ -49,7 +50,7 @@ import {
 } from "@/services/portfolioService";
 import { videoService, type Video } from "@/services/videoService";
 import { getSiteImages, upsertSiteImage, deleteSiteImage, updateSiteImageOrder, type SiteImage } from "@/services/siteImagesService";
-import { getStorageStats, type UploadResult } from "@/services/storageService";
+import { getStorageStats, type UploadResult, deleteImage, type StorageFile, listAllFiles } from "@/services/storageService";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -126,6 +127,12 @@ export default function AdminPage() {
     percentage: number;
     files: number;
   } | null>(null);
+
+  // Archivio Files
+  const [allFiles, setAllFiles] = useState<StorageFile[]>([]);
+  const [usedFiles, setUsedFiles] = useState<StorageFile[]>([]);
+  const [unusedFiles, setUnusedFiles] = useState<StorageFile[]>([]);
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
 
   useEffect(() => {
     checkAuth();
@@ -365,6 +372,37 @@ export default function AdminPage() {
     if (editingProject) {
       loadGalleryImages(editingProject.id);
     }
+  }
+
+  const handleDeleteFile = async (path: string) => {
+    if (!confirm("Sei sicuro di voler eliminare questo file? L'azione è irreversibile.")) return;
+    
+    setIsDeleting(path);
+    try {
+      const success = await deleteImage(path);
+      if (success) {
+        setAllFiles(prev => prev.filter(f => f.path !== path));
+        setUnusedFiles(prev => prev.filter(f => f.path !== path));
+        setUsedFiles(prev => prev.filter(f => f.path !== path));
+        alert("File eliminato con successo");
+      } else {
+        alert("Errore durante l'eliminazione del file");
+      }
+    } catch (err) {
+      console.error("Error deleting file:", err);
+      alert("Errore durante l'eliminazione");
+    } finally {
+      setIsDeleting(null);
+    }
+  };
+
+  // Helper: Formatta bytes in formato leggibile
+  function formatBytes(bytes: number): string {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   }
 
   if (loading) {
@@ -1286,6 +1324,25 @@ export default function AdminPage() {
                           </div>
                           <div className="absolute top-1 left-1 text-xs text-white bg-black/50 px-1.5 py-0.5 rounded">
                             {idx + 1}
+                          </div>
+                          <div className="mt-3 flex items-center justify-between">
+                            <span className="text-xs text-stone-400">{formatBytes(img.file_size)}</span>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => handleDeleteFile(img.image_url)}
+                              disabled={isDeleting === img.image_url}
+                              className="h-7 px-2 text-xs"
+                            >
+                              {isDeleting === img.image_url ? (
+                                <span className="animate-spin">⏳</span>
+                              ) : (
+                                <>
+                                  <Trash2 className="w-3 h-3 mr-1" />
+                                  Elimina
+                                </>
+                              )}
+                            </Button>
                           </div>
                         </div>
                       ))}
