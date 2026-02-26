@@ -103,6 +103,7 @@ export default function AdminPage() {
     { id: "album", title: "Gli album", description: "Album fotografici e ricordi" }
   ]);
   const [partyImages, setPartyImages] = useState<SiteImage[]>([]);
+  const [showPartyUpload, setShowPartyUpload] = useState(false);
 
   // Hero Images
   const [heroImages, setHeroImages] = useState<SiteImage[]>([]);
@@ -194,6 +195,67 @@ export default function AdminPage() {
     }
 
     setShowHeroUpload(false);
+    loadData();
+  }
+
+  // ========== PARTY IMAGES MANAGEMENT ==========
+  async function handleUploadPartyImages(results: UploadResult[]) {
+    if (results.length === 0) return;
+    
+    const nextOrderIndex = partyImages.length;
+    
+    for (let i = 0; i < results.length; i++) {
+      const result = results[i];
+      const uniqueKey = `party-${Date.now()}-${i}`;
+      
+      await upsertSiteImage({
+        key: uniqueKey,
+        section: "party",
+        title: `Party Image ${nextOrderIndex + i + 1}`,
+        image_url: result.url,
+        description: "Party page gallery image",
+        order_index: nextOrderIndex + i,
+      });
+    }
+
+    setShowPartyUpload(false);
+    loadData();
+  }
+
+  async function handleDeletePartyImage(id: string) {
+    if (!confirm("Sei sicuro di voler eliminare questa immagine?")) return;
+    await deleteSiteImage(id);
+    loadData();
+  }
+
+  async function handleMovePartyImage(index: number, direction: "up" | "down") {
+    if (direction === "up" && index === 0) return;
+    if (direction === "down" && index === partyImages.length - 1) return;
+
+    const newImages = [...partyImages];
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    
+    // Scambia le immagini
+    [newImages[index], newImages[targetIndex]] = [newImages[targetIndex], newImages[index]];
+    
+    // Aggiorna order_index
+    const updates = newImages.map((img, idx) => ({
+      id: img.id,
+      order_index: idx
+    }));
+
+    await updateSiteImageOrder(updates);
+    setPartyImages(newImages);
+  }
+
+  async function handleSavePartyOrder() {
+    const updates = partyImages.map((img, idx) => ({
+      id: img.id,
+      order_index: idx
+    }));
+    
+    await updateSiteImageOrder(updates);
+    setIsReordering(false);
     loadData();
   }
 
@@ -592,7 +654,7 @@ export default function AdminPage() {
                       )}
                     </Button>
                   )}
-                  <Button onClick={() => setShowHeroUpload(true)}>
+                  <Button onClick={() => setShowPartyUpload(true)}>
                     <Plus className="w-4 h-4 mr-2" />
                     Aggiungi Immagini
                   </Button>
@@ -605,7 +667,7 @@ export default function AdminPage() {
                     <p className="text-amber-800 text-sm">
                       Usa le frecce per riordinare le immagini. L'ordine verrà applicato alle sezioni party.
                     </p>
-                    <Button onClick={handleSaveOrder} size="sm" className="bg-amber-600 hover:bg-amber-700">
+                    <Button onClick={handleSavePartyOrder} size="sm" className="bg-amber-600 hover:bg-amber-700">
                       <Save className="w-4 h-4 mr-2" />
                       Salva Ordine
                     </Button>
@@ -618,7 +680,7 @@ export default function AdminPage() {
                   <Home className="w-12 h-12 text-stone-300 mx-auto mb-4" />
                   <p className="text-stone-500 mb-2">Nessuna immagine party caricata</p>
                   <p className="text-stone-400 text-sm mb-4">Carica almeno una immagine per le sezioni party</p>
-                  <Button onClick={() => setShowHeroUpload(true)}>
+                  <Button onClick={() => setShowPartyUpload(true)}>
                     <Plus className="w-4 h-4 mr-2" />
                     Carica Prima Immagine
                   </Button>
@@ -643,22 +705,22 @@ export default function AdminPage() {
                             size="sm" 
                             variant="secondary"
                             disabled={index === 0 || !isReordering}
-                            onClick={() => handleMoveHeroImage(index, "up")}
+                            onClick={() => handleMovePartyImage(index, "up")}
                           >
                             <ArrowUp className="w-4 h-4" />
                           </Button>
                           <Button 
                             size="sm" 
                             variant="secondary"
-                            disabled={index === heroImages.length - 1 || !isReordering}
-                            onClick={() => handleMoveHeroImage(index, "down")}
+                            disabled={index === partyImages.length - 1 || !isReordering}
+                            onClick={() => handleMovePartyImage(index, "down")}
                           >
                             <ArrowDown className="w-4 h-4" />
                           </Button>
                           <Button 
                             size="sm" 
                             variant="destructive"
-                            onClick={() => handleDeleteHeroImage(image.id)}
+                            onClick={() => handleDeletePartyImage(image.id)}
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -1326,7 +1388,6 @@ export default function AdminPage() {
                             {idx + 1}
                           </div>
                           <div className="mt-3 flex items-center justify-between">
-                            <span className="text-xs text-stone-400">{formatBytes(img.file_size)}</span>
                             <Button
                               variant="destructive"
                               size="sm"
@@ -1387,6 +1448,29 @@ export default function AdminPage() {
             <ImageUploader
               folder="site/hero"
               onUploadComplete={handleUploadHeroImages}
+              maxWidth={1920}
+              accept={{'image/*': ['.jpg', '.jpeg', '.png', '.webp']}}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: Upload Party Images */}
+      <Dialog open={showPartyUpload} onOpenChange={setShowPartyUpload}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl">
+              Aggiungi Immagini Party
+            </DialogTitle>
+            <DialogDescription>
+              Carica le immagini per la sezione "Momenti di pura festa"
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4">
+            <ImageUploader
+              folder="site/party"
+              onUploadComplete={handleUploadPartyImages}
               maxWidth={1920}
               accept={{'image/*': ['.jpg', '.jpeg', '.png', '.webp']}}
             />
