@@ -140,26 +140,30 @@ export default function ChiSono() {
             </p>
 
             <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-20">
-              {/* ANFM Logo Placeholder */}
+              {/* ANFM Logo */}
               <div className="flex flex-col items-center">
-                <div className="w-32 h-32 bg-white border border-stone-200 flex items-center justify-center mb-4">
-                  <span className="text-stone-400 text-xs uppercase tracking-wider">Logo ANFM</span>
+                <div className="w-32 h-32 bg-white border border-stone-200 rounded-lg overflow-hidden flex items-center justify-center mb-4 shadow-sm">
+                  <img 
+                    src="https://www.creativecouplestudio.com/wp-content/uploads/2018/02/associazione-nazionale-fotografi-matrimonialisti-anfm.jpg" 
+                    alt="ANFM - Associazione Nazionale Fotografi Matrimonialisti"
+                    className="w-full h-full object-contain p-2"
+                  />
                 </div>
-                <span className="text-stone-500 text-sm">ANFM</span>
+                <span className="text-stone-600 text-sm font-medium">ANFM</span>
               </div>
 
-              {/* FEARLESS Logo Placeholder */}
+              {/* FEARLESS Logo */}
               <div className="flex flex-col items-center">
-                <div className="w-32 h-32 bg-white border border-stone-200 flex items-center justify-center mb-4">
-                  <span className="text-stone-400 text-xs uppercase tracking-wider">Logo FEARLESS</span>
+                <div className="w-32 h-32 bg-white border border-stone-200 rounded-lg overflow-hidden flex items-center justify-center mb-4 shadow-sm">
+                  <img 
+                    src="https://www.fearlessphotographers.com/images/posts/000-fearless-member-white.jpg" 
+                    alt="Fearless Photographers"
+                    className="w-full h-full object-contain p-2"
+                  />
                 </div>
-                <span className="text-stone-500 text-sm">Fearless Photographers</span>
+                <span className="text-stone-600 text-sm font-medium">Fearless Photographers</span>
               </div>
             </div>
-
-            <p className="text-stone-400 text-sm mt-12">
-              Carica i tuoi loghi dal pannello Admin per sostituire questi placeholder
-            </p>
           </div>
         </section>
 
