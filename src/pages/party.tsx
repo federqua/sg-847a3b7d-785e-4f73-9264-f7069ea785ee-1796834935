@@ -46,6 +46,29 @@ const packages = [
   }
 ];
 
+// Hook per caricare le immagini party dal database
+function usePartyImages() {
+  const [images, setImages] = useState<SiteImage[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadImages() {
+      try {
+        const allImages = await getSiteImages();
+        const partyImages = allImages.filter(img => img.section === "party");
+        setImages(partyImages);
+      } catch (error) {
+        console.error("Errore caricamento immagini party:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadImages();
+  }, []);
+
+  return { images, loading };
+}
+
 const galleryImages = [
   "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80",
   "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=800&q=80",
