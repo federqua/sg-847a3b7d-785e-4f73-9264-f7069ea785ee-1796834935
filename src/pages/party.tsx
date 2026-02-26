@@ -3,6 +3,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { motion } from "framer-motion";
 import { Camera, Image, BookHeart } from "lucide-react";
 import Link from "next/link";
+import { useState, useEffect } from "react";
+import { getSiteImages, type SiteImage } from "@/services/siteImagesService";
 
 const packages = [
   {
