@@ -190,7 +190,7 @@ export default function Party() {
                     className="aspect-square overflow-hidden"
                   >
                     <img
-                      src={image.url}
+                      src={image.image_url}
                       alt={image.title || `Party moment ${index + 1}`}
                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                     />
