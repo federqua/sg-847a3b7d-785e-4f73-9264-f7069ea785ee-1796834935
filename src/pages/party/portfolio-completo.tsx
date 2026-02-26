@@ -2,11 +2,79 @@ import { useState, useEffect } from "react";
 import Head from "next/head";
 import { Navbar } from "@/components/layout/Navbar";
 import { motion } from "framer-motion";
-import { Camera, Utensils, Users, Sparkles, Music, Image, BookHeart, Calendar, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Camera, Utensils, Users, Sparkles, Music, Image, BookHeart, Calendar, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getSiteImagesBySection } from "@/services/siteImagesService";
 import type { SiteImage } from "@/services/siteImagesService";
-import { Button } from "@/components/ui/button";
+
+const sections = [
+  {
+    id: "buffet",
+    title: "Buffet e dettagli del locale",
+    icon: Utensils,
+    description: "Tutte le emozioni ci fanno perdere spesso i colori dei dettagli che contano. E, quando vogliamo raccontare ai nostri amici quant'era buono questo o quel piatto, ci ritroviamo con qualche foto del cellulare. Ma come, il fotografo non dovrebbe pensare solo alla festa? Anche questi dettagli sono centrali nella festa.",
+    images: [
+      "https://images.unsplash.com/photo-1555244162-803834f70033?w=800&q=80",
+      "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80",
+      "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=800&q=80"
+    ]
+  },
+  {
+    id: "set",
+    title: "Un set bellissimo",
+    icon: Camera,
+    description: "Prendiamoci il nostro tempo. Mezz'ora prima dell'inizio della festa scattiamo qualche foto senza pose stucchevoli. Prendiamo anche la famiglia, i fratelli e i migliori amici: ricordiamo un bel tramonto, un momento speciale o un angolo incantevole prima dell'inizio della festa: un giorno amerai guardarti con quel vestito o con quelle persone accanto a te.",
+    images: [
+      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80",
+      "https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&q=80",
+      "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800&q=80"
+    ]
+  },
+  {
+    id: "ingresso",
+    title: "L'inizio e l'ingresso",
+    icon: Sparkles,
+    description: "Anche qui dipende dai locali e dal festeggiato: alcuni lo desiderano con fuochi d'artificio e ingressi scenici, altri invece preferiscono cominciare la festa sin da subito, senza essere annunciati. Vediamo qualche ingresso insieme.",
+    images: [
+      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80",
+      "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=800&q=80",
+      "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&q=80"
+    ]
+  },
+  {
+    id: "ballo",
+    title: "Balliamo!",
+    icon: Music,
+    description: "Adesso la festa va nel suo momento più bello: hai chiamato un dj oppure musica dal vivo? Sarò al centro della scena, presente ma senza mai dar fastidio.",
+    images: [
+      "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&q=80",
+      "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=800&q=80",
+      "https://images.unsplash.com/photo-1504196606672-aef5c9cefc92?w=800&q=80"
+    ]
+  },
+  {
+    id: "polaroid",
+    title: "Le polaroid e le stampe",
+    icon: Image,
+    description: "Le amano tutti, le vogliono tutti. Le polaroid sono il ricordo reale della festa. Che siano con la macchina instax o con le stampe in una cornicetta, sono tutte lì per te. Le distribuiamo ai ragazzi.",
+    images: [
+      "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800&q=80",
+      "https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=800&q=80",
+      "https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=800&q=80"
+    ]
+  },
+  {
+    id: "album",
+    title: "Gli album",
+    icon: BookHeart,
+    description: "I ricordi non lasciarli in digitale, falli tuoi. Un album semplice, pratico e dalle dimensioni discrete per ricordare la tua festa è ideale. Ma se hai idee diverse, possiamo personalizzarlo come vuoi.",
+    images: [
+      "https://images.unsplash.com/photo-1544148103-0773bf10d330?w=800&q=80",
+      "https://images.unsplash.com/photo-1512474932049-78ac69ede12c?w=800&q=80",
+      "https://images.unsplash.com/photo-1491841550275-ad7854e35ca6?w=800&q=80"
+    ]
+  }
+];
 
 export default function PartyPortfolioCompleto() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -14,43 +82,15 @@ export default function PartyPortfolioCompleto() {
   const [isLoading, setIsLoading] = useState(true);
 
   const sections = [
-    { 
-      id: "buffet", 
-      title: "Buffet e dettagli del locale",
-      icon: Utensils,
-      description: "Tutte le emozioni ci fanno perdere spesso i colori dei dettagli che contano. E, quando vogliamo raccontare ai nostri amici quant'era buono questo o quel piatto, ci ritroviamo con qualche foto del cellulare. Ma come, il fotografo non dovrebbe pensare solo alla festa? Anche questi dettagli sono centrali nella festa."
-    },
-    { 
-      id: "set", 
-      title: "Un set bellissimo",
-      icon: Camera,
-      description: "Prendiamoci il nostro tempo. Mezz'ora prima dell'inizio della festa scattiamo qualche foto senza pose stucchevoli. Prendiamo anche la famiglia, i fratelli e i migliori amici: ricordiamo un bel tramonto, un momento speciale o un angolo incantevole prima dell'inizio della festa: un giorno amerai guardarti con quel vestito o con quelle persone accanto a te."
-    },
-    { 
-      id: "ingresso", 
-      title: "L'inizio e l'ingresso",
-      icon: Sparkles,
-      description: "Anche qui dipende dai locali e dal festeggiato: alcuni lo desiderano con fuochi d'artificio e ingressi scenici, altri invece preferiscono cominciare la festa sin da subito, senza essere annunciati. Vediamo qualche ingresso insieme."
-    },
-    { 
-      id: "ballo", 
-      title: "Balliamo!",
-      icon: Music,
-      description: "Adesso la festa va nel suo momento più bello: hai chiamato un dj oppure musica dal vivo? Sarò al centro della scena, presente ma senza mai dar fastidio."
-    },
-    { 
-      id: "polaroid", 
-      title: "Le polaroid e le stampe",
-      icon: Image,
-      description: "Le amano tutti, le vogliono tutti. Le polaroid sono il ricordo reale della festa. Che siano con la macchina instax o con le stampe in una cornicetta, sono tutte lì per te. Le distribuiamo ai ragazzi."
-    },
-    { 
-      id: "album", 
-      title: "Gli album",
-      icon: BookHeart,
-      description: "I ricordi non lasciarli in digitale, falli tuoi. Un album semplice, pratico e dalle dimensioni discrete per ricordare la tua festa è ideale. Ma se hai idee diverse, possiamo personalizzarlo come vuoi."
-    }
+    { id: "buffet", title: "Buffet", description: "L'arte della tavola" },
+    { id: "set", title: "Allestimento", description: "Dettagli che fanno la differenza" },
+    { id: "ingresso", title: "Ingresso", description: "Il primo impatto" },
+    { id: "ballo", title: "Ballo", description: "Energia pura" },
+    { id: "polaroid", title: "Polaroid", description: "Ricordi istantanei" },
+    { id: "album", title: "Album", description: "Le storie più belle" }
   ];
+
+  const imagesPerPage = 3;
 
   const totalPages = sections.length;
   const currentSection = sections[currentPage - 1];
@@ -83,165 +123,4 @@ export default function PartyPortfolioCompleto() {
       setIsLoading(false);
     }
   }
-
-  const IconComponent = currentSection.icon;
-
-  return (
-    <>
-      <Head>
-        <title>Portfolio Completo Party - Federqua</title>
-        <meta name="description" content="Esplora tutti i momenti che immortalo durante le feste" />
-      </Head>
-
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-        <Navbar />
-
-        {/* Hero Section */}
-        <section className="pt-32 pb-16 px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                Portfolio Completo Party
-              </h1>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                Scopri tutti i momenti che catturiamo durante le feste: dai dettagli del buffet alle emozioni del ballo
-              </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Current Section */}
-        <section className="py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Section Header */}
-            <motion.div
-              key={currentPage}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-12 text-center"
-            >
-              <div className="inline-flex items-center gap-3 mb-4">
-                <IconComponent className="w-8 h-8 text-purple-600" />
-                <h2 className="text-4xl font-bold text-gray-900">
-                  {currentSection.title}
-                </h2>
-              </div>
-              <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-                {currentSection.description}
-              </p>
-              <div className="mt-4 text-sm text-gray-500">
-                Pagina {currentPage} di {totalPages}
-              </div>
-            </motion.div>
-
-            {/* Images Grid */}
-            {isLoading ? (
-              <div className="flex justify-center items-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
-              </div>
-            ) : currentImages.length === 0 ? (
-              <div className="text-center py-20">
-                <p className="text-gray-500 text-lg">Nessuna immagine caricata per questa sezione</p>
-                <p className="text-gray-400 text-sm mt-2">Carica le foto dall'admin per vederle qui</p>
-              </div>
-            ) : (
-              <motion.div
-                key={currentPage}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.5 }}
-                className="grid grid-cols-1 md:grid-cols-3 gap-6"
-              >
-                {currentImages.map((image, idx) => (
-                  <div
-                    key={image.id}
-                    className="group relative aspect-[4/5] overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300"
-                  >
-                    <img
-                      src={image.image_url}
-                      alt={`${currentSection.title} ${idx + 1}`}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                  </div>
-                ))}
-              </motion.div>
-            )}
-          </div>
-        </section>
-
-        {/* Navigation */}
-        <section className="py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between">
-              <Button
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                disabled={!canGoPrev}
-                variant="outline"
-                size="lg"
-                className="gap-2"
-              >
-                <ChevronLeft className="w-5 h-5" />
-                Precedente
-              </Button>
-
-              <div className="flex gap-2">
-                {sections.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setCurrentPage(idx + 1)}
-                    className={`w-3 h-3 rounded-full transition-all ${
-                      currentPage === idx + 1
-                        ? "bg-purple-600 w-8"
-                        : "bg-gray-300 hover:bg-gray-400"
-                    }`}
-                  />
-                ))}
-              </div>
-
-              <Button
-                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                disabled={!canGoNext}
-                variant="outline"
-                size="lg"
-                className="gap-2"
-              >
-                Successivo
-                <ChevronRight className="w-5 h-5" />
-              </Button>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-r from-purple-600 to-pink-600">
-          <div className="max-w-4xl mx-auto text-center px-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className="text-4xl font-bold text-white mb-6">
-                Pronto a organizzare la tua festa?
-              </h2>
-              <p className="text-xl text-white/90 mb-8">
-                Contattami per discutere i dettagli e personalizzare il servizio fotografico perfetto per te
-              </p>
-              <Link href="/contatti">
-                <Button size="lg" variant="secondary" className="gap-2">
-                  Contattami
-                  <ArrowRight className="w-5 h-5" />
-                </Button>
-              </Link>
-            </motion.div>
-          </div>
-        </section>
-      </div>
-    </>
-  );
 }
