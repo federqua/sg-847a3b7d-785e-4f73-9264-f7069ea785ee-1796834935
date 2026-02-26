@@ -1,8 +1,11 @@
+import { useState, useEffect } from "react";
 import Head from "next/head";
 import { Navbar } from "@/components/layout/Navbar";
 import { motion } from "framer-motion";
 import { Camera, Utensils, Users, Sparkles, Music, Image, BookHeart, Calendar, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { getSiteImagesBySection } from "@/services/siteImagesService";
+import type { SiteImage } from "@/services/siteImagesService";
 
 const sections = [
   {
@@ -73,191 +76,51 @@ const sections = [
   }
 ];
 
-export default function PartyPortfolio() {
-  return (
-    <>
-      <Head>
-        <title>Portfolio Feste e Party | Fotografo Eventi Napoli - Federqua</title>
-        <meta name="description" content="Portfolio completo delle feste fotografate: diciottesimi, comunioni, battesimi e party. Servizio professionale a Napoli e Campania con polaroid, stampe e album." />
-        <meta name="keywords" content="fotografo feste Napoli, fotografo diciottesimo, fotografo battesimo, fotografo comunione, polaroid feste, album foto party" />
-      </Head>
+export default function PartyPortfolioCompleto() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dbImages, setDbImages] = useState<Record<string, SiteImage[]>>({});
+  const [isLoading, setIsLoading] = useState(true);
 
-      <Navbar variant="solid" />
+  const sections = [
+    { id: "buffet", title: "Buffet", description: "L'arte della tavola" },
+    { id: "set", title: "Allestimento", description: "Dettagli che fanno la differenza" },
+    { id: "ingresso", title: "Ingresso", description: "Il primo impatto" },
+    { id: "ballo", title: "Ballo", description: "Energia pura" },
+    { id: "polaroid", title: "Polaroid", description: "Ricordi istantanei" },
+    { id: "album", title: "Album", description: "Le storie più belle" }
+  ];
 
-      <main className="min-h-screen bg-white">
-        {/* HERO */}
-        <section className="relative h-[70vh] w-full overflow-hidden">
-          <div className="absolute inset-0">
-            <img 
-              src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1920&q=80" 
-              alt="Portfolio feste e party"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-black/50" />
-          </div>
-          
-          <div className="relative z-10 h-full flex items-center justify-center text-center text-white px-4">
-            <div>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-xs md:text-sm tracking-[0.3em] uppercase mb-6 text-white/80"
-              >
-                Portfolio Completo
-              </motion.p>
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="font-serif text-4xl md:text-6xl lg:text-7xl mb-6"
-              >
-                Le tue feste,<br />i tuoi ricordi
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed"
-              >
-                Non tutti amano farsi tante foto. Ma tutti amiamo avere bei ricordi delle nostre giornate più importanti. Ecco perché è importante sapersi affidare ai professionisti giusti.
-              </motion.p>
-            </div>
-          </div>
-        </section>
+  const imagesPerPage = 3;
 
-        {/* INTRO SEO */}
-        <section className="py-20 md:py-32 px-6 bg-stone-50">
-          <div className="container mx-auto max-w-4xl text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-            >
-              <h2 className="font-serif text-3xl md:text-4xl mb-8 text-stone-900">
-                Oltre 1000 feste in 16 anni
-              </h2>
-              <p className="text-stone-600 text-lg leading-relaxed mb-6">
-                Ho all'attivo più di mille feste in 16 anni di lavoro fra Napoli e tutta la Campania. Mi tengo sempre aggiornato su tutti i trend del momento ed è per questo che ti garantisco un <strong>servizio di qualità e affidabilità impareggiabile</strong>.
-              </p>
-              <p className="text-stone-500 italic">
-                Scegli il momento che vuoi scoprire:
-              </p>
-            </motion.div>
-          </div>
-        </section>
+  const totalPages = sections.length;
+  const currentSection = sections[currentPage - 1];
+  const currentImages = dbImages[currentSection.id] || [];
 
-        {/* SEZIONI DETTAGLIATE */}
-        {sections.map((section, index) => {
-          const IconComponent = section.icon;
-          const isEven = index % 2 === 0;
-          
-          return (
-            <section 
-              key={section.id} 
-              id={section.id}
-              className={`py-20 md:py-32 px-6 ${isEven ? 'bg-white' : 'bg-stone-50'}`}
-            >
-              <div className="container mx-auto max-w-6xl">
-                <div className={`grid md:grid-cols-2 gap-12 items-center ${isEven ? '' : 'md:grid-flow-dense'}`}>
-                  {/* Testo */}
-                  <motion.div
-                    initial={{ opacity: 0, x: isEven ? -30 : 30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
-                    className={isEven ? '' : 'md:col-start-2'}
-                  >
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-12 h-12 bg-stone-900 text-white flex items-center justify-center">
-                        <IconComponent className="w-6 h-6" />
-                      </div>
-                      <h2 className="font-serif text-3xl md:text-4xl text-stone-900">
-                        {section.title}
-                      </h2>
-                    </div>
-                    <p className="text-stone-600 text-lg leading-relaxed">
-                      {section.description}
-                    </p>
-                  </motion.div>
+  const canGoPrev = currentPage > 1;
+  const canGoNext = currentPage < totalPages;
 
-                  {/* Immagini */}
-                  <motion.div
-                    initial={{ opacity: 0, x: isEven ? 30 : -30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
-                    className={`grid grid-cols-2 gap-4 ${isEven ? '' : 'md:col-start-1 md:row-start-1'}`}
-                  >
-                    <div className="space-y-4">
-                      <div className="aspect-[4/5] overflow-hidden">
-                        <img 
-                          src={section.images[0]} 
-                          alt={`${section.title} - foto 1`}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                        />
-                      </div>
-                      <div className="aspect-square overflow-hidden">
-                        <img 
-                          src={section.images[2]} 
-                          alt={`${section.title} - foto 3`}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                        />
-                      </div>
-                    </div>
-                    <div className="pt-8">
-                      <div className="aspect-[3/4] overflow-hidden">
-                        <img 
-                          src={section.images[1]} 
-                          alt={`${section.title} - foto 2`}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                        />
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              </div>
-            </section>
-          );
-        })}
+  useEffect(() => {
+    loadImages();
+  }, []);
 
-        {/* CTA FINALE */}
-        <section className="py-20 md:py-32 px-6 bg-stone-900 text-white">
-          <div className="container mx-auto max-w-4xl text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className="w-16 h-16 bg-white/10 flex items-center justify-center mx-auto mb-8">
-                <Calendar className="w-8 h-8" />
-              </div>
-              <h2 className="font-serif text-4xl md:text-5xl mb-6">
-                Blocca la data e contattami subito
-              </h2>
-              <p className="text-white/70 text-lg mb-10 max-w-2xl mx-auto">
-                Disponibilità limitata per garantire la massima qualità. Prenota ora il tuo evento a Napoli o in tutta la Campania.
-              </p>
-              <Link 
-                href="/contatti"
-                className="inline-flex items-center gap-3 bg-white text-stone-900 px-10 py-5 text-xs tracking-[0.2em] uppercase hover:bg-stone-100 transition-colors"
-              >
-                Richiedi informazioni
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </motion.div>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer semplice */}
-      <footer className="bg-stone-950 text-white py-12">
-        <div className="container mx-auto px-6 text-center">
-          <p className="font-serif text-2xl mb-4">Frontpage Studio</p>
-          <p className="text-stone-500 text-sm">© 2026 Federqua. Tutti i diritti riservati.</p>
-        </div>
-      </footer>
-    </>
-  );
+  async function loadImages() {
+    setIsLoading(true);
+    try {
+      const allImages = await getSiteImagesBySection("party-portfolio");
+      
+      // Raggruppa le immagini per subsection (key)
+      const grouped: Record<string, SiteImage[]> = {};
+      sections.forEach(section => {
+        grouped[section.id] = allImages
+          .filter(img => img.key === section.id)
+          .sort((a, b) => a.order_index - b.order_index);
+      });
+      
+      setDbImages(grouped);
+    } catch (error) {
+      console.error("Error loading party portfolio images:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 }
