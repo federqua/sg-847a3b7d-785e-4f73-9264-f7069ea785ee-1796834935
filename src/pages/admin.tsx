@@ -149,11 +149,13 @@ export default function AdminPage() {
     ]);
     setProjects(projectsData);
     
-    // Separa hero images da altre immagini
+    // Separa hero images, party images e altre immagini
     const hero = imagesData.filter(img => img.section === "hero").sort((a, b) => a.order_index - b.order_index);
-    const others = imagesData.filter(img => img.section !== "hero");
+    const party = imagesData.filter(img => img.section === "party").sort((a, b) => a.order_index - b.order_index);
+    const others = imagesData.filter(img => img.section !== "hero" && img.section !== "party");
     
     setHeroImages(hero);
+    setPartyImages(party);
     setSiteImages(others);
     setStorageStats(stats);
   }
@@ -942,8 +944,8 @@ export default function AdminPage() {
                           storageStats 
                             ? (storageStats.used / storageStats.max) > 0.8 
                               ? "bg-red-500" 
-                              : (storageStats.used / storageStats.max) > 0.5 
-                                ? "bg-yellow-500" 
+                              : (storageStats.used / storageStats.max) > 0.5
+                                ? "bg-yellow-500"
                                 : "bg-green-500"
                             : "bg-stone-300"
                         )}
