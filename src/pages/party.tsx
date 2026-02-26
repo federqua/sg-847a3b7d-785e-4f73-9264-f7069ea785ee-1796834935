@@ -79,6 +79,8 @@ const galleryImages = [
 ];
 
 export default function Party() {
+  const { images, loading } = usePartyImages();
+
   return (
     <>
       <Head>
@@ -172,22 +174,47 @@ export default function Party() {
             </motion.h2>
             
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {galleryImages.map((image, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="aspect-square overflow-hidden"
-                >
-                  <img
-                    src={image}
-                    alt={`Party moment ${index + 1}`}
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                  />
-                </motion.div>
-              ))}
+              {loading ? (
+                // Skeleton loading
+                Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="aspect-square bg-stone-200 animate-pulse" />
+                ))
+              ) : images.length > 0 ? (
+                images.map((image, index) => (
+                  <motion.div
+                    key={image.id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="aspect-square overflow-hidden"
+                  >
+                    <img
+                      src={image.url}
+                      alt={image.title || `Party moment ${index + 1}`}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                    />
+                  </motion.div>
+                ))
+              ) : (
+                // Fallback alle immagini statiche se non ci sono immagini nel DB
+                galleryImages.map((image, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="aspect-square overflow-hidden"
+                  >
+                    <img
+                      src={image}
+                      alt={`Party moment ${index + 1}`}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                    />
+                  </motion.div>
+                ))
+              )}
             </div>
           </div>
         </section>
