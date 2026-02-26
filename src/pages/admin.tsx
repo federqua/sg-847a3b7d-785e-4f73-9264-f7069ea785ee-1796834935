@@ -970,6 +970,120 @@ export default function AdminPage() {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* ARCHIVIO TAB */}
+            <TabsContent value="archivio" className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-serif text-2xl">Archivio File</h2>
+                  <p className="text-stone-500 text-sm mt-1">
+                    Gestisci i file caricati e verifica quali sono in uso
+                  </p>
+                </div>
+              </div>
+
+              {/* File Utilizzati */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-green-500" />
+                    File Utilizzati
+                  </CardTitle>
+                  <CardDescription>
+                    File attualmente utilizzati nel sito con la loro posizione
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Hero Images */}
+                    {heroImages.length > 0 && (
+                      <div>
+                        <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
+                          <Home className="w-4 h-4" />
+                          Homepage - Hero Slider
+                        </h4>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          {heroImages.map((img) => (
+                            <div key={img.id} className="relative aspect-video rounded-lg overflow-hidden bg-stone-100 group">
+                              <img src={img.image_url} alt={img.title} className="w-full h-full object-cover" />
+                              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span className="text-white text-xs text-center px-2">Hero #{img.order_index + 1}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Matrimoni - Cover */}
+                    {projects.length > 0 && (
+                      <div>
+                        <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
+                          <Heart className="w-4 h-4" />
+                          Portfolio Matrimoni - Copertine
+                        </h4>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          {projects.map((project) => (
+                            <div key={project.id} className="relative aspect-[3/4] rounded-lg overflow-hidden bg-stone-100 group">
+                              <img src={project.cover_image} alt={project.title} className="w-full h-full object-cover" />
+                              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span className="text-white text-xs text-center px-2">{project.couple_names}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Altri Header */}
+                    {siteImages.length > 0 && (
+                      <div>
+                        <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
+                          <ImageIcon className="w-4 h-4" />
+                          Header Pagine
+                        </h4>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          {siteImages.map((img) => (
+                            <div key={img.id} className="relative aspect-video rounded-lg overflow-hidden bg-stone-100 group">
+                              <img src={img.image_url} alt={img.title} className="w-full h-full object-cover" />
+                              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span className="text-white text-xs text-center px-2 capitalize">{img.key?.replace("-header", "")}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {heroImages.length === 0 && projects.length === 0 && siteImages.length === 0 && (
+                      <div className="text-center py-8 text-stone-400">
+                        Nessun file utilizzato trovato
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* File Non Utilizzati */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <X className="w-5 h-5 text-red-500" />
+                    File Non Utilizzati
+                  </CardTitle>
+                  <CardDescription>
+                    File caricati ma non collegati a nessuna sezione del sito. Puoi eliminarli per liberare spazio.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8 text-stone-400">
+                    <Database className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>Funzionalità in sviluppo</p>
+                    <p className="text-sm mt-1">Il tracciamento dei file non utilizzati richiede l'integrazione con lo storage</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
           </Tabs>
         </main>
       </div>
