@@ -55,7 +55,7 @@ import { format } from "date-fns";
 import { it } from "date-fns/locale";
 
 // Types
-type TabValue = "matrimoni" | "party" | "hero" | "immagini-altre" | "impostazioni" | "video";
+type TabValue = "matrimoni" | "party-manager" | "hero" | "immagini-altre" | "impostazioni" | "video";
 
 interface WeddingFormData {
   title: string;
@@ -432,13 +432,9 @@ export default function AdminPage() {
                 <Heart className="w-4 h-4" />
                 Matrimoni
               </TabsTrigger>
-              <TabsTrigger value="party" className="gap-2">
+              <TabsTrigger value="party-manager" className="gap-2">
                 <Home className="w-4 h-4" />
                 Party Homepage
-              </TabsTrigger>
-              <TabsTrigger value="party-portfolio" className="gap-2">
-                <ImageIcon className="w-4 h-4" />
-                Party Portfolio
               </TabsTrigger>
               <TabsTrigger value="hero" className="gap-2">
                 <Home className="w-4 h-4" />
@@ -526,7 +522,7 @@ export default function AdminPage() {
             </TabsContent>
 
             {/* PARTY HOMEPAGE TAB */}
-            <TabsContent value="party" className="space-y-6">
+            <TabsContent value="party-manager" className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-serif text-2xl">Party Homepage</h2>
