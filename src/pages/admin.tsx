@@ -436,6 +436,10 @@ export default function AdminPage() {
                 <Home className="w-4 h-4" />
                 Party Homepage
               </TabsTrigger>
+              <TabsTrigger value="party-portfolio" className="gap-2">
+                <ImageIcon className="w-4 h-4" />
+                Party Portfolio
+              </TabsTrigger>
               <TabsTrigger value="hero" className="gap-2">
                 <Home className="w-4 h-4" />
                 Hero Homepage
