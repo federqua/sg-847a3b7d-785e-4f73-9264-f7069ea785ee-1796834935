@@ -104,7 +104,7 @@ export default function Portfolio() {
               <a href="#" className="hover:text-black transition-colors">Vimeo</a>
               <a href="#" className="hover:text-black transition-colors">Email</a>
             </div>
-            <p className="text-stone-400 text-xs font-light">© 2026 Federqua Photography. All rights reserved.</p>
+            <p className="text-stone-400 text-xs font-light">Copyright: Frontpage Studio di Federico, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.</p>
           </div>
         </footer>
       </main>

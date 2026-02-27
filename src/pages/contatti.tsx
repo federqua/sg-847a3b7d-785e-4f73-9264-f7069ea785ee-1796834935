@@ -465,7 +465,7 @@ export default function Contatti() {
               <a href="#" className="hover:text-stone-900 transition-colors duration-300">Youtube</a>
               <a href="#" className="hover:text-stone-900 transition-colors duration-300">Email</a>
             </div>
-            <p className="text-stone-400 text-xs">© 2026 Frontpage Studio. All rights reserved.</p>
+            <p className="text-stone-400 text-xs">Copyright: Frontpage Studio di Federico, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.</p>
           </div>
         </footer>
       </main>

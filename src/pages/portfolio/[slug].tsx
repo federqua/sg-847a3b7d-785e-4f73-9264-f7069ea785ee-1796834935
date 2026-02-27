@@ -209,7 +209,7 @@ export default function PortfolioDetailPage() {
       <footer className="bg-stone-900 text-white py-12 px-6">
         <div className="container mx-auto text-center">
           <p className="text-stone-400 text-sm">
-            © {new Date().getFullYear()} Frontpage Studio. All rights reserved.
+            Copyright: Frontpage Studio di Federico, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.
           </p>
         </div>
       </footer>
