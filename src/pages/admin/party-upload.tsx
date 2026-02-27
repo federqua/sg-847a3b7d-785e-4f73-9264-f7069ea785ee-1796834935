@@ -195,7 +195,8 @@ export default function PartyUpload() {
           image_url: publicUrl,
           section: "party_portfolio",
           key: selectedCategory,
-          order_index: 0
+          order_index: 0,
+          title: file.name
         });
 
         if (dbError) {
