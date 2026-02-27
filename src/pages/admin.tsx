@@ -109,6 +109,10 @@ export default function AdminPage() {
     description: "",
     youtube_url: "",
     thumbnail_url: "",
+    published: true,
+    category: "Seaside" as "Seaside" | "Countryside" | "Urban" | "Mountain",
+    is_featured: false,
+    order_index: 0,
   });
 
   useEffect(() => {
@@ -318,20 +322,45 @@ export default function AdminPage() {
         description: video.description || "",
         youtube_url: video.youtube_url,
         thumbnail_url: video.thumbnail_url || "",
+        published: video.published,
+        category: video.category,
+        is_featured: video.is_featured,
+        order_index: video.order_index,
       });
     } else {
-      setVideoForm({ title: "", description: "", youtube_url: "", thumbnail_url: "" });
+      setVideoForm({
+        title: "",
+        description: "",
+        youtube_url: "",
+        thumbnail_url: "",
+        published: true,
+        category: "Seaside",
+        is_featured: false,
+        order_index: videos.length,
+      });
     }
     setShowVideoForm(true);
   }
 
   async function handleSaveVideo() {
+    const youtubeId = videoService.extractYoutubeId(videoForm.youtube_url);
+    if (!youtubeId) {
+      alert("URL YouTube non valido");
+      return;
+    }
+    
+    const videoData = {
+      ...videoForm,
+      youtube_id: youtubeId,
+    };
+    
     if (editingProject) {
-      await videoService.update(editingProject.id, videoForm);
+      await videoService.update(editingProject.id, videoData);
     } else {
-      await videoService.create(videoForm);
+      await videoService.create(videoData);
     }
     setShowVideoForm(false);
+    setEditingProject(null);
     loadData();
   }
 
