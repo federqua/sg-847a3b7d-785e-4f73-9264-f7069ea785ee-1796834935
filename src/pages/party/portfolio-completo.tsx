@@ -1,530 +1,556 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import Head from "next/head";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import Image from "next/image";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { 
-  Camera, 
-  Utensils, 
+  ArrowLeft, 
   Sparkles, 
+  Camera, 
   Music, 
-  Image as ImageIcon, 
-  BookHeart,
-  Plus,
-  X,
-  Upload,
-  Trash2,
-  Loader2,
-  ArrowLeft,
-  Grid3X3
+  Palette,
+  BookOpen,
+  Flame,
+  Clock,
+  ChevronDown,
+  X
 } from "lucide-react";
-import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { uploadImage, deleteImage } from "@/services/storageService";
+import { Navbar } from "@/components/layout/Navbar";
+import { MasonryGallery } from "@/components/MasonryGallery";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import Link from "next/link";
 
 // Tipi
-interface PortfolioImage {
+interface PartyImage {
   id: string;
   image_url: string;
+  title?: string;
+  description?: string;
   key: string;
-  title: string;
-  description: string | null;
-  section: string;
   order_index: number;
-  created_at: string;
 }
 
 interface Category {
   id: string;
   title: string;
+  subtitle: string;
   description: string;
-  icon: React.ElementType;
+  icon: React.ReactNode;
+  imageKey: string;
 }
 
-const CATEGORIES: Category[] = [
+const categories: Category[] = [
   {
     id: "buffet",
     title: "Buffet e dettagli del locale",
-    description: "Tutte le emozioni ci fanno perdere spesso i colori dei dettagli che contano. Il cibo, la mise en place, l'atmosfera del locale.",
-    icon: Utensils
+    subtitle: "I colori che contano",
+    description: "Tutte le emozioni ci fanno perdere spesso i colori dei dettagli che contano. E, quando vogliamo raccontare ai nostri amici quant'era buono questo o quel piatto, ci ritroviamo con qualche foto del cellulare. Ma come, il fotografo non dovrebbe pensare solo alla festa? Anche questi dettagli sono centrali nella festa.",
+    icon: <Palette className="w-6 h-6" />,
+    imageKey: "party_buffet"
   },
   {
     id: "set",
     title: "Un set bellissimo",
-    description: "Prendiamoci il nostro tempo. Mezz'ora prima della festa, foto senza pose stucchevoli con famiglia e amici.",
-    icon: Camera
+    subtitle: "Prendiamoci il nostro tempo",
+    description: "Mezz'ora prima dell'inizio della festa scattiamo qualche foto senza pose stucchevoli. Prendiamo anche la famiglia, i fratelli e i migliori amici: ricordiamo un bel tramonto, un momento speciale o un angolo incantevole prima dell'inizio della festa: un giorno amerai guardarti con quel vestito o con quelle persone accanto a te.",
+    icon: <Camera className="w-6 h-6" />,
+    imageKey: "party_set"
   },
   {
     id: "ingresso",
     title: "L'inizio e l'ingresso",
-    description: "Fuochi d'artificio e ingressi scenici, o iniziare la festa subito. Ogni ingresso è unico.",
-    icon: Sparkles
+    subtitle: "Il tuo momento",
+    description: "Anche qui dipende dai locali e dal festeggiato: alcuni lo desiderano con fuochi d'artificio e ingressi scenici, altri invece preferiscono cominciare la festa sin da subito, senza essere annunciati. Vediamo qualche ingresso insieme.",
+    icon: <Flame className="w-6 h-6" />,
+    imageKey: "party_ingresso"
   },
   {
     id: "ballo",
     title: "Balliamo!",
-    description: "Adesso la festa va nel suo momento più bello: al centro della scena, presente ma senza mai dar fastidio.",
-    icon: Music
+    subtitle: "La festa nel suo momento più bello",
+    description: "Hai chiamato un dj oppure musica dal vivo? Sarò al centro della scena, presente ma senza mai dar fastidio. Ogni sorriso, ogni abbraccio, ogni movimento viene immortalato con la stessa energia che tu ci metti.",
+    icon: <Music className="w-6 h-6" />,
+    imageKey: "party_ballo"
   },
   {
     id: "polaroid",
     title: "Le polaroid e le stampe",
-    description: "Le amano tutti, le vogliono tutti. Il ricordo reale della festa, distribuito ai ragazzi.",
-    icon: ImageIcon
+    subtitle: "Il ricordo reale",
+    description: "Le amano tutti, le vogliono tutti. Le polaroid sono il ricordo reale della festa. Che siano con la macchina instax o con le stampe in una cornicetta, sono tutte lì per te. Le distribuiamo ai ragazzi per un ricordo immediato e tangibile.",
+    icon: <Sparkles className="w-6 h-6" />,
+    imageKey: "party_polaroid"
   },
   {
     id: "album",
     title: "Gli album",
-    description: "I ricordi non lasciarli in digitale, falli tuoi. Album semplici, pratici e dalle dimensioni discrete.",
-    icon: BookHeart
+    subtitle: "I ricordi non lasciarli in digitale",
+    description: "Falli tuoi. Un album semplice, pratico e dalle dimensioni discrete per ricordare la tua festa è ideale. Ma se hai idee diverse, possiamo personalizzarlo come vuoi. Ogni pagina racconta una storia, ogni immagine conserva un'emozione.",
+    icon: <BookOpen className="w-6 h-6" />,
+    imageKey: "party_album"
   }
 ];
 
+// Componente per le linee decorative
+function DecorativeLine({ className = "" }: { className?: string }) {
+  return (
+    <div className={`flex items-center gap-4 ${className}`}>
+      <div className="h-px bg-gradient-to-r from-transparent via-amber-200/50 to-amber-200/50 flex-1" />
+      <div className="w-1.5 h-1.5 rounded-full bg-amber-200/50" />
+      <div className="h-px bg-gradient-to-l from-transparent via-amber-200/50 to-amber-200/50 flex-1" />
+    </div>
+  );
+}
+
+// Componente per il testo animato
+function AnimatedText({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.8, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export default function PartyPortfolioCompleto() {
-  const [images, setImages] = useState<PortfolioImage[]>([]);
+  const [images, setImages] = useState<Record<string, PartyImage[]>>({});
   const [loading, setLoading] = useState(true);
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [uploading, setUploading] = useState(false);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [currentCategoryImages, setCurrentCategoryImages] = useState<PartyImage[]>([]);
+  
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+  
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const heroScale = useTransform(scrollYProgress, [0, 0.5], [1, 1.1]);
+  const heroY = useTransform(scrollYProgress, [0, 0.5], [0, 100]);
+  
   const { toast } = useToast();
 
-  // Carica immagini
-  const loadImages = useCallback(async () => {
-    try {
-      const { data, error } = await supabase
-        .from("site_images")
-        .select("*")
-        .eq("section", "party_portfolio")
-        .order("order_index", { ascending: true })
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      setImages(data || []);
-    } catch (error) {
-      console.error("Errore caricamento immagini:", error);
-      toast({
-        title: "Errore",
-        description: "Impossibile caricare le immagini",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
+  // Carica le immagini dal database
+  useEffect(() => {
+    async function loadImages() {
+      try {
+        const { data, error } = await supabase
+          .from("site_images")
+          .select("*")
+          .eq("section", "party_portfolio")
+          .order("order_index", { ascending: true });
+          
+        if (error) throw error;
+        
+        // Raggruppa per categoria (key)
+        const grouped: Record<string, PartyImage[]> = {};
+        categories.forEach(cat => {
+          grouped[cat.imageKey] = [];
+        });
+        
+        data?.forEach((img: PartyImage) => {
+          if (grouped[img.key]) {
+            grouped[img.key].push(img);
+          }
+        });
+        
+        setImages(grouped);
+      } catch (error) {
+        console.error("Error loading images:", error);
+        toast({
+          title: "Errore",
+          description: "Impossibile caricare le immagini",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
     }
+    
+    loadImages();
   }, [toast]);
 
-  useEffect(() => {
-    loadImages();
-  }, [loadImages]);
-
-  // Estrae la categoria dalla key (formato: party_buffet_timestamp)
-  const getCategoryFromKey = (key: string): string => {
-    const parts = key.split('_');
-    if (parts.length >= 2 && parts[0] === 'party') {
-      return parts[1];
-    }
-    return '';
+  // Apri lightbox
+  const openLightbox = (categoryKey: string, index: number) => {
+    const categoryImages = images[categoryKey] || [];
+    setCurrentCategoryImages(categoryImages);
+    setCurrentImageIndex(index);
+    setLightboxOpen(true);
+    document.body.style.overflow = "hidden";
   };
 
-  // Gestione file selezionati
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length > 0) {
-      setSelectedFiles(files);
-      const urls = files.map(file => URL.createObjectURL(file));
-      setPreviewUrls(urls);
-    }
+  // Chiudi lightbox
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    document.body.style.overflow = "auto";
   };
 
-  // Upload immagini
-  const handleUpload = async () => {
-    if (selectedFiles.length === 0 || !selectedCategory) {
-      toast({
-        title: "Attenzione",
-        description: "Seleziona almeno un file e una categoria",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setUploading(true);
-
-    try {
-      for (const file of selectedFiles) {
-        const timestamp = Date.now();
-        const fileExt = file.name.split('.').pop();
-        const fileName = `party-portfolio/${selectedCategory}/${timestamp}.${fileExt}`;
-        const imageKey = `party_${selectedCategory}_${timestamp}`;
-        
-        const result = await uploadImage(file, fileName);
-
-        if (result) {
-          const { error } = await supabase
-            .from("site_images")
-            .insert({
-              key: imageKey,
-              title: `Foto ${selectedCategory}`,
-              description: `Foto della categoria ${selectedCategory}`,
-              image_url: result.url,
-              section: "party_portfolio",
-              order_index: 0
-            });
-
-          if (error) throw error;
-        }
-      }
-
-      toast({
-        title: "Successo!",
-        description: `${selectedFiles.length} foto caricate con successo`
-      });
-
-      await loadImages();
-      setUploadOpen(false);
-      setSelectedFiles([]);
-      setPreviewUrls([]);
-      setSelectedCategory("");
-    } catch (error) {
-      console.error("Errore upload:", error);
-      toast({
-        title: "Errore",
-        description: "Impossibile caricare le foto",
-        variant: "destructive"
-      });
-    } finally {
-      setUploading(false);
-    }
+  // Navigazione lightbox
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % currentCategoryImages.length);
   };
 
-  // Elimina immagine
-  const handleDelete = async (image: PortfolioImage) => {
-    if (!confirm("Sei sicuro di voler eliminare questa foto?")) return;
-
-    try {
-      const { error } = await supabase
-        .from("site_images")
-        .delete()
-        .eq("id", image.id);
-
-      if (error) throw error;
-
-      // Estrai il percorso del file dall'URL
-      const urlParts = image.image_url.split('/');
-      const filePath = urlParts.slice(urlParts.indexOf('party-portfolio')).join('/');
-
-      if (filePath) {
-        await deleteImage(filePath);
-      }
-
-      await loadImages();
-      toast({
-        title: "Eliminato",
-        description: "Foto rimossa con successo"
-      });
-    } catch (error) {
-      console.error("Errore eliminazione:", error);
-      toast({
-        title: "Errore",
-        description: "Impossibile eliminare la foto",
-        variant: "destructive"
-      });
-    }
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + currentCategoryImages.length) % currentCategoryImages.length);
   };
-
-  // Raggruppa immagini per categoria
-  const imagesByCategory = CATEGORIES.map(cat => ({
-    ...cat,
-    images: images.filter(img => getCategoryFromKey(img.key) === cat.id)
-  }));
 
   return (
     <>
       <Head>
-        <title>Portfolio Completo Feste | Federqua Fotografo Napoli</title>
-        <meta name="description" content="Portfolio completo delle feste fotografate: diciottesimi, comunioni, battesimi. Dettagli, set, ingressi, balli, polaroid e album." />
+        <title>Portfolio Completo Party | Federico Quagliarella</title>
+        <meta name="description" content="Scopri tutti i momenti delle feste più belle. Un racconto visivo emozionante delle tue giornate speciali." />
       </Head>
 
-      <Navbar variant="solid" />
+      <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">
+        <Navbar />
 
-      <main className="min-h-screen bg-stone-50">
-        {/* Hero */}
-        <section className="relative h-[50vh] bg-stone-900 flex items-center justify-center">
-          <div className="text-center text-white px-6">
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
+        {/* HERO CINEMATOGRAFICO */}
+        <section ref={heroRef} className="relative h-screen flex items-center justify-center overflow-hidden">
+          {/* Background con parallax */}
+          <motion.div 
+            style={{ scale: heroScale, opacity: heroOpacity }}
+            className="absolute inset-0 z-0"
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-[#0a0a0a] z-10" />
+            <Image
+              src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=1920&q=80"
+              alt="Festa"
+              fill
+              className="object-cover"
+              priority
+            />
+          </motion.div>
+
+          {/* Contenuto Hero */}
+          <motion.div 
+            style={{ y: heroY, opacity: heroOpacity }}
+            className="relative z-20 max-w-5xl mx-auto px-6 text-center"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-xs tracking-[0.3em] uppercase mb-4 text-white/60"
+              transition={{ duration: 1, delay: 0.2 }}
             >
-              Portfolio Party
-            </motion.p>
+              <span className="inline-block px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm text-amber-200 text-sm tracking-widest uppercase mb-8 border border-white/20">
+                Photography
+              </span>
+            </motion.div>
+
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="font-serif text-4xl md:text-6xl mb-6"
+              transition={{ duration: 1, delay: 0.4 }}
+              className="text-5xl md:text-7xl lg:text-8xl font-light mb-8 leading-tight"
             >
-              Portfolio Completo
+              <span className="block italic font-serif text-amber-100/90">La festa</span>
+              <span className="block font-light tracking-tight">continua</span>
             </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="text-white/70 max-w-xl mx-auto"
-            >
-              Esplora tutti i momenti delle feste attraverso le nostre categorie
-            </motion.p>
-          </div>
-        </section>
 
-        {/* Toolbar */}
-        <section className="sticky top-16 z-40 bg-white border-b border-stone-200 py-4">
-          <div className="container mx-auto px-6 flex items-center justify-between">
-            <Button variant="ghost" asChild>
-              <Link href="/party" className="flex items-center gap-2">
-                <ArrowLeft className="w-4 h-4" />
-                Torna a Party
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.6 }}
+              className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed font-light"
+            >
+              Non tutti amano farsi tante foto. Ma tutti amiamo avere bei ricordi delle nostre giornate più importanti. 
+              Ecco perché è importante sapersi affidare ai professionisti giusti.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 1 }}
+              className="mt-16"
+            >
+              <p className="text-white/40 text-sm tracking-widest uppercase mb-4">Scorri per esplorare</p>
+              <motion.div
+                animate={{ y: [0, 10, 0] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                <ChevronDown className="w-6 h-6 mx-auto text-white/40" />
+              </motion.div>
+            </motion.div>
+          </motion.div>
+
+          {/* Tasto torna indietro */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 1.2 }}
+            className="absolute top-32 left-6 z-30"
+          >
+            <Button variant="ghost" asChild className="text-white/60 hover:text-white hover:bg-white/10">
+              <Link href="/party">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Torna indietro
               </Link>
             </Button>
+          </motion.div>
+        </section>
+
+        {/* SEZIONE ESPERIENZA */}
+        <section className="py-32 px-6 relative">
+          <div className="max-w-4xl mx-auto text-center">
+            <AnimatedText>
+              <DecorativeLine className="mb-12" />
+            </AnimatedText>
             
-            <Button onClick={() => setUploadOpen(true)} className="gap-2">
-              <Upload className="w-4 h-4" />
-              Carica Foto
-            </Button>
+            <AnimatedText delay={0.1}>
+              <h2 className="text-3xl md:text-5xl font-light mb-8 leading-tight">
+                Più di <span className="italic font-serif text-amber-200">mille feste</span> in 13 anni
+              </h2>
+            </AnimatedText>
+            
+            <AnimatedText delay={0.2}>
+              <p className="text-lg md:text-xl text-white/60 leading-relaxed mb-6">
+                Fra Napoli e tutta la Campania, mi tengo sempre aggiornato su tutti i trend del momento. 
+                È per questo che ti garantisco un servizio di qualità e affidabilità impareggiabile.
+              </p>
+            </AnimatedText>
+            
+            <AnimatedText delay={0.3}>
+              <p className="text-white/40 text-sm tracking-widest uppercase">
+                Clicca sul momento che vuoi scoprire
+              </p>
+            </AnimatedText>
+
+            <AnimatedText delay={0.4}>
+              <DecorativeLine className="mt-12" />
+            </AnimatedText>
           </div>
         </section>
 
-        {/* Categorie */}
-        <section className="py-16 px-6">
-          <div className="container mx-auto max-w-7xl space-y-24">
-            {loading ? (
-              <div className="flex items-center justify-center py-20">
-                <Loader2 className="w-8 h-8 animate-spin text-stone-400" />
-              </div>
-            ) : (
-              imagesByCategory.map((category, index) => {
-                const IconComponent = category.icon;
-                const isEven = index % 2 === 0;
-
-                return (
-                  <motion.div
-                    key={category.id}
-                    id={category.id}
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
-                    className="scroll-mt-32"
-                  >
-                    {/* Header Categoria */}
-                    <div className={`flex flex-col md:flex-row items-start gap-8 mb-8 ${isEven ? '' : 'md:flex-row-reverse'}`}>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-4 mb-4">
-                          <div className="w-12 h-12 bg-stone-900 text-white flex items-center justify-center rounded-lg">
-                            <IconComponent className="w-6 h-6" />
-                          </div>
-                          <h2 className="font-serif text-3xl md:text-4xl text-stone-900">
-                            {category.title}
-                          </h2>
-                        </div>
-                        <p className="text-stone-600 text-lg leading-relaxed">
-                          {category.description}
-                        </p>
-                        <p className="text-stone-400 text-sm mt-2">
-                          {category.images.length} foto
-                        </p>
+        {/* SEZIONI CATEGORIE */}
+        {categories.map((category, index) => {
+          const categoryImages = images[category.imageKey] || [];
+          const isEven = index % 2 === 0;
+          
+          return (
+            <section 
+              key={category.id}
+              id={category.id}
+              className="py-24 md:py-32 px-6 relative"
+            >
+              <div className={`max-w-7xl mx-auto grid md:grid-cols-2 gap-12 md:gap-20 items-center ${isEven ? "" : "md:grid-flow-dense"}`}>
+                {/* Testo */}
+                <div className={`${isEven ? "md:pr-12" : "md:pl-12 md:col-start-2"}`}>
+                  <AnimatedText>
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="p-3 rounded-full bg-amber-500/10 text-amber-400">
+                        {category.icon}
                       </div>
+                      <span className="text-amber-200/60 text-sm tracking-widest uppercase">
+                        {category.subtitle}
+                      </span>
                     </div>
+                  </AnimatedText>
 
-                    {/* Galleria */}
-                    {category.images.length > 0 ? (
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {category.images.map((image, imgIndex) => (
-                          <motion.div
-                            key={image.id}
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            whileInView={{ opacity: 1, scale: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: imgIndex * 0.05 }}
-                            className="group relative aspect-[4/3] overflow-hidden rounded-lg bg-stone-200"
-                          >
-                            <img
-                              src={image.image_url}
-                              alt={image.description || category.title}
-                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            />
-                            
-                            {/* Overlay elimina */}
-                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                              <Button
-                                variant="destructive"
-                                size="icon"
-                                className="h-10 w-10"
-                                onClick={() => handleDelete(image)}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </motion.div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="bg-stone-100 rounded-lg p-12 text-center">
-                        <Grid3X3 className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-                        <p className="text-stone-500">Nessuna foto in questa categoria</p>
-                        <Button 
-                          variant="outline" 
-                          className="mt-4"
-                          onClick={() => {
-                            setSelectedCategory(category.id);
-                            setUploadOpen(true);
-                          }}
+                  <AnimatedText delay={0.1}>
+                    <h3 className="text-3xl md:text-4xl lg:text-5xl font-light mb-6 leading-tight">
+                      {category.title}
+                    </h3>
+                  </AnimatedText>
+
+                  <AnimatedText delay={0.2}>
+                    <p className="text-white/60 text-lg leading-relaxed mb-8">
+                      {category.description}
+                    </p>
+                  </AnimatedText>
+
+                  {categoryImages.length > 0 && (
+                    <AnimatedText delay={0.3}>
+                      <p className="text-white/40 text-sm">
+                        {categoryImages.length} {categoryImages.length === 1 ? "foto" : "foto"} in questa sezione
+                      </p>
+                    </AnimatedText>
+                  )}
+                </div>
+
+                {/* Galleria */}
+                <div className={`${isEven ? "" : "md:col-start-1 md:row-start-1"}`}>
+                  {loading ? (
+                    <div className="aspect-[4/5] bg-white/5 rounded-2xl animate-pulse" />
+                  ) : categoryImages.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-4">
+                      {categoryImages.slice(0, 4).map((image, imgIndex) => (
+                        <motion.div
+                          key={image.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.6, delay: imgIndex * 0.1 }}
+                          whileHover={{ scale: 1.02 }}
+                          className={`relative overflow-hidden rounded-xl cursor-pointer group ${imgIndex === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square"}`}
+                          onClick={() => openLightbox(category.imageKey, imgIndex)}
                         >
-                          <Plus className="w-4 h-4 mr-2" />
-                          Aggiungi foto
-                        </Button>
-                      </div>
-                    )}
-                  </motion.div>
-                );
-              })
-            )}
+                          <Image
+                            src={image.image_url}
+                            alt={image.title || category.title}
+                            fill
+                            className="object-cover transition-transform duration-700 group-hover:scale-110"
+                          />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300" />
+                          
+                          {imgIndex === 3 && categoryImages.length > 4 && (
+                            <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
+                              <span className="text-2xl font-light text-white">
+                                +{categoryImages.length - 4}
+                              </span>
+                            </div>
+                          )}
+                        </motion.div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="aspect-[4/3] bg-white/5 rounded-2xl flex items-center justify-center border border-white/10">
+                      <p className="text-white/30 text-sm">Immagini in arrivo</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Separatore */}
+              {index < categories.length - 1 && (
+                <div className="max-w-4xl mx-auto mt-24 md:mt-32">
+                  <DecorativeLine />
+                </div>
+              )}
+            </section>
+          );
+        })}
+
+        {/* CTA FINALE */}
+        <section className="py-32 px-6 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-amber-950/20 to-transparent" />
+          
+          <div className="max-w-4xl mx-auto text-center relative z-10">
+            <AnimatedText>
+              <Sparkles className="w-12 h-12 mx-auto text-amber-400 mb-8" />
+            </AnimatedText>
+            
+            <AnimatedText delay={0.1}>
+              <h2 className="text-4xl md:text-6xl font-light mb-8">
+                Blocca la data
+              </h2>
+            </AnimatedText>
+            
+            <AnimatedText delay={0.2}>
+              <p className="text-xl text-white/60 mb-12 max-w-2xl mx-auto">
+                Ogni festa merita di essere ricordata. Contattami subito per rendere immortal i tuoi momenti più speciali.
+              </p>
+            </AnimatedText>
+            
+            <AnimatedText delay={0.3}>
+              <Button 
+                asChild
+                size="lg"
+                className="bg-amber-500 hover:bg-amber-600 text-black px-12 py-6 text-lg rounded-full"
+              >
+                <Link href="/contatti">
+                  Contattami ora
+                </Link>
+              </Button>
+            </AnimatedText>
           </div>
         </section>
-      </main>
 
-      {/* Dialog Upload */}
-      <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Upload className="w-5 h-5" />
-              Carica Foto
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-6 py-4">
-            {/* Selezione Categoria */}
-            <div>
-              <label className="text-sm font-medium mb-2 block">
-                Seleziona Categoria *
-              </label>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`p-4 rounded-lg border-2 text-left transition-all ${
-                      selectedCategory === cat.id
-                        ? 'border-stone-900 bg-stone-50'
-                        : 'border-stone-200 hover:border-stone-400'
-                    }`}
-                  >
-                    <cat.icon className="w-5 h-5 mb-2 text-stone-600" />
-                    <p className="text-sm font-medium">{cat.title}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Upload File */}
-            {selectedCategory && (
-              <div>
-                <label className="text-sm font-medium mb-2 block">
-                  Seleziona Foto
-                </label>
-                <div className="border-2 border-dashed border-stone-300 rounded-lg p-8 text-center hover:border-stone-400 transition-colors">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleFileSelect}
-                    className="hidden"
-                    id="photo-upload"
-                  />
-                  <label 
-                    htmlFor="photo-upload"
-                    className="cursor-pointer flex flex-col items-center"
-                  >
-                    <Upload className="w-10 h-10 text-stone-400 mb-3" />
-                    <p className="text-stone-600 font-medium">
-                      Clicca per selezionare le foto
-                    </p>
-                    <p className="text-stone-400 text-sm mt-1">
-                      Puoi caricare più foto contemporaneamente
-                    </p>
-                  </label>
-                </div>
-              </div>
-            )}
-
-            {/* Preview */}
-            {previewUrls.length > 0 && (
-              <div>
-                <label className="text-sm font-medium mb-2 block">
-                  Preview ({previewUrls.length} foto)
-                </label>
-                <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto p-2 bg-stone-50 rounded-lg">
-                  {previewUrls.map((url, index) => (
-                    <div key={index} className="relative aspect-square">
-                      <img
-                        src={url}
-                        alt={`Preview ${index + 1}`}
-                        className="w-full h-full object-cover rounded"
-                      />
-                      <button
-                        onClick={() => {
-                          setSelectedFiles(prev => prev.filter((_, i) => i !== index));
-                          setPreviewUrls(prev => prev.filter((_, i) => i !== index));
-                          URL.revokeObjectURL(url);
-                        }}
-                        className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Azioni */}
-            <div className="flex gap-3 justify-end pt-4 border-t">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setUploadOpen(false);
-                  setSelectedFiles([]);
-                  setPreviewUrls([]);
-                  setSelectedCategory("");
-                }}
-                disabled={uploading}
-              >
-                Annulla
-              </Button>
-              <Button
-                onClick={handleUpload}
-                disabled={uploading || selectedFiles.length === 0 || !selectedCategory}
-                className="gap-2"
-              >
-                {uploading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Caricamento...
-                  </>
-                ) : (
-                  <>
-                    <Upload className="w-4 h-4" />
-                    Carica {selectedFiles.length > 0 && `(${selectedFiles.length})`}
-                  </>
-                )}
-              </Button>
+        {/* Footer minimale */}
+        <footer className="py-12 px-6 border-t border-white/10">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <p className="text-white/40 text-sm">
+              © 2024 Federico Quagliarella. Tutti i diritti riservati.
+            </p>
+            <div className="flex items-center gap-6">
+              <Link href="/" className="text-white/40 hover:text-white text-sm transition-colors">Home</Link>
+              <Link href="/portfolio" className="text-white/40 hover:text-white text-sm transition-colors">Portfolio</Link>
+              <Link href="/contatti" className="text-white/40 hover:text-white text-sm transition-colors">Contatti</Link>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </footer>
+
+        {/* LIGHTBOX */}
+        <AnimatePresence>
+          {lightboxOpen && currentCategoryImages.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center"
+              onClick={closeLightbox}
+            >
+              {/* Close button */}
+              <button
+                onClick={closeLightbox}
+                className="absolute top-6 right-6 z-50 p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+              >
+                <X className="w-6 h-6 text-white" />
+              </button>
+
+              {/* Navigation */}
+              <button
+                onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                className="absolute left-6 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+              >
+                <ArrowLeft className="w-6 h-6 text-white" />
+              </button>
+
+              <button
+                onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                className="absolute right-6 top-1/2 -translate-y-1/2 z-50 p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+              >
+                <ArrowLeft className="w-6 h-6 text-white rotate-180" />
+              </button>
+
+              {/* Image */}
+              <motion.div
+                key={currentImageIndex}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.3 }}
+                className="relative max-w-[90vw] max-h-[85vh] aspect-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Image
+                  src={currentCategoryImages[currentImageIndex]?.image_url}
+                  alt={currentCategoryImages[currentImageIndex]?.title || "Foto"}
+                  width={1200}
+                  height={800}
+                  className="max-w-full max-h-[85vh] w-auto h-auto object-contain rounded-lg"
+                />
+                
+                {/* Caption */}
+                {(currentCategoryImages[currentImageIndex]?.title || currentCategoryImages[currentImageIndex]?.description) && (
+                  <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent rounded-b-lg">
+                    {currentCategoryImages[currentImageIndex]?.title && (
+                      <h4 className="text-white font-medium text-lg">
+                        {currentCategoryImages[currentImageIndex].title}
+                      </h4>
+                    )}
+                    {currentCategoryImages[currentImageIndex]?.description && (
+                      <p className="text-white/70 text-sm mt-1">
+                        {currentCategoryImages[currentImageIndex].description}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+
+              {/* Counter */}
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50 text-sm">
+                {currentImageIndex + 1} / {currentCategoryImages.length}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </>
   );
 }
