@@ -158,16 +158,16 @@ export default function PartyPortfolioCompleto() {
         const fileName = `party-portfolio/${selectedCategory}/${timestamp}.${fileExt}`;
         const imageKey = `party_${selectedCategory}_${timestamp}`;
         
-        const publicUrl = await uploadImage(file, fileName);
+        const result = await uploadImage(file, fileName);
 
-        if (publicUrl) {
+        if (result) {
           const { error } = await supabase
             .from("site_images")
             .insert({
               key: imageKey,
               title: `Foto ${selectedCategory}`,
               description: `Foto della categoria ${selectedCategory}`,
-              image_url: publicUrl,
+              image_url: result.url,
               section: "party_portfolio",
               order_index: 0
             });
