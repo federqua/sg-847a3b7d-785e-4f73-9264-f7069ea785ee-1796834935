@@ -32,7 +32,7 @@ import {
   Film,
   Database,
   FileImage,
-  Video
+  Video as VideoIcon
 } from "lucide-react";
 import { getCurrentUser, signOut } from "@/services/authService";
 import { 
@@ -393,7 +393,7 @@ export default function AdminPage() {
                 Immagini
               </TabsTrigger>
               <TabsTrigger value="video">
-                <Video className="w-4 h-4 mr-2 hidden sm:block" />
+                <VideoIcon className="w-4 h-4 mr-2 hidden sm:block" />
                 Video
               </TabsTrigger>
               <TabsTrigger value="impostazioni">
@@ -696,7 +696,7 @@ export default function AdminPage() {
 
               {videos.length === 0 && (
                 <div className="text-center py-20 bg-white rounded-lg border border-dashed">
-                  <Video className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+                  <VideoIcon className="w-12 h-12 text-stone-300 mx-auto mb-4" />
                   <p className="text-stone-500 mb-4">Nessun video caricato</p>
                   <Button onClick={() => openVideoForm()}>
                     <Plus className="w-4 h-4 mr-2" />
