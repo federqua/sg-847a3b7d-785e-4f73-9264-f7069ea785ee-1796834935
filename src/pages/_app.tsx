@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster";
+import { CookieConsent } from "@/components/CookieConsent";
 import Script from 'next/script'
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
@@ -38,6 +39,7 @@ gtag('config', 'G-H6B6XJ869C');`
             />
 {/* End Microsoft Clarity */}
 <Component {...pageProps} />
+      <CookieConsent />
       <Toaster />
     </>
   );
