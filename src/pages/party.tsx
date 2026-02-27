@@ -143,8 +143,8 @@ export default function Party() {
                     className="relative aspect-[3/4] overflow-hidden rounded-lg group cursor-pointer"
                   >
                     <img
-                      src={image.url}
-                      alt={image.alt_text || `Party photo ${index + 1}`}
+                      src={image.image_url}
+                      alt={image.description || `Party photo ${index + 1}`}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
