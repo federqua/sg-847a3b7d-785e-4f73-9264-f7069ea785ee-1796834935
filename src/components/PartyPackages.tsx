@@ -1,64 +1,51 @@
 import { motion } from "framer-motion";
-import { Check, Star, Crown, Gem } from "lucide-react";
+import { Camera, Polaroid, BookOpen, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Package {
   name: string;
-  price: string;
+  subtitle: string;
   description: string;
   features: string[];
   icon: React.ReactNode;
   highlighted?: boolean;
-  color: string;
 }
 
 const packages: Package[] = [
   {
-    name: "BRONZE",
-    price: "1.800€",
-    description: "Ideale per catturare l'essenza della festa",
-    icon: <Star className="w-6 h-6" />,
-    color: "from-amber-700/20 to-amber-900/20 border-amber-700/30",
+    name: "DIGITAL",
+    subtitle: "Il racconto digitale della festa",
+    description: "",
+    icon: <Camera className="w-5 h-5" />,
     features: [
-      "6 ore di presenza",
-      "Foto del buffet allestito",
-      "Scatti durante il party",
-      "Galleria online privata",
-      "50 foto ritoccate in digitale",
+      "Un fotografo per tutta la serata",
+      "Consegna rapida",
+      "Selezione e sviluppo degli scatti",
     ],
   },
   {
-    name: "SILVER",
-    price: "2.400€",
-    description: "La scelta perfetta per un racconto completo",
-    icon: <Gem className="w-6 h-6" />,
+    name: "POLAROID",
+    subtitle: "Tutti le vogliono: regala un ricordo!",
+    description: "",
+    icon: <Polaroid className="w-5 h-5" />,
     highlighted: true,
-    color: "from-slate-400/20 to-slate-600/20 border-slate-400/40",
     features: [
-      "8 ore di presenza",
-      "Foto del buffet e allestimenti",
-      "Scatti durante tutto il party",
-      "Mini book 20x20 cm (20 pagine)",
-      "Galleria online privata",
-      "100 foto ritoccate in digitale",
-      "Consegna in 7 giorni",
+      "Fotografia digitale",
+      "Consegna rapida",
+      "Sviluppo e foto selezionate",
+      "Stampa e consegna a fine serata agli ospiti di un tavolo ricco di foto",
     ],
   },
   {
-    name: "GOLD",
-    price: "3.200€",
-    description: "L'esperienza completa per ricordare ogni istante",
-    icon: <Crown className="w-6 h-6" />,
-    color: "from-yellow-500/20 to-amber-600/20 border-yellow-500/40",
+    name: "STORYTELLING",
+    subtitle: "Per non perdere nulla.",
+    description: "",
+    icon: <BookOpen className="w-5 h-5" />,
     features: [
-      "10 ore di presenza",
-      "Foto del buffet, allestimenti e dettagli",
-      "Scatti durante tutto il party e dopo cena",
-      "Album professionale 30x30 cm (40 pagine)",
-      "Galleria online privata con download",
-      "200 foto ritoccate in digitale",
-      "Consegna in 5 giorni",
-      "Stampa fine art 50x70 cm inclusa",
+      "Pacchetto digitale",
+      "Consegna digitale prioritaria su archivio dedicato",
+      "Pacchetto polaroid o stampe 10×15 senza variazioni di prezzo",
+      "Album della festa",
     ],
   },
 ];
@@ -74,16 +61,13 @@ export function PartyPackages() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-4xl font-light text-white mb-4 tracking-wide">
-            I Nostri Pacchetti
+          <h2 className="text-2xl md:text-3xl font-light text-white mb-4 tracking-wide">
+            Scegli il pacchetto ritagliato su misura per la tua festa
           </h2>
-          <p className="text-white/50 text-lg max-w-2xl mx-auto font-light">
-            Scegli l'esperienza che più si adatta alla tua festa. Ogni pacchetto è personalizzabile.
-          </p>
         </motion.div>
 
         {/* Packages Grid */}
-        <div className="grid md:grid-cols-3 gap-6 mb-16">
+        <div className="grid md:grid-cols-3 gap-8 mb-16">
           {packages.map((pkg, index) => (
             <motion.div
               key={pkg.name}
@@ -91,39 +75,40 @@ export function PartyPackages() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className={`relative rounded-2xl p-8 border bg-gradient-to-br ${pkg.color} ${
+              className={`relative rounded-2xl p-8 border bg-white/[0.02] backdrop-blur-sm ${
                 pkg.highlighted
-                  ? "scale-105 shadow-2xl shadow-white/5 border-slate-400/50"
+                  ? "border-amber-500/30 shadow-xl shadow-amber-500/5"
                   : "border-white/10"
               }`}
             >
               {/* Highlighted Badge */}
               {pkg.highlighted && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <span className="bg-slate-400 text-black px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <span className="bg-amber-500/20 text-amber-300 px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase border border-amber-500/30">
                     Più Scelto
                   </span>
                 </div>
               )}
 
-              {/* Icon */}
-              <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center mb-6 text-white">
-                {pkg.icon}
+              {/* Icon & Name */}
+              <div className="flex items-center gap-3 mb-4">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                  pkg.highlighted 
+                    ? "bg-amber-500/20 text-amber-300" 
+                    : "bg-white/10 text-white/70"
+                }`}>
+                  {pkg.icon}
+                </div>
+                <h3 className={`text-sm font-medium tracking-[0.2em] uppercase ${
+                  pkg.highlighted ? "text-amber-300" : "text-white/80"
+                }`}>
+                  {pkg.name}
+                </h3>
               </div>
 
-              {/* Name */}
-              <h3 className="text-xl font-medium text-white mb-2 tracking-wider">
-                {pkg.name}
-              </h3>
-
-              {/* Price */}
-              <div className="mb-4">
-                <span className="text-3xl font-light text-white">{pkg.price}</span>
-              </div>
-
-              {/* Description */}
-              <p className="text-white/50 text-sm mb-6 font-light">
-                {pkg.description}
+              {/* Subtitle */}
+              <p className="text-white/60 text-sm font-light mb-6 italic">
+                {pkg.subtitle}
               </p>
 
               {/* Divider */}
@@ -132,22 +117,24 @@ export function PartyPackages() {
               {/* Features */}
               <ul className="space-y-3 mb-8">
                 {pkg.features.map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm text-white/70">
-                    <Check className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
-                    <span className="font-light">{feature}</span>
+                  <li key={i} className="flex items-start gap-3 text-sm text-white/50 font-light leading-relaxed">
+                    <span className="w-1 h-1 rounded-full bg-white/30 mt-2 flex-shrink-0" />
+                    <span>{feature}</span>
                   </li>
                 ))}
               </ul>
 
               {/* CTA Button */}
               <Button
-                className={`w-full ${
+                variant="ghost"
+                className={`w-full group ${
                   pkg.highlighted
-                    ? "bg-white text-black hover:bg-white/90"
-                    : "bg-white/10 text-white hover:bg-white/20 border border-white/20"
+                    ? "text-amber-300 hover:text-amber-200 hover:bg-amber-500/10"
+                    : "text-white/60 hover:text-white hover:bg-white/5"
                 }`}
               >
                 Richiedi Info
+                <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
               </Button>
             </motion.div>
           ))}
@@ -161,15 +148,19 @@ export function PartyPackages() {
           transition={{ delay: 0.5 }}
           className="text-center"
         >
-          <p className="text-white/40 text-sm font-light mb-4">
+          <p className="text-white/30 text-sm font-light mb-4 tracking-wide">
             Scorri in basso per vedere le nostre foto
           </p>
           <motion.div
             animate={{ y: [0, 8, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5 }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
             className="w-6 h-10 border border-white/20 rounded-full mx-auto flex justify-center pt-2"
           >
-            <div className="w-1 h-2 bg-white/40 rounded-full" />
+            <motion.div 
+              className="w-1 h-2 bg-white/40 rounded-full"
+              animate={{ opacity: [0.4, 1, 0.4] }}
+              transition={{ repeat: Infinity, duration: 1.5 }}
+            />
           </motion.div>
         </motion.div>
       </div>
