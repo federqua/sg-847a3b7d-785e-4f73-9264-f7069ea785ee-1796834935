@@ -103,6 +103,7 @@ export default function AdminPage() {
 
   // Videos
   const [videos, setVideos] = useState<Video[]>([]);
+  const [editingVideo, setEditingVideo] = useState<Video | null>(null);
   const [showVideoForm, setShowVideoForm] = useState(false);
   const [videoForm, setVideoForm] = useState({
     title: "",
