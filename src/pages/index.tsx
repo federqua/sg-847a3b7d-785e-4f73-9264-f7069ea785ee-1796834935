@@ -683,7 +683,7 @@ export default function Home() {
               </div>
             </div>
             <div className="pt-8 border-t border-stone-900 flex flex-col md:flex-row justify-between items-center gap-4">
-              <p className="text-stone-500 text-xs">© 2026 Frontpage Studio. Tutti i diritti riservati.</p>
+              <p className="text-stone-500 text-xs">Copyright: Frontpage Studio di Federico Quagliuolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.</p>
               <div className="flex gap-6 text-xs text-stone-500">
                 <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
                 <a href="#" className="hover:text-white transition-colors">Cookie Policy</a>

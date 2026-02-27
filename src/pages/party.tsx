@@ -465,7 +465,7 @@ export default function Party() {
         <footer className="py-12 px-6 border-t border-white/10">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
             <p className="text-white/40 text-sm">
-              © 2026 Federico Quagliarella. Tutti i diritti riservati.
+              Copyright: Frontpage Studio di Federico Quagliuolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.
             </p>
             <div className="flex items-center gap-6">
               <Link href="/" className="text-white/40 hover:text-white text-sm transition-colors">Home</Link>
