@@ -354,13 +354,13 @@ export default function AdminPage() {
       youtube_id: youtubeId,
     };
     
-    if (editingProject) {
-      await videoService.update(editingProject.id, videoData);
+    if (editingVideo) {
+      await videoService.update(editingVideo.id, videoData);
     } else {
       await videoService.create(videoData);
     }
     setShowVideoForm(false);
-    setEditingProject(null);
+    setEditingVideo(null);
     loadData();
   }
 
