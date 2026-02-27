@@ -1,15 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
-import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import { motion } from "framer-motion";
 import { 
   ArrowLeft, 
   Upload, 
   X, 
   Trash2, 
   ImageIcon, 
-  Check,
   AlertCircle,
   Loader2,
   Palette,
@@ -35,6 +34,7 @@ interface PartyImage {
   key: string;
   order_index: number;
   created_at: string;
+  section: string;
 }
 
 interface Category {
@@ -89,7 +89,7 @@ export default function PartyUpload() {
         .from("site_images")
         .select("*")
         .eq("section", "party_portfolio")
-        .order("order_index", { ascending: true });
+        .order("created_at", { ascending: false }); // Ordine cronologico inverso (più recenti prima)
 
       if (error) {
         addLog(`ERRORE DB: ${error.message}`);
@@ -162,10 +162,11 @@ export default function PartyUpload() {
       try {
         // 1. Upload su Storage
         const fileExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
+        // Nome file univoco per evitare conflitti nello storage
         const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
         const filePath = `party/${selectedCategory}/${fileName}`;
 
-        addLog(`Percorso: ${filePath}`);
+        addLog(`Percorso Storage: ${filePath}`);
 
         const { error: uploadError } = await supabase.storage
           .from("wedding-photos")
@@ -189,11 +190,14 @@ export default function PartyUpload() {
           .getPublicUrl(filePath);
 
         const publicUrl = publicData.publicUrl;
-        addLog(`URL: ${publicUrl.substring(0, 50)}...`);
-
-        // 3. Genera una key unica per la tabella site_images
+        
+        // 3. Genera una key ASSOLUTAMENTE UNICA per il DB
+        // Formato: party_<categoria>_<timestamp>_<random>
+        // Esempio: party_buffet_1740699123456_a1b2c3
         const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const dbKey = `party_${selectedCategory}_${uniqueSuffix}`;
+        
+        addLog(`Key DB generata: ${dbKey}`);
 
         // 4. Salva nel database
         const { error: dbError } = await supabase.from("site_images").insert({
@@ -201,12 +205,13 @@ export default function PartyUpload() {
           image_url: publicUrl,
           section: "party_portfolio",
           order_index: 0,
-          title: file.name,
+          title: file.name, // Campo obbligatorio
+          description: null
         });
 
         if (dbError) {
           addLog(`ERRORE DB: ${dbError.message}`);
-          // Prova a cancellare il file dallo storage per evitare orfani
+          // Tentativo di pulizia storage se DB fallisce
           await supabase.storage.from("wedding-photos").remove([filePath]);
           errorCount++;
           continue;
@@ -215,7 +220,7 @@ export default function PartyUpload() {
         addLog("Salvataggio DB riuscito");
         successCount++;
       } catch (err) {
-        addLog(`ERRORE: ${err instanceof Error ? err.message : "Sconosciuto"}`);
+        addLog(`ERRORE CRITICO: ${err instanceof Error ? err.message : "Sconosciuto"}`);
         errorCount++;
       }
 
@@ -224,10 +229,10 @@ export default function PartyUpload() {
 
     setIsUploading(false);
 
-    // Ricarica le immagini
+    // Ricarica le immagini per vederle subito
     await loadImages();
 
-    // Reset
+    // Reset selezione
     setSelectedFiles([]);
     setPreviewUrls([]);
 
@@ -240,15 +245,9 @@ export default function PartyUpload() {
 
   // Elimina immagine
   const handleDelete = async (image: PartyImage) => {
-    addLog(`Eliminazione immagine ${image.id}...`);
+    addLog(`Eliminazione immagine ID: ${image.id}`);
     
     try {
-      // Estrai il percorso dall'URL
-      const urlParts = image.image_url.split("/");
-      const filePath = urlParts.slice(urlParts.indexOf("party")).join("/");
-      
-      addLog(`Percorso file: ${filePath}`);
-
       // 1. Elimina da DB
       const { error: dbError } = await supabase
         .from("site_images")
@@ -256,25 +255,40 @@ export default function PartyUpload() {
         .eq("id", image.id);
 
       if (dbError) {
-        addLog(`ERRORE DB: ${dbError.message}`);
+        addLog(`ERRORE DB DELETE: ${dbError.message}`);
         throw dbError;
       }
 
-      addLog("Eliminato da DB");
+      addLog("Record eliminato dal DB");
 
-      // 2. Elimina da Storage
-      const { error: storageError } = await supabase.storage
-        .from("wedding-photos")
-        .remove([filePath]);
+      // 2. Prova a eliminare dallo Storage (best effort)
+      try {
+        // Tentiamo di estrarre il path dallo URL
+        // URL tipico: .../storage/v1/object/public/wedding-photos/party/buffet/filename.jpg
+        const urlObj = new URL(image.image_url);
+        // Cerchiamo la parte dopo l'ultimo slash del bucket se possibile, 
+        // o assumiamo che contenga "party/"
+        const pathIndex = image.image_url.indexOf("/party/");
+        if (pathIndex !== -1) {
+          const storagePath = image.image_url.substring(pathIndex + 1); // "party/..."
+          addLog(`Path Storage stimato: ${storagePath}`);
+          
+          const { error: storageError } = await supabase.storage
+            .from("wedding-photos")
+            .remove([storagePath]);
 
-      if (storageError) {
-        addLog(`AVVISO Storage: ${storageError.message}`);
-        // Non falliamo se lo storage fallisce
-      } else {
-        addLog("Eliminato da Storage");
+          if (storageError) {
+            addLog(`Warning Storage: ${storageError.message}`);
+          } else {
+            addLog("File eliminato dallo Storage");
+          }
+        }
+      } catch (e) {
+        addLog(`Impossibile eliminare file storage: ${e}`);
       }
 
-      await loadImages();
+      // Rimuovi localmente per UI reattiva
+      setImages(prev => prev.filter(img => img.id !== image.id));
       setSelectedImage(null);
       
       toast({
@@ -282,7 +296,7 @@ export default function PartyUpload() {
         description: "Immagine rimossa con successo",
       });
     } catch (err) {
-      addLog(`ERRORE: ${err instanceof Error ? err.message : "Sconosciuto"}`);
+      addLog(`ERRORE DELETE: ${err instanceof Error ? err.message : "Sconosciuto"}`);
       toast({
         title: "Errore",
         description: "Impossibile eliminare l'immagine",
@@ -291,8 +305,19 @@ export default function PartyUpload() {
     }
   };
 
-  const imagesByCategory = (categoryId: string) => 
-    images.filter(img => img.key === categoryId);
+  // Filtra immagini per categoria
+  // CORREZIONE IMPORTANTE: Ora controlla se la key *inizia* con il prefisso della categoria
+  // invece di cercare una corrispondenza esatta
+  const imagesByCategory = (categoryId: string) => {
+    const prefix = `party_${categoryId}_`;
+    return images.filter(img => 
+      // Caso 1: Nuove chiavi uniche (es. party_buffet_12345)
+      img.key.startsWith(prefix) || 
+      // Caso 2: Vecchie chiavi legacy (es. party_buffet) - backward compatibility
+      img.key === `party_${categoryId}` || 
+      img.key === categoryId
+    );
+  };
 
   return (
     <>
@@ -300,250 +325,283 @@ export default function PartyUpload() {
         <title>Party Upload | Admin</title>
       </Head>
 
-      <div className="min-h-screen bg-[#0a0a0a] text-white">
+      <div className="min-h-screen bg-[#0a0a0a] text-white font-sans">
         {/* Header */}
         <header className="sticky top-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-sm border-b border-white/10">
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Button variant="ghost" size="icon" asChild>
-                <Link href="/admin">
+                <Link href="/party">
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
               </Button>
               <div>
                 <h1 className="text-xl font-semibold">Party Upload</h1>
-                <p className="text-sm text-white/50">Carica le foto del portfolio party</p>
+                <p className="text-sm text-white/50">Gestione portfolio party</p>
               </div>
             </div>
-            <div className="text-sm text-white/50">
-              Totale: {images.length} foto
+            <div className="text-sm text-white/50 bg-white/5 px-3 py-1 rounded-full border border-white/10">
+              Totale nel DB: {images.length} foto
             </div>
           </div>
         </header>
 
         <main className="max-w-7xl mx-auto px-6 py-8">
-          {/* Debug Panel */}
-          <Card className="mb-6 bg-red-950/20 border-red-500/30">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2 text-red-400">
-                <AlertCircle className="w-4 h-4" />
-                <span className="text-sm font-medium">Debug Console</span>
-              </div>
-              <div className="text-xs font-mono text-red-300/70 space-y-1 max-h-32 overflow-y-auto">
+          {/* Debug Console */}
+          <Card className="mb-6 bg-black border-red-900/30 overflow-hidden">
+            <div className="bg-red-950/20 px-4 py-2 border-b border-red-900/30 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-red-400" />
+              <span className="text-xs font-mono text-red-400 uppercase tracking-widest">System Log</span>
+            </div>
+            <CardContent className="p-0">
+              <div className="h-32 overflow-y-auto p-4 font-mono text-xs text-red-200/70 space-y-1">
                 {debugLogs.length === 0 ? (
-                  <p>Nessun log...</p>
+                  <p className="opacity-30">In attesa di operazioni...</p>
                 ) : (
-                  debugLogs.map((log, i) => <p key={i}>{log}</p>)
+                  debugLogs.map((log, i) => (
+                    <p key={i} className="border-b border-white/5 pb-1 last:border-0">{log}</p>
+                  ))
                 )}
               </div>
             </CardContent>
           </Card>
 
-          {/* Upload Section */}
-          <Card className="mb-8 bg-white/5 border-white/10">
-            <CardContent className="p-6">
-              <h2 className="text-lg font-medium mb-4 flex items-center gap-2">
-                <Upload className="w-5 h-5 text-amber-400" />
-                Carica Nuove Foto
-              </h2>
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Upload Column */}
+            <div className="lg:col-span-1 space-y-6">
+              <Card className="bg-[#111] border-white/10">
+                <CardContent className="p-6">
+                  <h2 className="text-lg font-medium mb-6 flex items-center gap-2">
+                    <Upload className="w-5 h-5 text-amber-400" />
+                    Carica Nuove
+                  </h2>
 
-              {/* Category Selection */}
-              <div className="mb-6">
-                <label className="text-sm text-white/60 mb-2 block">Categoria</label>
-                <div className="flex flex-wrap gap-2">
-                  {categories.map(cat => (
-                    <button
-                      key={cat.id}
-                      onClick={() => setSelectedCategory(cat.id)}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-all ${
-                        selectedCategory === cat.id
-                          ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
-                          : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10"
-                      }`}
-                    >
-                      {cat.icon}
-                      {cat.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Drop Zone */}
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-white/20 rounded-xl p-8 text-center hover:border-amber-500/50 hover:bg-amber-500/5 transition-all cursor-pointer"
-              >
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleFileSelect}
-                  className="hidden"
-                />
-                <ImageIcon className="w-12 h-12 mx-auto text-white/30 mb-4" />
-                <p className="text-white/60 mb-2">
-                  Trascina le foto qui o clicca per selezionarle
-                </p>
-                <p className="text-sm text-white/40">
-                  JPG, PNG, WebP - Max 10MB per file
-                </p>
-              </div>
-
-              {/* Preview */}
-              {previewUrls.length > 0 && (
-                <div className="mt-6">
-                  <p className="text-sm text-white/60 mb-3">
-                    {previewUrls.length} file selezionati
-                  </p>
-                  <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-                    {previewUrls.map((url, index) => (
-                      <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
-                        <Image
-                          src={url}
-                          alt={`Preview ${index + 1}`}
-                          fill
-                          className="object-cover"
-                        />
+                  {/* Category Selection */}
+                  <div className="mb-6">
+                    <label className="text-xs uppercase tracking-widest text-white/40 mb-3 block">Seleziona Categoria</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {categories.map(cat => (
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeFile(index);
-                          }}
-                          className="absolute top-1 right-1 p-1 bg-red-500/80 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                          key={cat.id}
+                          onClick={() => setSelectedCategory(cat.id)}
+                          className={`flex items-center gap-2 px-3 py-3 rounded-lg border text-sm transition-all text-left ${
+                            selectedCategory === cat.id
+                              ? "bg-amber-500/10 border-amber-500/50 text-amber-300"
+                              : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10"
+                          }`}
                         >
-                          <X className="w-3 h-3" />
+                          <div className={selectedCategory === cat.id ? "text-amber-400" : "opacity-50"}>
+                            {cat.icon}
+                          </div>
+                          {cat.label}
                         </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Button
-                    onClick={handleUpload}
-                    disabled={isUploading}
-                    className="mt-4 bg-amber-500 hover:bg-amber-600 text-black"
-                  >
-                    {isUploading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Upload {Math.round(uploadProgress)}%
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="w-4 h-4 mr-2" />
-                        Carica {selectedFiles.length} foto
-                      </>
-                    )}
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Gallery Tabs */}
-          <Tabs defaultValue="buffet" className="w-full">
-            <TabsList className="w-full flex-wrap h-auto bg-white/5 p-1 mb-6">
-              {categories.map(cat => (
-                <TabsTrigger 
-                  key={cat.id} 
-                  value={cat.id}
-                  className="flex items-center gap-2 data-[state=active]:bg-amber-500/20 data-[state=active]:text-amber-300"
-                >
-                  {cat.icon}
-                  <span className="hidden sm:inline">{cat.label}</span>
-                  <span className="sm:hidden">{cat.label.split(" ")[0]}</span>
-                  <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full">
-                    {imagesByCategory(cat.id).length}
-                  </span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-
-            {categories.map(cat => (
-              <TabsContent key={cat.id} value={cat.id} className="mt-0">
-                <div className={`rounded-2xl p-6 bg-gradient-to-br ${categoryColors[cat.id]} border`}>
-                  <h3 className="text-xl font-medium mb-4 flex items-center gap-2">
-                    {cat.icon}
-                    {cat.label}
-                  </h3>
-
-                  {isLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
-                    </div>
-                  ) : imagesByCategory(cat.id).length === 0 ? (
-                    <div className="text-center py-12 text-white/40">
-                      <ImageIcon className="w-12 h-12 mx-auto mb-4 opacity-30" />
-                      <p>Nessuna foto in questa categoria</p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                      {imagesByCategory(cat.id).map((image) => (
-                        <motion.div
-                          key={image.id}
-                          layout
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className="relative aspect-square rounded-xl overflow-hidden group cursor-pointer"
-                          onClick={() => setSelectedImage(image)}
-                        >
-                          <Image
-                            src={image.image_url}
-                            alt={image.title || cat.label}
-                            fill
-                            className="object-cover transition-transform duration-500 group-hover:scale-110"
-                          />
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors" />
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedImage(image);
-                            }}
-                            className="absolute top-2 right-2 p-2 bg-red-500/80 rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </motion.div>
                       ))}
                     </div>
+                  </div>
+
+                  {/* Drop Zone */}
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer ${
+                      selectedFiles.length > 0 
+                        ? "border-amber-500/50 bg-amber-500/5" 
+                        : "border-white/10 hover:border-white/20 hover:bg-white/5"
+                    }`}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleFileSelect}
+                      className="hidden"
+                    />
+                    <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                      <ImageIcon className="w-6 h-6 text-white/40" />
+                    </div>
+                    <p className="text-white/80 font-medium mb-1">
+                      Clicca per selezionare
+                    </p>
+                    <p className="text-xs text-white/40">
+                      JPG, PNG fino a 10MB
+                    </p>
+                  </div>
+
+                  {/* Preview & Action */}
+                  {previewUrls.length > 0 && (
+                    <motion.div 
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      className="mt-6"
+                    >
+                      <div className="flex justify-between items-center mb-3">
+                        <p className="text-xs text-white/50">
+                          {previewUrls.length} foto pronte
+                        </p>
+                        <button 
+                          onClick={() => { setSelectedFiles([]); setPreviewUrls([]); }}
+                          className="text-xs text-red-400 hover:text-red-300"
+                        >
+                          Annulla tutto
+                        </button>
+                      </div>
+                      
+                      <div className="grid grid-cols-4 gap-2 mb-4 max-h-40 overflow-y-auto pr-1">
+                        {previewUrls.map((url, index) => (
+                          <div key={index} className="relative aspect-square rounded-md overflow-hidden group bg-white/5">
+                            <Image
+                              src={url}
+                              alt="Preview"
+                              fill
+                              className="object-cover"
+                            />
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeFile(index);
+                              }}
+                              className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X className="w-4 h-4 text-white" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      <Button
+                        onClick={handleUpload}
+                        disabled={isUploading}
+                        className="w-full bg-amber-500 hover:bg-amber-600 text-black font-medium"
+                      >
+                        {isUploading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Caricamento {Math.round(uploadProgress)}%
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-4 h-4 mr-2" />
+                            Carica {selectedFiles.length} Foto in {categories.find(c => c.id === selectedCategory)?.label}
+                          </>
+                        )}
+                      </Button>
+                    </motion.div>
                   )}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Gallery Column */}
+            <div className="lg:col-span-2">
+              <Tabs defaultValue="buffet" className="w-full" onValueChange={setSelectedCategory}>
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-lg font-medium">Galleria Foto Caricate</h2>
+                  <TabsList className="bg-white/5 p-1 h-auto flex-wrap justify-end">
+                    {categories.map(cat => (
+                      <TabsTrigger 
+                        key={cat.id} 
+                        value={cat.id}
+                        className="text-xs data-[state=active]:bg-white/10"
+                      >
+                        {cat.label} ({imagesByCategory(cat.id).length})
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
                 </div>
-              </TabsContent>
-            ))}
-          </Tabs>
+
+                {categories.map(cat => (
+                  <TabsContent key={cat.id} value={cat.id} className="mt-0">
+                    <div className={`min-h-[400px] rounded-2xl p-6 bg-gradient-to-br ${categoryColors[cat.id]} border`}>
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="p-2 bg-white/10 rounded-lg text-white">
+                          {cat.icon}
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-medium text-white">{cat.label}</h3>
+                          <p className="text-sm text-white/50">{imagesByCategory(cat.id).length} foto presenti</p>
+                        </div>
+                      </div>
+
+                      {isLoading ? (
+                        <div className="flex items-center justify-center h-64">
+                          <Loader2 className="w-8 h-8 animate-spin text-white/20" />
+                        </div>
+                      ) : imagesByCategory(cat.id).length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-64 text-white/30 border-2 border-dashed border-white/5 rounded-xl">
+                          <ImageIcon className="w-12 h-12 mb-4 opacity-50" />
+                          <p>Nessuna foto caricata in questa sezione</p>
+                          <p className="text-sm mt-2">Usa il pannello a sinistra per caricare</p>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                          <AnimatePresence mode="popLayout">
+                            {imagesByCategory(cat.id).map((image) => (
+                              <motion.div
+                                key={image.id}
+                                layout
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.8 }}
+                                className="relative aspect-square rounded-lg overflow-hidden group cursor-pointer shadow-lg bg-black/20"
+                                onClick={() => setSelectedImage(image)}
+                              >
+                                <Image
+                                  src={image.image_url}
+                                  alt={image.title || cat.label}
+                                  fill
+                                  sizes="(max-width: 768px) 33vw, 20vw"
+                                  className="object-cover transition-transform duration-500 group-hover:scale-110"
+                                />
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                                  <Trash2 className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transform scale-50 group-hover:scale-100 transition-all duration-300" />
+                                </div>
+                              </motion.div>
+                            ))}
+                          </AnimatePresence>
+                        </div>
+                      )}
+                    </div>
+                  </TabsContent>
+                ))}
+              </Tabs>
+            </div>
+          </div>
         </main>
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
-          <DialogContent className="bg-[#1a1a1a] border-white/10 text-white">
+          <DialogContent className="bg-[#1a1a1a] border-white/10 text-white sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Elimina Immagine</DialogTitle>
+              <DialogTitle className="flex items-center gap-2 text-red-400">
+                <Trash2 className="w-5 h-5" />
+                Elimina Immagine
+              </DialogTitle>
             </DialogHeader>
             <div className="py-4">
-              <p className="text-white/60 mb-4">
-                Sei sicuro di voler eliminare questa immagine? L'azione è irreversibile.
+              <p className="text-white/70 mb-4 text-sm">
+                Sei sicuro di voler eliminare definitivamente questa immagine? 
+                Non sarà più visibile nel portfolio.
               </p>
               {selectedImage && (
-                <div className="relative aspect-video rounded-lg overflow-hidden">
+                <div className="relative aspect-video rounded-lg overflow-hidden bg-black/50 border border-white/10">
                   <Image
                     src={selectedImage.image_url}
-                    alt="Da eliminare"
+                    alt="Preview delete"
                     fill
-                    className="object-cover"
+                    className="object-contain"
                   />
                 </div>
               )}
             </div>
             <div className="flex gap-3 justify-end">
-              <Button variant="outline" onClick={() => setSelectedImage(null)}>
+              <Button variant="ghost" onClick={() => setSelectedImage(null)}>
                 Annulla
               </Button>
               <Button 
                 variant="destructive" 
                 onClick={() => selectedImage && handleDelete(selectedImage)}
               >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Elimina
+                Conferma Eliminazione
               </Button>
             </div>
           </DialogContent>
