@@ -19,7 +19,7 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { storageService } from "@/services/storageService";
+import { uploadImage, deleteImage } from "@/services/storageService";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -158,7 +158,7 @@ export default function PartyPortfolioCompleto() {
         const fileName = `party-portfolio/${selectedCategory}/${timestamp}.${fileExt}`;
         const imageKey = `party_${selectedCategory}_${timestamp}`;
         
-        const publicUrl = await storageService.uploadImage(file, fileName);
+        const publicUrl = await uploadImage(file, fileName);
 
         if (publicUrl) {
           const { error } = await supabase
@@ -215,7 +215,7 @@ export default function PartyPortfolioCompleto() {
       const filePath = urlParts.slice(urlParts.indexOf('party-portfolio')).join('/');
 
       if (filePath) {
-        await storageService.deleteImage(filePath);
+        await deleteImage(filePath);
       }
 
       await loadImages();
