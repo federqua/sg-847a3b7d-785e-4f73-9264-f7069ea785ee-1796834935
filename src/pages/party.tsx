@@ -132,7 +132,8 @@ export default function Party() {
           .from("site_images")
           .select("*")
           .eq("section", "party_portfolio")
-          .order("order_index", { ascending: true });
+          .order("order_index", { ascending: true })
+          .order("created_at", { ascending: false }); // Mostra le più recenti per prime a parità di ordine
           
         if (error) throw error;
         
@@ -148,9 +149,9 @@ export default function Party() {
           let matchedCategoryKey: string | null = null;
   
           for (const cat of categories) {
-            const prefix = `${cat.imageKey}_`;
-            // cat.imageKey è tipo "party_buffet"
-            if (key.startsWith(prefix) || key === cat.imageKey) {
+            // Supporta sia la chiave esatta (vecchia) che il prefisso univoco (nuova)
+            // Es: "party_ballo" oppure "party_ballo_123456_abc"
+            if (key === cat.imageKey || key.startsWith(`${cat.imageKey}_`)) {
               matchedCategoryKey = cat.imageKey;
               break;
             }
