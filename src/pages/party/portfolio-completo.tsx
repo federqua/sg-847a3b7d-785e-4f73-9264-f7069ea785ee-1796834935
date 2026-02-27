@@ -26,9 +26,12 @@ import { useToast } from "@/hooks/use-toast";
 // Tipi
 interface PortfolioImage {
   id: string;
-  url: string;
-  category: string;
-  description?: string;
+  image_url: string;
+  key: string;
+  title: string;
+  description: string | null;
+  section: string;
+  order_index: number;
   created_at: string;
 }
 
@@ -95,6 +98,7 @@ export default function PartyPortfolioCompleto() {
         .from("site_images")
         .select("*")
         .eq("section", "party_portfolio")
+        .order("order_index", { ascending: true })
         .order("created_at", { ascending: false });
 
       if (error) throw error;
@@ -114,6 +118,15 @@ export default function PartyPortfolioCompleto() {
   useEffect(() => {
     loadImages();
   }, [loadImages]);
+
+  // Estrae la categoria dalla key (formato: party_buffet_timestamp)
+  const getCategoryFromKey = (key: string): string => {
+    const parts = key.split('_');
+    if (parts.length >= 2 && parts[0] === 'party') {
+      return parts[1];
+    }
+    return '';
+  };
 
   // Gestione file selezionati
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -137,36 +150,38 @@ export default function PartyPortfolioCompleto() {
     }
 
     setUploading(true);
-    const uploadedImages: PortfolioImage[] = [];
 
     try {
       for (const file of selectedFiles) {
-        const fileName = `party-portfolio/${selectedCategory}/${Date.now()}-${file.name}`;
+        const timestamp = Date.now();
+        const fileExt = file.name.split('.').pop();
+        const fileName = `party-portfolio/${selectedCategory}/${timestamp}.${fileExt}`;
+        const imageKey = `party_${selectedCategory}_${timestamp}`;
+        
         const publicUrl = await storageService.uploadImage(file, fileName);
 
         if (publicUrl) {
-          const { data, error } = await supabase
+          const { error } = await supabase
             .from("site_images")
             .insert({
-              url: publicUrl,
+              key: imageKey,
+              title: `Foto ${selectedCategory}`,
+              description: `Foto della categoria ${selectedCategory}`,
+              image_url: publicUrl,
               section: "party_portfolio",
-              category: selectedCategory,
-              description: `Foto categoria ${selectedCategory}`
-            })
-            .select()
-            .single();
+              order_index: 0
+            });
 
           if (error) throw error;
-          if (data) uploadedImages.push(data as PortfolioImage);
         }
       }
 
       toast({
         title: "Successo!",
-        description: `${uploadedImages.length} foto caricate con successo`
+        description: `${selectedFiles.length} foto caricate con successo`
       });
 
-      setImages(prev => [...uploadedImages, ...prev]);
+      await loadImages();
       setUploadOpen(false);
       setSelectedFiles([]);
       setPreviewUrls([]);
@@ -196,12 +211,14 @@ export default function PartyPortfolioCompleto() {
       if (error) throw error;
 
       // Estrai il percorso del file dall'URL
-      const urlParts = image.url.split('/');
-      const filePath = urlParts.slice(-2).join('/'); // party-portfolio/category/filename
+      const urlParts = image.image_url.split('/');
+      const filePath = urlParts.slice(urlParts.indexOf('party-portfolio')).join('/');
 
-      await storageService.deleteImage(`party-portfolio/${filePath}`);
+      if (filePath) {
+        await storageService.deleteImage(filePath);
+      }
 
-      setImages(prev => prev.filter(img => img.id !== image.id));
+      await loadImages();
       toast({
         title: "Eliminato",
         description: "Foto rimossa con successo"
@@ -219,7 +236,7 @@ export default function PartyPortfolioCompleto() {
   // Raggruppa immagini per categoria
   const imagesByCategory = CATEGORIES.map(cat => ({
     ...cat,
-    images: images.filter(img => img.category === cat.id)
+    images: images.filter(img => getCategoryFromKey(img.key) === cat.id)
   }));
 
   return (
@@ -333,7 +350,7 @@ export default function PartyPortfolioCompleto() {
                             className="group relative aspect-[4/3] overflow-hidden rounded-lg bg-stone-200"
                           >
                             <img
-                              src={image.url}
+                              src={image.image_url}
                               alt={image.description || category.title}
                               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                             />
