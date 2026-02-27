@@ -25,8 +25,6 @@ export async function uploadImage(
   folder: string = "general",
   maxWidth?: number
 ): Promise<UploadResult | null> {
-  // Bucket guaranteed by migration
-  
   try {
     // Sanitizza il nome della cartella
     const sanitizedFolder = sanitizeFolderName(folder);
@@ -113,7 +111,17 @@ export async function getStorageStats() {
       .from(BUCKET_NAME)
       .list("", { limit: 1000 });
 
-    if (error) throw error;
+    if (error) {
+      console.error("Storage stats error (non-blocking):", error);
+      return {
+        used: 0,
+        max: 1024 * 1024 * 1024,
+        usedFormatted: "0 MB",
+        maxFormatted: "1 GB",
+        percentage: 0,
+        files: 0,
+      };
+    }
 
     let totalSize = 0;
     let fileCount = 0;
