@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { PartyPackages } from "@/components/PartyPackages";
 
 // Tipi
 interface PartyImage {
@@ -326,6 +327,9 @@ export default function Party() {
             </AnimatedText>
           </div>
         </section>
+
+        {/* PACCHETTI PREZZI */}
+        <PartyPackages />
 
         {/* SEZIONI CATEGORIE CON FOTO REALI */}
         {categories.map((category, index) => {
