@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { motion, AnimatePresence, Reorder } from "framer-motion";
+import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,16 +25,14 @@ import {
   Upload,
   Check,
   X,
-  ChevronLeft,
-  ChevronRight,
   GripVertical,
   ArrowUp,
   ArrowDown,
   Save,
-  Play,
   Film,
   Database,
-  FileImage
+  FileImage,
+  Video
 } from "lucide-react";
 import { getCurrentUser, signOut } from "@/services/authService";
 import { 
@@ -42,22 +40,16 @@ import {
   createProject, 
   updateProject, 
   deleteProject,
-  getProjectImages,
-  addProjectImage,
-  deleteProjectImage,
-  type Project,
-  type ProjectGalleryImage
+  type Project
 } from "@/services/portfolioService";
 import { videoService, type Video } from "@/services/videoService";
 import { getSiteImages, upsertSiteImage, deleteSiteImage, updateSiteImageOrder, type SiteImage } from "@/services/siteImagesService";
-import { getStorageStats, type UploadResult, deleteImage, type StorageFile, listAllFiles } from "@/services/storageService";
+import { getStorageStats, type UploadResult } from "@/services/storageService";
 import { ImageUploader } from "@/components/admin/ImageUploader";
-import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 
-// Types
-type TabValue = "matrimoni" | "party-manager" | "party-portfolio" | "hero" | "immagini-altre" | "archivio" | "impostazioni" | "video";
+type TabValue = "matrimoni" | "party" | "hero" | "immagini" | "video" | "impostazioni";
 
 interface WeddingFormData {
   title: string;
@@ -93,52 +85,31 @@ export default function AdminPage() {
     published: true,
   });
 
-  // Party Sections
-  const [partySections] = useState([
-    { id: "buffet", title: "Buffet e dettagli del locale", description: "Immagini del buffet e dettagli del locale" },
-    { id: "set", title: "Un set bellissimo", description: "Foto del set prima della festa" },
-    { id: "ingresso", title: "L'inizio e l'ingresso", description: "Ingresso scenico e inizio festa" },
-    { id: "ballo", title: "Balliamo!", description: "Balli e momenti di divertimento" },
-    { id: "polaroid", title: "Le polaroid e le stampe", description: "Polaroid e stampe per gli ospiti" },
-    { id: "album", title: "Gli album", description: "Album fotografici e ricordi" }
-  ]);
-  const [partyImages, setPartyImages] = useState<SiteImage[]>([]);
-  const [showPartyUpload, setShowPartyUpload] = useState(false);
-
-  // Party Portfolio Completo
-  const [partyPortfolioImages, setPartyPortfolioImages] = useState<SiteImage[]>([]);
-  const [selectedPartySection, setSelectedPartySection] = useState<string>("");
-  const [showPartyPortfolioUpload, setShowPartyPortfolioUpload] = useState(false);
-
-  // Hero Images
+  // Images
   const [heroImages, setHeroImages] = useState<SiteImage[]>([]);
-  const [showHeroUpload, setShowHeroUpload] = useState(false);
-  const [isReordering, setIsReordering] = useState(false);
-
-  // Altre Immagini Sito
+  const [partyImages, setPartyImages] = useState<SiteImage[]>([]);
   const [siteImages, setSiteImages] = useState<SiteImage[]>([]);
-  const [editingImage, setEditingImage] = useState<SiteImage | null>(null);
-  const [showImageForm, setShowImageForm] = useState(false);
+  const [showHeroUpload, setShowHeroUpload] = useState(false);
+  const [showPartyUpload, setShowPartyUpload] = useState(false);
+  const [isReordering, setIsReordering] = useState(false);
   const [selectedSection, setSelectedSection] = useState<string>("");
-
-  // Galleria Matrimonio
-  const [galleryImages, setGalleryImages] = useState<ProjectGalleryImage[]>([]);
 
   // Stats
   const [storageStats, setStorageStats] = useState<{
     used: number;
     max: number;
-    usedFormatted: string;
-    maxFormatted: string;
     percentage: number;
-    files: number;
   } | null>(null);
 
-  // Archivio Files
-  const [allFiles, setAllFiles] = useState<StorageFile[]>([]);
-  const [usedFiles, setUsedFiles] = useState<StorageFile[]>([]);
-  const [unusedFiles, setUnusedFiles] = useState<StorageFile[]>([]);
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  // Videos
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [showVideoForm, setShowVideoForm] = useState(false);
+  const [videoForm, setVideoForm] = useState({
+    title: "",
+    description: "",
+    youtube_url: "",
+    thumbnail_url: "",
+  });
 
   useEffect(() => {
     checkAuth();
@@ -156,22 +127,21 @@ export default function AdminPage() {
   }
 
   async function loadData() {
-    const [projectsData, imagesData, stats] = await Promise.all([
+    const [projectsData, imagesData, stats, videosData] = await Promise.all([
       getAllProjects(),
       getSiteImages(),
       getStorageStats(),
+      videoService.getAll(),
     ]);
     setProjects(projectsData);
+    setVideos(videosData);
     
-    // Separa hero images, party images e altre immagini
     const hero = imagesData.filter(img => img.section === "hero").sort((a, b) => a.order_index - b.order_index);
     const party = imagesData.filter(img => img.section === "party").sort((a, b) => a.order_index - b.order_index);
-    const partyPortfolio = imagesData.filter(img => img.section?.startsWith("party-portfolio-")).sort((a, b) => a.order_index - b.order_index);
-    const others = imagesData.filter(img => img.section !== "hero" && img.section !== "party" && !img.section?.startsWith("party-portfolio-"));
+    const others = imagesData.filter(img => img.section !== "hero" && img.section !== "party");
     
     setHeroImages(hero);
     setPartyImages(party);
-    setPartyPortfolioImages(partyPortfolio);
     setSiteImages(others);
     setStorageStats(stats);
   }
@@ -181,50 +151,62 @@ export default function AdminPage() {
     router.push("/login");
   }
 
-  // ========== HERO IMAGES MANAGEMENT ==========
+  // ========== HERO IMAGES ==========
   async function handleUploadHeroImages(results: UploadResult[]) {
     if (results.length === 0) return;
-    
-    const nextOrderIndex = heroImages.length;
-    
+    const nextOrder = heroImages.length;
     for (let i = 0; i < results.length; i++) {
-      const result = results[i];
-      const uniqueKey = `hero-${Date.now()}-${i}`;
-      
       await upsertSiteImage({
-        key: uniqueKey,
+        key: `hero-${Date.now()}-${i}`,
         section: "hero",
-        title: `Hero Image ${nextOrderIndex + i + 1}`,
-        image_url: result.url,
-        description: "Homepage hero slider image",
-        order_index: nextOrderIndex + i,
+        title: `Hero ${nextOrder + i + 1}`,
+        image_url: results[i].url,
+        description: "Hero image",
+        order_index: nextOrder + i,
       });
     }
-
     setShowHeroUpload(false);
     loadData();
   }
 
-  // ========== PARTY IMAGES MANAGEMENT ==========
+  async function handleDeleteHeroImage(id: string) {
+    if (!confirm("Sei sicuro di voler eliminare questa immagine?")) return;
+    await deleteSiteImage(id);
+    loadData();
+  }
+
+  async function handleMoveHeroImage(index: number, direction: "up" | "down") {
+    if (direction === "up" && index === 0) return;
+    if (direction === "down" && index === heroImages.length - 1) return;
+    const newImages = [...heroImages];
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    [newImages[index], newImages[targetIndex]] = [newImages[targetIndex], newImages[index]];
+    const updates = newImages.map((img, idx) => ({ id: img.id, order_index: idx }));
+    await updateSiteImageOrder(updates);
+    setHeroImages(newImages);
+  }
+
+  async function handleSaveHeroOrder() {
+    const updates = heroImages.map((img, idx) => ({ id: img.id, order_index: idx }));
+    await updateSiteImageOrder(updates);
+    setIsReordering(false);
+    loadData();
+  }
+
+  // ========== PARTY IMAGES ==========
   async function handleUploadPartyImages(results: UploadResult[]) {
     if (results.length === 0) return;
-    
-    const nextOrderIndex = partyImages.length;
-    
+    const nextOrder = partyImages.length;
     for (let i = 0; i < results.length; i++) {
-      const result = results[i];
-      const uniqueKey = `party-${Date.now()}-${i}`;
-      
       await upsertSiteImage({
-        key: uniqueKey,
+        key: `party-${Date.now()}-${i}`,
         section: "party",
-        title: `Party Image ${nextOrderIndex + i + 1}`,
-        image_url: result.url,
-        description: "Party page gallery image",
-        order_index: nextOrderIndex + i,
+        title: `Party ${nextOrder + i + 1}`,
+        image_url: results[i].url,
+        description: "Party image",
+        order_index: nextOrder + i,
       });
     }
-
     setShowPartyUpload(false);
     loadData();
   }
@@ -238,721 +220,529 @@ export default function AdminPage() {
   async function handleMovePartyImage(index: number, direction: "up" | "down") {
     if (direction === "up" && index === 0) return;
     if (direction === "down" && index === partyImages.length - 1) return;
-
     const newImages = [...partyImages];
     const targetIndex = direction === "up" ? index - 1 : index + 1;
-    
-    // Scambia le immagini
     [newImages[index], newImages[targetIndex]] = [newImages[targetIndex], newImages[index]];
-    
-    // Aggiorna order_index
-    const updates = newImages.map((img, idx) => ({
-      id: img.id,
-      order_index: idx
-    }));
-
+    const updates = newImages.map((img, idx) => ({ id: img.id, order_index: idx }));
     await updateSiteImageOrder(updates);
     setPartyImages(newImages);
   }
 
   async function handleSavePartyOrder() {
-    const updates = partyImages.map((img, idx) => ({
-      id: img.id,
-      order_index: idx
-    }));
-    
+    const updates = partyImages.map((img, idx) => ({ id: img.id, order_index: idx }));
     await updateSiteImageOrder(updates);
     setIsReordering(false);
     loadData();
   }
 
-  // ========== PARTY PORTFOLIO COMPLETO MANAGEMENT ==========
-  async function handleUploadPartyPortfolioImages(results: UploadResult[]) {
-    if (results.length === 0 || !selectedPartySection) return;
-    
-    const sectionImages = partyPortfolioImages.filter(img => img.section === `party-portfolio-${selectedPartySection}`);
-    const nextOrderIndex = sectionImages.length;
-    
-    // Limita a 3 immagini per sezione
-    const toUpload = results.slice(0, 3 - nextOrderIndex);
-    if (toUpload.length === 0) {
-      alert("Questa sezione ha già 3 immagini. Elimina prima qualche immagine per caricarne di nuove.");
-      return;
-    }
-    
-    for (let i = 0; i < toUpload.length; i++) {
-      const result = toUpload[i];
-      const uniqueKey = `party-portfolio-${selectedPartySection}-${Date.now()}-${i}`;
-      
-      await upsertSiteImage({
-        key: uniqueKey,
-        section: `party-portfolio-${selectedPartySection}`,
-        title: `${selectedPartySection} - Image ${nextOrderIndex + i + 1}`,
-        image_url: result.url,
-        description: `Party portfolio complete - ${selectedPartySection}`,
-        order_index: nextOrderIndex + i,
-      });
-    }
-
-    setShowPartyPortfolioUpload(false);
-    setSelectedPartySection("");
+  // ========== SITE IMAGES ==========
+  async function handleSaveSiteImage(results: UploadResult[]) {
+    if (results.length === 0) return;
+    await upsertSiteImage({
+      key: selectedSection,
+      section: "site",
+      title: selectedSection,
+      image_url: results[0].url,
+      description: `${selectedSection} image`,
+      order_index: 0,
+    });
+    setShowHeroUpload(false);
     loadData();
   }
 
-  async function handleDeletePartyPortfolioImage(id: string) {
+  async function handleDeleteSiteImage(id: string) {
     if (!confirm("Sei sicuro di voler eliminare questa immagine?")) return;
     await deleteSiteImage(id);
     loadData();
   }
 
-  // ========== PARTY HOMEPAGE TAB */}
-  <TabsContent value="party-manager" className="space-y-6">
-    <div className="flex items-center justify-between">
-      <div>
-        <h2 className="font-serif text-2xl">Party Homepage</h2>
-        <p className="text-stone-500 text-sm mt-1">
-          Gestisci le immagini delle sezioni party ({partyImages.length} immagini)
-        </p>
-      </div>
-      <div className="flex gap-2">
-        {partyImages.length > 1 && (
-          <Button 
-            variant="outline" 
-            onClick={() => setIsReordering(!isReordering)}
-          >
-            {isReordering ? (
-              <>
-                <X className="w-4 h-4 mr-2" />
-                Annulla
-              </>
-            ) : (
-              <>
-                <GripVertical className="w-4 h-4 mr-2" />
-                Riordina
-              </>
-            )}
-          </Button>
-        )}
-        <Button onClick={() => setShowPartyUpload(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Aggiungi Immagini
-        </Button>
-      </div>
-    </div>
+  // ========== WEDDINGS ==========
+  function openProjectForm(project?: Project) {
+    if (project) {
+      setEditingProject(project);
+      setProjectForm({
+        title: project.title,
+        couple_names: project.couple_names,
+        location: project.location || "",
+        date: project.date || "",
+        story_text: project.story_text || "",
+        cover_image: project.cover_image,
+        header_image: project.header_image || "",
+        featured: project.featured,
+        published: project.published,
+      });
+    } else {
+      setEditingProject(null);
+      setProjectForm({
+        title: "",
+        couple_names: "",
+        location: "",
+        date: "",
+        story_text: "",
+        cover_image: "",
+        header_image: "",
+        featured: false,
+        published: true,
+      });
+    }
+    setShowProjectForm(true);
+  }
 
-    {isReordering && (
-      <Card className="bg-amber-50 border-amber-200">
-        <CardContent className="py-4 flex items-center justify-between">
-          <p className="text-amber-800 text-sm">
-            Usa le frecce per riordinare le immagini. L'ordine verrà applicato alle sezioni party.
-          </p>
-          <Button onClick={handleSavePartyOrder} size="sm" className="bg-amber-600 hover:bg-amber-700">
-            <Save className="w-4 h-4 mr-2" />
-            Salva Ordine
-          </Button>
-        </CardContent>
-      </Card>
-    )}
+  async function handleSaveProject() {
+    const data = {
+      ...projectForm,
+      slug: editingProject?.slug || projectForm.couple_names.toLowerCase().replace(/\s+/g, "-").replace(/&/g, "e"),
+    };
+    
+    if (editingProject) {
+      await updateProject(editingProject.id, data);
+    } else {
+      await createProject(data);
+    }
+    
+    setShowProjectForm(false);
+    loadData();
+  }
 
-    {partyImages.length === 0 ? (
-      <div className="text-center py-20 bg-white rounded-lg border border-dashed">
-        <Home className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-        <p className="text-stone-500 mb-2">Nessuna immagine party caricata</p>
-        <p className="text-stone-400 text-sm mb-4">Carica almeno una immagine per le sezioni party</p>
-        <Button onClick={() => setShowPartyUpload(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Carica Prima Immagine
-        </Button>
+  async function handleDeleteProject(id: string) {
+    if (!confirm("Sei sicuro di voler eliminare questo matrimonio?")) return;
+    await deleteProject(id);
+    loadData();
+  }
+
+  // ========== VIDEOS ==========
+  function openVideoForm(video?: Video) {
+    if (video) {
+      setVideoForm({
+        title: video.title,
+        description: video.description || "",
+        youtube_url: video.youtube_url,
+        thumbnail_url: video.thumbnail_url || "",
+      });
+    } else {
+      setVideoForm({ title: "", description: "", youtube_url: "", thumbnail_url: "" });
+    }
+    setShowVideoForm(true);
+  }
+
+  async function handleSaveVideo() {
+    if (editingProject) {
+      await videoService.update(editingProject.id, videoForm);
+    } else {
+      await videoService.create(videoForm);
+    }
+    setShowVideoForm(false);
+    loadData();
+  }
+
+  async function handleDeleteVideo(id: string) {
+    if (!confirm("Sei sicuro di voler eliminare questo video?")) return;
+    await videoService.delete(id);
+    loadData();
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-stone-900"></div>
       </div>
-    ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {partyImages.map((image, index) => (
-          <Card key={image.id} className="overflow-hidden group">
-            <div className="aspect-video relative overflow-hidden bg-stone-100">
-              <img
-                src={image.image_url}
-                alt={image.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute top-3 left-3">
-                <Badge className="bg-black/70 text-white">
-                  {index + 1}
-                </Badge>
-              </div>
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                <Button 
-                  size="sm" 
-                  variant="secondary"
-                  disabled={index === 0 || !isReordering}
-                  onClick={() => handleMovePartyImage(index, "up")}
-                >
-                  <ArrowUp className="w-4 h-4" />
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="secondary"
-                  disabled={index === partyImages.length - 1 || !isReordering}
-                  onClick={() => handleMovePartyImage(index, "down")}
-                >
-                  <ArrowDown className="w-4 h-4" />
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="destructive"
-                  onClick={() => handleDeletePartyImage(image.id)}
-                >
-                  <Trash2 className="w-4 h-4" />
+    );
+  }
+
+  return (
+    <>
+      <Head>
+        <title>Admin | Federqua Photography</title>
+      </Head>
+
+      <div className="min-h-screen bg-stone-50">
+        {/* Header */}
+        <header className="bg-white border-b sticky top-0 z-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between h-16">
+              <h1 className="font-serif text-xl">Federqua Admin</h1>
+              <div className="flex items-center gap-4">
+                <span className="text-sm text-stone-500 hidden sm:block">{user?.email}</span>
+                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Logout
                 </Button>
               </div>
             </div>
-            <CardContent className="p-4">
-              <h3 className="font-medium text-sm">{image.title}</h3>
-              <p className="text-stone-400 text-xs mt-1">
-                Aggiunta il {format(new Date(image.created_at), "d MMM yyyy", { locale: it })}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    )}
-  </TabsContent>
+          </div>
+        </header>
 
-  {/* PARTY PORTFOLIO COMPLETO TAB */}
-  <TabsContent value="party-portfolio" className="space-y-6">
-    <div className="flex items-center justify-between">
-      <div>
-        <h2 className="font-serif text-2xl">Party Portfolio Completo</h2>
-        <p className="text-stone-500 text-sm mt-1">
-          Gestisci le immagini per ogni categoria (massimo 3 foto per categoria)
-        </p>
-      </div>
-    </div>
+        {/* Main Content */}
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
+            <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-8">
+              <TabsTrigger value="matrimoni">
+                <Heart className="w-4 h-4 mr-2 hidden sm:block" />
+                Matrimoni
+              </TabsTrigger>
+              <TabsTrigger value="party">
+                <Film className="w-4 h-4 mr-2 hidden sm:block" />
+                Party
+              </TabsTrigger>
+              <TabsTrigger value="hero">
+                <Home className="w-4 h-4 mr-2 hidden sm:block" />
+                Hero
+              </TabsTrigger>
+              <TabsTrigger value="immagini">
+                <ImageIcon className="w-4 h-4 mr-2 hidden sm:block" />
+                Immagini
+              </TabsTrigger>
+              <TabsTrigger value="video">
+                <Video className="w-4 h-4 mr-2 hidden sm:block" />
+                Video
+              </TabsTrigger>
+              <TabsTrigger value="impostazioni">
+                <Settings className="w-4 h-4 mr-2 hidden sm:block" />
+                Settings
+              </TabsTrigger>
+            </TabsList>
 
-    <div className="space-y-8">
-      {partySections.map((section) => {
-        const sectionImages = partyPortfolioImages.filter(img => img.section === `party-portfolio-${section.id}`);
-        
-        return (
-          <Card key={section.id}>
-            <CardHeader>
+            {/* MATRIMONI */}
+            <TabsContent value="matrimoni" className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-lg">{section.title}</CardTitle>
-                  <CardDescription>{section.description}</CardDescription>
+                  <h2 className="font-serif text-2xl">Portfolio Matrimoni</h2>
+                  <p className="text-stone-500 text-sm mt-1">Gestisci i progetti matrimonio</p>
                 </div>
-                <Badge variant={sectionImages.length === 3 ? "default" : "secondary"}>
-                  {sectionImages.length}/3 foto
-                </Badge>
+                <Button onClick={() => openProjectForm()}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Nuovo Matrimonio
+                </Button>
               </div>
-            </CardHeader>
-            <CardContent>
-              {sectionImages.length > 0 ? (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-4">
-                    {sectionImages.map((img, idx) => (
-                      <div key={img.id} className="relative aspect-[4/5] rounded-lg overflow-hidden bg-stone-100 group">
-                        <img src={img.image_url} alt={`${section.title} - foto ${idx + 1}`} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <Button 
-                            size="sm" 
-                            variant="destructive"
-                            onClick={() => handleDeletePartyPortfolioImage(img.id)}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                        <div className="absolute top-2 left-2">
-                          <Badge className="bg-black/70 text-white">
-                            {idx + 1}
-                          </Badge>
-                        </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {projects.map((project) => (
+                  <Card key={project.id} className="overflow-hidden">
+                    <div className="aspect-[3/4] relative bg-stone-100">
+                      <img src={project.cover_image} alt={project.title} className="w-full h-full object-cover" />
+                      {project.featured && (
+                        <Badge className="absolute top-2 left-2 bg-amber-500">In evidenza</Badge>
+                      )}
+                      {!project.published && (
+                        <Badge variant="secondary" className="absolute top-2 right-2">Bozza</Badge>
+                      )}
+                    </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-serif text-lg">{project.couple_names}</h3>
+                      <p className="text-stone-500 text-sm">{project.location}</p>
+                      <div className="flex gap-2 mt-4">
+                        <Button variant="outline" size="sm" className="flex-1" onClick={() => openProjectForm(project)}>
+                          <Edit3 className="w-4 h-4 mr-2" />
+                          Modifica
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDeleteProject(project.id)}>
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        </Button>
                       </div>
-                    ))}
-                  </div>
-                  {sectionImages.length < 3 && (
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => {
-                        setSelectedPartySection(section.id);
-                        setShowPartyPortfolioUpload(true);
-                      }}
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Aggiungi foto ({3 - sectionImages.length} rimanenti)
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {projects.length === 0 && (
+                <div className="text-center py-20 bg-white rounded-lg border border-dashed">
+                  <Heart className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+                  <p className="text-stone-500 mb-4">Nessun matrimonio caricato</p>
+                  <Button onClick={() => openProjectForm()}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Carica il primo
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+
+            {/* PARTY */}
+            <TabsContent value="party" className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-serif text-2xl">Party Homepage</h2>
+                  <p className="text-stone-500 text-sm mt-1">Gestisci le immagini della sezione Party ({partyImages.length})</p>
+                </div>
+                <div className="flex gap-2">
+                  {partyImages.length > 1 && (
+                    <Button variant="outline" onClick={() => setIsReordering(!isReordering)}>
+                      {isReordering ? <X className="w-4 h-4 mr-2" /> : <GripVertical className="w-4 h-4 mr-2" />}
+                      {isReordering ? "Annulla" : "Riordina"}
                     </Button>
                   )}
-                </div>
-              ) : (
-                <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
-                  <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
-                  <p className="text-stone-400 text-sm mb-3">Nessuna immagine caricata</p>
-                  <Button 
-                    size="sm" 
-                    onClick={() => {
-                      setSelectedPartySection(section.id);
-                      setShowPartyPortfolioUpload(true);
-                    }}
-                  >
+                  <Button onClick={() => setShowPartyUpload(true)}>
                     <Plus className="w-4 h-4 mr-2" />
-                    Carica 3 foto
+                    Aggiungi
+                  </Button>
+                </div>
+              </div>
+
+              {isReordering && (
+                <Card className="bg-amber-50 border-amber-200">
+                  <CardContent className="py-4 flex items-center justify-between">
+                    <p className="text-amber-800 text-sm">Usa le frecce per riordinare</p>
+                    <Button onClick={handleSavePartyOrder} size="sm" className="bg-amber-600">
+                      <Save className="w-4 h-4 mr-2" />
+                      Salva
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {partyImages.map((image, index) => (
+                  <Card key={image.id} className="overflow-hidden group">
+                    <div className="aspect-video relative bg-stone-100">
+                      <img src={image.image_url} alt={image.title} className="w-full h-full object-cover" />
+                      <div className="absolute top-2 left-2">
+                        <Badge className="bg-black/70 text-white">{index + 1}</Badge>
+                      </div>
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <Button size="sm" variant="secondary" disabled={index === 0 || !isReordering} onClick={() => handleMovePartyImage(index, "up")}>
+                          <ArrowUp className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="secondary" disabled={index === partyImages.length - 1 || !isReordering} onClick={() => handleMovePartyImage(index, "down")}>
+                          <ArrowDown className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => handleDeletePartyImage(image.id)}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-medium text-sm">{image.title}</h3>
+                      <p className="text-stone-400 text-xs mt-1">
+                        {format(new Date(image.created_at), "d MMM yyyy", { locale: it })}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {partyImages.length === 0 && (
+                <div className="text-center py-20 bg-white rounded-lg border border-dashed">
+                  <Film className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+                  <p className="text-stone-500 mb-4">Nessuna immagine party</p>
+                  <Button onClick={() => setShowPartyUpload(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Carica la prima
                   </Button>
                 </div>
               )}
-            </CardContent>
-          </Card>
-        );
-      })}
-    </div>
-  </TabsContent>
+            </TabsContent>
 
-  {/* HERO HOMEPAGE TAB */}
-  <TabsContent value="hero" className="space-y-6">
-    <div className="flex items-center justify-between">
-      <div>
-        <h2 className="font-serif text-2xl">Hero Homepage</h2>
-        <p className="text-stone-500 text-sm mt-1">
-          Gestisci le immagini dello slider in homepage ({heroImages.length} immagini)
-        </p>
-      </div>
-      <div className="flex gap-2">
-        {heroImages.length > 1 && (
-          <Button 
-            variant="outline" 
-            onClick={() => setIsReordering(!isReordering)}
-          >
-            {isReordering ? (
-              <>
-                <X className="w-4 h-4 mr-2" />
-                Annulla
-              </>
-            ) : (
-              <>
-                <GripVertical className="w-4 h-4 mr-2" />
-                Riordina
-              </>
-            )}
-          </Button>
-        )}
-        <Button onClick={() => setShowHeroUpload(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Aggiungi Immagini
-        </Button>
-      </div>
-    </div>
-
-    {isReordering && (
-      <Card className="bg-amber-50 border-amber-200">
-        <CardContent className="py-4 flex items-center justify-between">
-          <p className="text-amber-800 text-sm">
-            Usa le frecce per riordinare le immagini. L'ordine verrà applicato allo slider.
-          </p>
-          <Button onClick={handleSaveOrder} size="sm" className="bg-amber-600 hover:bg-amber-700">
-            <Save className="w-4 h-4 mr-2" />
-            Salva Ordine
-          </Button>
-        </CardContent>
-      </Card>
-    )}
-
-    {heroImages.length === 0 ? (
-      <div className="text-center py-20 bg-white rounded-lg border border-dashed">
-        <Home className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-        <p className="text-stone-500 mb-2">Nessuna immagine hero caricata</p>
-        <p className="text-stone-400 text-sm mb-4">Carica almeno una immagine per lo slider</p>
-        <Button onClick={() => setShowHeroUpload(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Carica Prima Immagine
-        </Button>
-      </div>
-    ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {heroImages.map((image, index) => (
-          <Card key={image.id} className="overflow-hidden group">
-            <div className="aspect-video relative overflow-hidden bg-stone-100">
-              <img
-                src={image.image_url}
-                alt={image.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute top-3 left-3">
-                <Badge className="bg-black/70 text-white">
-                  {index + 1}
-                </Badge>
-              </div>
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                <Button 
-                  size="sm" 
-                  variant="secondary"
-                  disabled={index === 0 || !isReordering}
-                  onClick={() => handleMoveHeroImage(index, "up")}
-                >
-                  <ArrowUp className="w-4 h-4" />
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="secondary"
-                  disabled={index === heroImages.length - 1 || !isReordering}
-                  onClick={() => handleMoveHeroImage(index, "down")}
-                >
-                  <ArrowDown className="w-4 h-4" />
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="destructive"
-                  onClick={() => handleDeleteHeroImage(image.id)}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-            <CardContent className="p-4">
-              <h3 className="font-medium text-sm">{image.title}</h3>
-              <p className="text-stone-400 text-xs mt-1">
-                Aggiunta il {format(new Date(image.created_at), "d MMM yyyy", { locale: it })}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    )}
-  </TabsContent>
-
-  {/* ALTRE IMMAGINI TAB */}
-  <TabsContent value="immagini-altre" className="space-y-6">
-    <div>
-      <h2 className="font-serif text-2xl">Altre Immagini del Sito</h2>
-      <p className="text-stone-500 text-sm mt-1">
-        Gestisci le immagini delle altre sezioni
-      </p>
-    </div>
-
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {/* Chi Sono */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Chi Sono - Header</CardTitle>
-          <CardDescription>Immagine nell'header della pagina Chi Sono</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {(() => {
-            const img = siteImages.find(i => i.key === "chi-sono-header");
-            return img ? (
-              <div className="space-y-4">
-                <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
-                  <img src={img.image_url} alt="Chi Sono" className="w-full h-full object-cover" />
+            {/* HERO */}
+            <TabsContent value="hero" className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-serif text-2xl">Hero Homepage</h2>
+                  <p className="text-stone-500 text-sm mt-1">Gestisci lo slider homepage ({heroImages.length})</p>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1" onClick={() => openImageForm("chi-sono-header", img)}>
-                    <Upload className="w-4 h-4 mr-2" />
-                    Sostituisci
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
-                    <Trash2 className="w-4 h-4 text-red-500" />
+                  {heroImages.length > 1 && (
+                    <Button variant="outline" onClick={() => setIsReordering(!isReordering)}>
+                      {isReordering ? <X className="w-4 h-4 mr-2" /> : <GripVertical className="w-4 h-4 mr-2" />}
+                      {isReordering ? "Annulla" : "Riordina"}
+                    </Button>
+                  )}
+                  <Button onClick={() => setShowHeroUpload(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Aggiungi
                   </Button>
                 </div>
               </div>
-            ) : (
-              <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
-                <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
-                <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
-                <Button size="sm" onClick={() => openImageForm("chi-sono-header")}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Carica
-                </Button>
-              </div>
-            );
-          })()}
-        </CardContent>
-      </Card>
 
-      {/* Film */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Film - Header</CardTitle>
-          <CardDescription>Immagine nell'header della pagina Film</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {(() => {
-            const img = siteImages.find(i => i.key === "film-header");
-            return img ? (
-              <div className="space-y-4">
-                <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
-                  <img src={img.image_url} alt="Film" className="w-full h-full object-cover" />
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1" onClick={() => openImageForm("film-header", img)}>
-                    <Upload className="w-4 h-4 mr-2" />
-                    Sostituisci
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
-                    <Trash2 className="w-4 h-4 text-red-500" />
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
-                <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
-                <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
-                <Button size="sm" onClick={() => openImageForm("film-header")}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Carica
-                </Button>
-              </div>
-            );
-          })()}
-        </CardContent>
-      </Card>
-
-      {/* Eventi */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Eventi - Header</CardTitle>
-          <CardDescription>Immagine nell'header della pagina Eventi</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {(() => {
-            const img = siteImages.find(i => i.key === "eventi-header");
-            return img ? (
-              <div className="space-y-4">
-                <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
-                  <img src={img.image_url} alt="Eventi" className="w-full h-full object-cover" />
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1" onClick={() => openImageForm("eventi-header", img)}>
-                    <Upload className="w-4 h-4 mr-2" />
-                    Sostituisci
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
-                    <Trash2 className="w-4 h-4 text-red-500" />
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
-                <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
-                <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
-                <Button size="sm" onClick={() => openImageForm("eventi-header")}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Carica
-                </Button>
-              </div>
-            );
-          })()}
-        </CardContent>
-      </Card>
-
-      {/* Contatti */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Contatti - Header</CardTitle>
-          <CardDescription>Immagine nell'header della pagina Contatti</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {(() => {
-            const img = siteImages.find(i => i.key === "contatti-header");
-            return img ? (
-              <div className="space-y-4">
-                <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
-                  <img src={img.image_url} alt="Contatti" className="w-full h-full object-cover" />
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1" onClick={() => openImageForm("contatti-header", img)}>
-                    <Upload className="w-4 h-4 mr-2" />
-                    Sostituisci
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
-                    <Trash2 className="w-4 h-4 text-red-500" />
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
-                <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
-                <p className="text-stone-400 text-sm mb-3">Nessuna immagine</p>
-                <Button size="sm" onClick={() => openImageForm("contatti-header")}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Carica
-                </Button>
-              </div>
-            );
-          })()}
-        </CardContent>
-      </Card>
-    </div>
-  </TabsContent>
-
-  {/* IMPOSTAZIONI TAB */}
-  <TabsContent value="impostazioni" className="space-y-6">
-    <Card>
-      <CardHeader>
-        <CardTitle>Informazioni Account</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div>
-          <Label>Email</Label>
-          <Input value={user?.email || ""} disabled />
-        </div>
-      </CardContent>
-    </Card>
-
-    <Card>
-      <CardHeader>
-        <CardTitle>Storage</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div className="flex justify-between text-sm">
-            <span>Spazio utilizzato</span>
-            <span className="font-medium">
-              {storageStats 
-                ? `${(storageStats.used / 1024 / 1024).toFixed(1)} MB / ${(storageStats.max / 1024 / 1024).toFixed(0)} MB` 
-                : "Caricamento..."}
-            </span>
-          </div>
-          <div className="w-full h-2 bg-stone-200 rounded-full">
-            <div 
-              className={cn(
-                "h-full rounded-full transition-all",
-                storageStats 
-                  ? (storageStats.used / storageStats.max) > 0.8 
-                    ? "bg-red-500" 
-                    : (storageStats.used / storageStats.max) > 0.5
-                      ? "bg-yellow-500"
-                      : "bg-green-500"
-                  : "bg-stone-300"
+              {isReordering && (
+                <Card className="bg-amber-50 border-amber-200">
+                  <CardContent className="py-4 flex items-center justify-between">
+                    <p className="text-amber-800 text-sm">Usa le frecce per riordinare</p>
+                    <Button onClick={handleSaveHeroOrder} size="sm" className="bg-amber-600">
+                      <Save className="w-4 h-4 mr-2" />
+                      Salva
+                    </Button>
+                  </CardContent>
+                </Card>
               )}
-              style={{ width: storageStats ? `${Math.min((storageStats.used / storageStats.max) * 100, 100)}%` : "0%" }}
-            />
-          </div>
-          <p className="text-stone-500 text-sm">
-            {storageStats 
-              ? (storageStats.used / storageStats.max) > 0.8 
-                ? "⚠️ Stai per esaurire lo spazio. Contatta il supporto per espandere il piano."
-                : (storageStats.used / storageStats.max) > 0.5
-                  ? "📊 Hai utilizzato più della metà dello spazio disponibile."
-                  : "✅ Hai ampio spazio disponibile per nuovi matrimoni."
-              : "Calcolo in corso..."}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
-  </TabsContent>
 
-  {/* ARCHIVIO TAB */}
-  <TabsContent value="archivio" className="space-y-6">
-    <div className="flex items-center justify-between">
-      <div>
-        <h2 className="font-serif text-2xl">Archivio File</h2>
-        <p className="text-stone-500 text-sm mt-1">
-          Gestisci i file caricati e verifica quali sono in uso
-        </p>
-      </div>
-    </div>
-
-    {/* File Utilizzati */}
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Check className="w-5 h-5 text-green-500" />
-          File Utilizzati
-        </CardTitle>
-        <CardDescription>
-          File attualmente utilizzati nel sito con la loro posizione
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {/* Hero Images */}
-          {heroImages.length > 0 && (
-            <div>
-              <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
-                <Home className="w-4 h-4" />
-                Homepage - Hero Slider
-              </h4>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {heroImages.map((img) => (
-                  <div key={img.id} className="relative aspect-video rounded-lg overflow-hidden bg-stone-100 group">
-                    <img src={img.image_url} alt={img.title} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-white text-xs text-center px-2">Hero #{img.order_index + 1}</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {heroImages.map((image, index) => (
+                  <Card key={image.id} className="overflow-hidden group">
+                    <div className="aspect-video relative bg-stone-100">
+                      <img src={image.image_url} alt={image.title} className="w-full h-full object-cover" />
+                      <div className="absolute top-2 left-2">
+                        <Badge className="bg-black/70 text-white">{index + 1}</Badge>
+                      </div>
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <Button size="sm" variant="secondary" disabled={index === 0 || !isReordering} onClick={() => handleMoveHeroImage(index, "up")}>
+                          <ArrowUp className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="secondary" disabled={index === heroImages.length - 1 || !isReordering} onClick={() => handleMoveHeroImage(index, "down")}>
+                          <ArrowDown className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => handleDeleteHeroImage(image.id)}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-medium text-sm">{image.title}</h3>
+                      <p className="text-stone-400 text-xs mt-1">
+                        {format(new Date(image.created_at), "d MMM yyyy", { locale: it })}
+                      </p>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
-            </div>
-          )}
 
-          {/* Matrimoni - Cover */}
-          {projects.length > 0 && (
-            <div>
-              <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
-                <Heart className="w-4 h-4" />
-                Portfolio Matrimoni - Copertine
-              </h4>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {projects.map((project) => (
-                  <div key={project.id} className="relative aspect-[3/4] rounded-lg overflow-hidden bg-stone-100 group">
-                    <img src={project.cover_image} alt={project.title} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-white text-xs text-center px-2">{project.couple_names}</span>
+              {heroImages.length === 0 && (
+                <div className="text-center py-20 bg-white rounded-lg border border-dashed">
+                  <Home className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+                  <p className="text-stone-500 mb-4">Nessuna immagine hero</p>
+                  <Button onClick={() => setShowHeroUpload(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Carica la prima
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+
+            {/* IMMAGINI */}
+            <TabsContent value="immagini" className="space-y-6">
+              <div>
+                <h2 className="font-serif text-2xl">Altre Immagini</h2>
+                <p className="text-stone-500 text-sm mt-1">Header pagine e altre immagini</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {["chi-sono-header", "film-header", "contatti-header"].map((key) => {
+                  const img = siteImages.find(i => i.key === key);
+                  return (
+                    <Card key={key}>
+                      <CardHeader>
+                        <CardTitle className="text-base capitalize">{key.replace("-header", "").replace("-", " ")}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {img ? (
+                          <div className="space-y-4">
+                            <div className="aspect-video rounded-lg overflow-hidden bg-stone-100">
+                              <img src={img.image_url} alt={key} className="w-full h-full object-cover" />
+                            </div>
+                            <div className="flex gap-2">
+                              <Button variant="outline" size="sm" className="flex-1" onClick={() => { setSelectedSection(key); setShowHeroUpload(true); }}>
+                                <Upload className="w-4 h-4 mr-2" />
+                                Sostituisci
+                              </Button>
+                              <Button variant="ghost" size="sm" onClick={() => handleDeleteSiteImage(img.id)}>
+                                <Trash2 className="w-4 h-4 text-red-500" />
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="aspect-video rounded-lg border-2 border-dashed border-stone-200 flex flex-col items-center justify-center bg-stone-50">
+                            <ImageIcon className="w-8 h-8 text-stone-300 mb-2" />
+                            <Button size="sm" onClick={() => { setSelectedSection(key); setShowHeroUpload(true); }}>
+                              <Plus className="w-4 h-4 mr-2" />
+                              Carica
+                            </Button>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </TabsContent>
+
+            {/* VIDEO */}
+            <TabsContent value="video" className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-serif text-2xl">Video</h2>
+                  <p className="text-stone-500 text-sm mt-1">Gestisci i video del portfolio</p>
+                </div>
+                <Button onClick={() => openVideoForm()}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Nuovo Video
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {videos.map((video) => (
+                  <Card key={video.id}>
+                    <div className="aspect-video bg-stone-100 relative">
+                      <img src={video.thumbnail_url || `https://img.youtube.com/vi/${video.youtube_id}/maxresdefault.jpg`} alt={video.title} className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center">
+                          <div className="w-0 h-0 border-t-[10px] border-t-transparent border-l-[20px] border-l-stone-900 border-b-[10px] border-b-transparent ml-1"></div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-serif text-lg">{video.title}</h3>
+                      <p className="text-stone-500 text-sm line-clamp-2">{video.description}</p>
+                      <div className="flex gap-2 mt-4">
+                        <Button variant="outline" size="sm" className="flex-1" onClick={() => openVideoForm(video)}>
+                          <Edit3 className="w-4 h-4 mr-2" />
+                          Modifica
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDeleteVideo(video.id)}>
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
-            </div>
-          )}
 
-          {/* Altri Header */}
-          {siteImages.length > 0 && (
-            <div>
-              <h4 className="font-medium text-sm mb-2 flex items-center gap-2">
-                <ImageIcon className="w-4 h-4" />
-                Header Pagine
-              </h4>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {siteImages.map((img) => (
-                  <div key={img.id} className="relative aspect-video rounded-lg overflow-hidden bg-stone-100 group">
-                    <img src={img.image_url} alt={img.title} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-white text-xs text-center px-2 capitalize">{img.key?.replace("-header", "")}</span>
+              {videos.length === 0 && (
+                <div className="text-center py-20 bg-white rounded-lg border border-dashed">
+                  <Video className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+                  <p className="text-stone-500 mb-4">Nessun video caricato</p>
+                  <Button onClick={() => openVideoForm()}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Carica il primo
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+
+            {/* IMPOSTAZIONI */}
+            <TabsContent value="impostazioni" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Account</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label>Email</Label>
+                    <Input value={user?.email || ""} disabled />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Storage</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between text-sm">
+                      <span>Spazio utilizzato</span>
+                      <span className="font-medium">
+                        {storageStats ? `${(storageStats.used / 1024 / 1024).toFixed(1)} MB` : "..."}
+                      </span>
+                    </div>
+                    <div className="w-full h-2 bg-stone-200 rounded-full">
+                      <div 
+                        className={`h-full rounded-full transition-all ${storageStats && storageStats.percentage > 80 ? "bg-red-500" : storageStats && storageStats.percentage > 50 ? "bg-yellow-500" : "bg-green-500"}`}
+                        style={{ width: `${storageStats?.percentage || 0}%` }}
+                      />
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {heroImages.length === 0 && projects.length === 0 && siteImages.length === 0 && (
-            <div className="text-center py-8 text-stone-400">
-              Nessun file utilizzato trovato
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-
-    {/* File Non Utilizzati */}
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <X className="w-5 h-5 text-red-500" />
-          File Non Utilizzati
-        </CardTitle>
-        <CardDescription>
-          File caricati ma non collegati a nessuna sezione del sito. Puoi eliminarli per liberare spazio.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="text-center py-8 text-stone-400">
-          <Database className="w-12 h-12 mx-auto mb-4 opacity-50" />
-          <p>Funzionalità in sviluppo</p>
-          <p className="text-sm mt-1">Il tracciamento dei file non utilizzati richiede l'integrazione con lo storage</p>
-        </div>
-      </CardContent>
-    </Card>
-  </TabsContent>
-</Tabs>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </main>
       </div>
 
@@ -966,7 +756,6 @@ export default function AdminPage() {
           </DialogHeader>
           
           <div className="space-y-6 py-4">
-            {/* Info Base */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Nomi Coppia *</Label>
@@ -996,7 +785,7 @@ export default function AdminPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Data Matrimonio</Label>
+                <Label>Data</Label>
                 <Input 
                   type="date"
                   value={projectForm.date}
@@ -1005,291 +794,138 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Immagini */}
             <Separator />
             
-            <div className="space-y-4">
-              <h3 className="font-medium">Immagini</h3>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Immagine Copertina (Verticale) *</Label>
-                  {projectForm.cover_image ? (
-                    <div className="relative aspect-[3/4] rounded-lg overflow-hidden">
-                      <img src={projectForm.cover_image} alt="Cover" className="w-full h-full object-cover" />
-                      <Button 
-                        size="sm" 
-                        variant="destructive" 
-                        className="absolute top-2 right-2"
-                        onClick={() => setProjectForm({...projectForm, cover_image: ""})}
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="aspect-[3/4] border-2 border-dashed rounded-lg">
-                      <ImageUploader
-                        folder="projects/covers"
-                        onUploadComplete={(results) => {
-                          if (results.length > 0) {
-                            setProjectForm({...projectForm, cover_image: results[0].url});
-                          }
-                        }}
-                        maxWidth={800}
-                      />
-                    </div>
-                  )}
-                  <p className="text-xs text-stone-500">Usata per le card e la homepage</p>
-                </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Copertina *</Label>
+                {projectForm.cover_image ? (
+                  <div className="relative aspect-[3/4] rounded-lg overflow-hidden">
+                    <img src={projectForm.cover_image} alt="Cover" className="w-full h-full object-cover" />
+                    <Button size="sm" variant="destructive" className="absolute top-2 right-2" onClick={() => setProjectForm({...projectForm, cover_image: ""})}>
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="aspect-[3/4] border-2 border-dashed rounded-lg p-4">
+                    <ImageUploader
+                      folder="projects/covers"
+                      onUploadComplete={(results) => results.length > 0 && setProjectForm({...projectForm, cover_image: results[0].url})}
+                      maxWidth={800}
+                    />
+                  </div>
+                )}
+              </div>
 
-                <div className="space-y-2">
-                  <Label>Immagine Header</Label>
-                  {projectForm.header_image ? (
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                      <img src={projectForm.header_image} alt="Header" className="w-full h-full object-cover" />
-                      <Button 
-                        size="sm" 
-                        variant="destructive" 
-                        className="absolute top-2 right-2"
-                        onClick={() => setProjectForm({...projectForm, header_image: ""})}
-                      >
-                        <X className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="aspect-video border-2 border-dashed rounded-lg">
-                      <ImageUploader
-                        folder="projects/headers"
-                        onUploadComplete={(results) => {
-                          if (results.length > 0) {
-                            setProjectForm({...projectForm, header_image: results[0].url});
-                          }
-                        }}
-                        maxWidth={1600}
-                      />
-                    </div>
-                  )}
-                  <p className="text-xs text-stone-500">Usata come header nella pagina portfolio</p>
-                </div>
+              <div className="space-y-2">
+                <Label>Header</Label>
+                {projectForm.header_image ? (
+                  <div className="relative aspect-video rounded-lg overflow-hidden">
+                    <img src={projectForm.header_image} alt="Header" className="w-full h-full object-cover" />
+                    <Button size="sm" variant="destructive" className="absolute top-2 right-2" onClick={() => setProjectForm({...projectForm, header_image: ""})}>
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="aspect-video border-2 border-dashed rounded-lg p-4">
+                    <ImageUploader
+                      folder="projects/headers"
+                      onUploadComplete={(results) => results.length > 0 && setProjectForm({...projectForm, header_image: results[0].url})}
+                      maxWidth={1600}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Descrizione */}
             <Separator />
-            
+
             <div className="space-y-2">
-              <Label>Descrizione Matrimonio</Label>
+              <Label>Descrizione</Label>
               <Textarea 
                 value={projectForm.story_text}
                 onChange={(e) => setProjectForm({...projectForm, story_text: e.target.value})}
-                placeholder="Racconta la storia di questo matrimonio..."
+                placeholder="Racconta la storia..."
                 rows={4}
               />
             </div>
 
-            {/* Opzioni */}
             <Separator />
             
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <Switch
-                  checked={projectForm.featured}
-                  onCheckedChange={(checked) => setProjectForm({...projectForm, featured: checked})}
-                />
+                <Switch checked={projectForm.featured} onCheckedChange={(checked) => setProjectForm({...projectForm, featured: checked})} />
                 <Label>Mostra in Homepage</Label>
               </div>
               <div className="flex items-center space-x-2">
-                <Switch
-                  checked={projectForm.published}
-                  onCheckedChange={(checked) => setProjectForm({...projectForm, published: checked})}
-                />
+                <Switch checked={projectForm.published} onCheckedChange={(checked) => setProjectForm({...projectForm, published: checked})} />
                 <Label>Pubblicato</Label>
               </div>
             </div>
 
-            {/* Galleria Fotografica */}
-            <Separator />
-            
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-medium">Galleria Fotografica</h3>
-                {editingProject && (
-                  <span className="text-sm text-stone-500">
-                    {galleryImages.length} foto caricate
-                  </span>
-                )}
-              </div>
-              
-              {editingProject ? (
-                <>
-                  {/* Upload nuove foto */}
-                  <div className="border-2 border-dashed rounded-lg p-8">
-                    <ImageUploader
-                      folder={`projects/${editingProject.slug}/gallery`}
-                      onUploadComplete={handleUploadGallery}
-                      maxWidth={1920}
-                      accept={{'image/*': ['.jpg', '.jpeg', '.png', '.webp']}}
-                    />
-                  </div>
-                  
-                  {/* Preview foto esistenti */}
-                  {galleryImages.length > 0 && (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                      {galleryImages.map((img, idx) => (
-                        <div key={img.id} className="relative aspect-square group">
-                          <img 
-                            src={img.image_url} 
-                            alt={`Foto ${idx + 1}`}
-                            className="w-full h-full object-cover rounded-lg"
-                          />
-                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 rounded-lg">
-                            <Button 
-                              size="sm" 
-                              variant="ghost" 
-                              className="text-white h-8 w-8 p-0"
-                              onClick={() => handleDeleteGalleryImage(img.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                          <div className="absolute top-1 left-1 text-xs text-white bg-black/50 px-1.5 py-0.5 rounded">
-                            {idx + 1}
-                          </div>
-                          <div className="mt-3 flex items-center justify-between">
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => handleDeleteFile(img.image_url)}
-                              disabled={isDeleting === img.image_url}
-                              className="h-7 px-2 text-xs"
-                            >
-                              {isDeleting === img.image_url ? (
-                                <span className="animate-spin">⏳</span>
-                              ) : (
-                                <>
-                                  <Trash2 className="w-3 h-3 mr-1" />
-                                  Elimina
-                                </>
-                              )}
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="bg-stone-50 border rounded-lg p-6 text-center">
-                  <p className="text-stone-500 text-sm">
-                    Salva prima il matrimonio per caricare le foto della galleria
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Azioni */}
             <div className="flex justify-end gap-3 pt-4">
-              <Button variant="outline" onClick={() => setShowProjectForm(false)}>
-                Annulla
-              </Button>
-              <Button onClick={handleSaveProject}>
-                {editingProject ? "Salva Modifiche" : "Crea Matrimonio"}
-              </Button>
+              <Button variant="outline" onClick={() => setShowProjectForm(false)}>Annulla</Button>
+              <Button onClick={handleSaveProject}>{editingProject ? "Salva" : "Crea"}</Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Dialog: Upload Hero Images */}
+      {/* Dialog: Upload Hero */}
       <Dialog open={showHeroUpload} onOpenChange={setShowHeroUpload}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-serif text-xl">
-              Aggiungi Immagini Hero
-            </DialogTitle>
-            <DialogDescription>
-              Carica una o più immagini per lo slider della homepage
-            </DialogDescription>
+            <DialogTitle className="font-serif text-xl">Carica Immagini</DialogTitle>
           </DialogHeader>
-          
           <div className="py-4">
             <ImageUploader
-              folder="site/hero"
-              onUploadComplete={handleUploadHeroImages}
+              folder={`site/${selectedSection || "hero"}`}
+              onUploadComplete={selectedSection ? handleSaveSiteImage : handleUploadHeroImages}
               maxWidth={1920}
-              accept={{'image/*': ['.jpg', '.jpeg', '.png', '.webp']}}
             />
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Dialog: Upload Party Images */}
+      {/* Dialog: Upload Party */}
       <Dialog open={showPartyUpload} onOpenChange={setShowPartyUpload}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-serif text-xl">
-              Aggiungi Immagini Party
-            </DialogTitle>
-            <DialogDescription>
-              Carica le immagini per la sezione "Momenti di pura festa"
-            </DialogDescription>
+            <DialogTitle className="font-serif text-xl">Carica Immagini Party</DialogTitle>
           </DialogHeader>
-          
           <div className="py-4">
             <ImageUploader
               folder="site/party"
               onUploadComplete={handleUploadPartyImages}
               maxWidth={1920}
-              accept={{'image/*': ['.jpg', '.jpeg', '.png', '.webp']}}
             />
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Dialog: Upload Party Portfolio Images */}
-      <Dialog open={showPartyPortfolioUpload} onOpenChange={setShowPartyPortfolioUpload}>
+      {/* Dialog: Video Form */}
+      <Dialog open={showVideoForm} onOpenChange={setShowVideoForm}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-serif text-xl">
-              Aggiungi Immagini - {partySections.find(s => s.id === selectedPartySection)?.title}
-            </DialogTitle>
-            <DialogDescription>
-              Carica massimo 3 immagini per questa categoria del portfolio party
-            </DialogDescription>
+            <DialogTitle className="font-serif text-xl">Video</DialogTitle>
           </DialogHeader>
-          
-          <div className="py-4">
-            <ImageUploader
-              folder={`site/party-portfolio/${selectedPartySection}`}
-              onUploadComplete={handleUploadPartyPortfolioImages}
-              maxWidth={1920}
-              accept={{'image/*': ['.jpg', '.jpeg', '.png', '.webp']}}
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Dialog: Carica Immagine Sito */}
-      <Dialog open={showImageForm} onOpenChange={setShowImageForm}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="font-serif text-xl">
-              Carica Immagine
-            </DialogTitle>
-            <DialogDescription>
-              {selectedSection === "chi-sono-header" && "Immagine header pagina Chi Sono"}
-              {selectedSection === "film-header" && "Immagine header pagina Film"}
-              {selectedSection === "eventi-header" && "Immagine header pagina Eventi"}
-              {selectedSection === "contatti-header" && "Immagine header pagina Contatti"}
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="py-4">
-            <ImageUploader
-              folder={`site/${selectedSection}`}
-              onUploadComplete={handleSaveSiteImage}
-              maxWidth={1600}
-            />
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Titolo</Label>
+              <Input value={videoForm.title} onChange={(e) => setVideoForm({...videoForm, title: e.target.value})} />
+            </div>
+            <div className="space-y-2">
+              <Label>URL YouTube</Label>
+              <Input value={videoForm.youtube_url} onChange={(e) => setVideoForm({...videoForm, youtube_url: e.target.value})} placeholder="https://youtube.com/watch?v=..." />
+            </div>
+            <div className="space-y-2">
+              <Label>Descrizione</Label>
+              <Textarea value={videoForm.description} onChange={(e) => setVideoForm({...videoForm, description: e.target.value})} />
+            </div>
+            <div className="flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setShowVideoForm(false)}>Annulla</Button>
+              <Button onClick={handleSaveVideo}>Salva</Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
