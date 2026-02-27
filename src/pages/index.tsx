@@ -622,7 +622,7 @@ export default function Home() {
                     </div>
                     <div>
                       <p className="text-xs text-stone-400 uppercase tracking-wider">Email</p>
-                      <a href="mailto:info@frontpagestudio.it" className="text-stone-900 hover:underline">info@frontpagestudio.it</a>
+                      <a href="mailto:federico@frontpagestudio.it" className="text-stone-900 hover:underline">federico@frontpagestudio.it</a>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
@@ -631,7 +631,7 @@ export default function Home() {
                     </div>
                     <div>
                       <p className="text-xs text-stone-400 uppercase tracking-wider">Telefono</p>
-                      <a href="tel:+393331234567" className="text-stone-900 hover:underline">+39 333 123 4567</a>
+                      <a href="tel:+393755906426" className="text-stone-900 hover:underline">+39 375 590 6426</a>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">

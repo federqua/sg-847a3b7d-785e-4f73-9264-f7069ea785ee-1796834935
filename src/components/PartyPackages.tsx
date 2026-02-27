@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Camera, Polaroid, BookOpen, ArrowRight } from "lucide-react";
+import { Camera, Images, BookOpen, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Package {
@@ -27,7 +27,7 @@ const packages: Package[] = [
     name: "POLAROID",
     subtitle: "Tutti le vogliono: regala un ricordo!",
     description: "",
-    icon: <Polaroid className="w-5 h-5" />,
+    icon: <Images className="w-5 h-5" />,
     highlighted: true,
     features: [
       "Fotografia digitale",
