@@ -3,21 +3,9 @@ import Head from "next/head";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { 
-  ArrowLeft, 
-  Sparkles, 
-  Camera, 
-  Music, 
-  Palette,
-  BookOpen,
-  Flame,
-  Clock,
-  ChevronDown,
-  X
-} from "lucide-react";
+import { ArrowLeft, Sparkles, Camera, Music, Palette, BookOpen, Flame, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
-import { MasonryGallery } from "@/components/MasonryGallery";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -69,7 +57,7 @@ const categories: Category[] = [
     id: "ballo",
     title: "Balliamo!",
     subtitle: "La festa nel suo momento più bello",
-    description: "Hai chiamato un dj oppure musica dal vivo? Sarò al centro della scena, presente ma senza mai dar fastidio. Ogni sorriso, ogni abbraccio, ogni movimento viene immortalato con la stessa energia che tu ci metti.",
+    description: "Adesso la festa va nel suo momento più bello: hai chiamato un dj oppure musica dal vivo? Sarò al centro della scena, presente ma senza mai dar fastidio.",
     icon: <Music className="w-6 h-6" />,
     imageKey: "party_ballo"
   },
@@ -77,7 +65,7 @@ const categories: Category[] = [
     id: "polaroid",
     title: "Le polaroid e le stampe",
     subtitle: "Il ricordo reale",
-    description: "Le amano tutti, le vogliono tutti. Le polaroid sono il ricordo reale della festa. Che siano con la macchina instax o con le stampe in una cornicetta, sono tutte lì per te. Le distribuiamo ai ragazzi per un ricordo immediato e tangibile.",
+    description: "Le amano tutti, le vogliono tutti. Le polaroid sono il ricordo reale della festa. Che siano con la macchina instax o con le stampe in una cornicetta, sono tutte lì per te. Le distribuiamo ai ragazzi.",
     icon: <Sparkles className="w-6 h-6" />,
     imageKey: "party_polaroid"
   },
@@ -85,7 +73,7 @@ const categories: Category[] = [
     id: "album",
     title: "Gli album",
     subtitle: "I ricordi non lasciarli in digitale",
-    description: "Falli tuoi. Un album semplice, pratico e dalle dimensioni discrete per ricordare la tua festa è ideale. Ma se hai idee diverse, possiamo personalizzarlo come vuoi. Ogni pagina racconta una storia, ogni immagine conserva un'emozione.",
+    description: "I ricordi non lasciarli in digitale, falli tuoi. Un album semplice, pratico e dalle dimensioni discrete per ricordare la tua festa è ideale. Ma se hai idee diverse, possiamo personalizzarlo come vuoi.",
     icon: <BookOpen className="w-6 h-6" />,
     imageKey: "party_album"
   }
@@ -120,10 +108,9 @@ function AnimatedText({ children, className = "", delay = 0 }: { children: React
 export default function PartyPortfolioCompleto() {
   const [images, setImages] = useState<Record<string, PartyImage[]>>({});
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [currentCategoryImages, setCurrentCategoryImages] = useState<PartyImage[]>([]);
+  const [currentImages, setCurrentImages] = useState<PartyImage[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
   
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -178,10 +165,9 @@ export default function PartyPortfolioCompleto() {
   }, [toast]);
 
   // Apri lightbox
-  const openLightbox = (categoryKey: string, index: number) => {
-    const categoryImages = images[categoryKey] || [];
-    setCurrentCategoryImages(categoryImages);
-    setCurrentImageIndex(index);
+  const openLightbox = (categoryImages: PartyImage[], index: number) => {
+    setCurrentImages(categoryImages);
+    setCurrentIndex(index);
     setLightboxOpen(true);
     document.body.style.overflow = "hidden";
   };
@@ -194,11 +180,11 @@ export default function PartyPortfolioCompleto() {
 
   // Navigazione lightbox
   const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % currentCategoryImages.length);
+    setCurrentIndex((prev) => (prev + 1) % currentImages.length);
   };
 
   const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + currentCategoryImages.length) % currentCategoryImages.length);
+    setCurrentIndex((prev) => (prev - 1 + currentImages.length) % currentImages.length);
   };
 
   return (
@@ -260,7 +246,7 @@ export default function PartyPortfolioCompleto() {
               className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed font-light"
             >
               Non tutti amano farsi tante foto. Ma tutti amiamo avere bei ricordi delle nostre giornate più importanti. 
-              Ecco perché è importante sapersi affidare ai professionisti giusti.
+              Ecco perché è importante sapersi affidare ai professionisti giusti, che sanno entrare in empatia con i protagonisti della serata.
             </motion.p>
 
             <motion.div
@@ -311,7 +297,7 @@ export default function PartyPortfolioCompleto() {
             <AnimatedText delay={0.2}>
               <p className="text-lg md:text-xl text-white/60 leading-relaxed mb-6">
                 Fra Napoli e tutta la Campania, mi tengo sempre aggiornato su tutti i trend del momento. 
-                È per questo che ti garantisco un servizio di qualità e affidabilità impareggiabile.
+                Ed è per questo che ti garantisco un servizio di qualità e affidabilità impareggiabile.
               </p>
             </AnimatedText>
             
@@ -327,7 +313,7 @@ export default function PartyPortfolioCompleto() {
           </div>
         </section>
 
-        {/* SEZIONI CATEGORIE */}
+        {/* SEZIONI CATEGORIE CON FOTO REALI */}
         {categories.map((category, index) => {
           const categoryImages = images[category.imageKey] || [];
           const isEven = index % 2 === 0;
@@ -366,14 +352,14 @@ export default function PartyPortfolioCompleto() {
 
                   {categoryImages.length > 0 && (
                     <AnimatedText delay={0.3}>
-                      <p className="text-white/40 text-sm">
+                      <p className="text-amber-200/60 text-sm">
                         {categoryImages.length} {categoryImages.length === 1 ? "foto" : "foto"} in questa sezione
                       </p>
                     </AnimatedText>
                   )}
                 </div>
 
-                {/* Galleria */}
+                {/* Galleria con foto reali */}
                 <div className={`${isEven ? "" : "md:col-start-1 md:row-start-1"}`}>
                   {loading ? (
                     <div className="aspect-[4/5] bg-white/5 rounded-2xl animate-pulse" />
@@ -388,7 +374,7 @@ export default function PartyPortfolioCompleto() {
                           transition={{ duration: 0.6, delay: imgIndex * 0.1 }}
                           whileHover={{ scale: 1.02 }}
                           className={`relative overflow-hidden rounded-xl cursor-pointer group ${imgIndex === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square"}`}
-                          onClick={() => openLightbox(category.imageKey, imgIndex)}
+                          onClick={() => openLightbox(categoryImages, imgIndex)}
                         >
                           <Image
                             src={image.image_url}
@@ -443,7 +429,7 @@ export default function PartyPortfolioCompleto() {
             
             <AnimatedText delay={0.2}>
               <p className="text-xl text-white/60 mb-12 max-w-2xl mx-auto">
-                Ogni festa merita di essere ricordata. Contattami subito per rendere immortal i tuoi momenti più speciali.
+                E contattami subito. Ogni festa merita di essere ricordata.
               </p>
             </AnimatedText>
             
@@ -465,7 +451,7 @@ export default function PartyPortfolioCompleto() {
         <footer className="py-12 px-6 border-t border-white/10">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
             <p className="text-white/40 text-sm">
-              © 2024 Federico Quagliarella. Tutti i diritti riservati.
+              © 2026 Federico Quagliarella. Tutti i diritti riservati.
             </p>
             <div className="flex items-center gap-6">
               <Link href="/" className="text-white/40 hover:text-white text-sm transition-colors">Home</Link>
@@ -477,7 +463,7 @@ export default function PartyPortfolioCompleto() {
 
         {/* LIGHTBOX */}
         <AnimatePresence>
-          {lightboxOpen && currentCategoryImages.length > 0 && (
+          {lightboxOpen && currentImages.length > 0 && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -510,33 +496,33 @@ export default function PartyPortfolioCompleto() {
 
               {/* Image */}
               <motion.div
-                key={currentImageIndex}
+                key={currentIndex}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.3 }}
-                className="relative max-w-[90vw] max-h-[85vh] aspect-auto"
+                className="relative max-w-[90vw] max-h-[85vh]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Image
-                  src={currentCategoryImages[currentImageIndex]?.image_url}
-                  alt={currentCategoryImages[currentImageIndex]?.title || "Foto"}
+                  src={currentImages[currentIndex].image_url}
+                  alt={currentImages[currentIndex].title || "Foto"}
                   width={1200}
                   height={800}
                   className="max-w-full max-h-[85vh] w-auto h-auto object-contain rounded-lg"
                 />
                 
                 {/* Caption */}
-                {(currentCategoryImages[currentImageIndex]?.title || currentCategoryImages[currentImageIndex]?.description) && (
+                {(currentImages[currentIndex]?.title || currentImages[currentIndex]?.description) && (
                   <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent rounded-b-lg">
-                    {currentCategoryImages[currentImageIndex]?.title && (
+                    {currentImages[currentIndex]?.title && (
                       <h4 className="text-white font-medium text-lg">
-                        {currentCategoryImages[currentImageIndex].title}
+                        {currentImages[currentIndex].title}
                       </h4>
                     )}
-                    {currentCategoryImages[currentImageIndex]?.description && (
+                    {currentImages[currentIndex]?.description && (
                       <p className="text-white/70 text-sm mt-1">
-                        {currentCategoryImages[currentImageIndex].description}
+                        {currentImages[currentIndex].description}
                       </p>
                     )}
                   </div>
@@ -545,7 +531,7 @@ export default function PartyPortfolioCompleto() {
 
               {/* Counter */}
               <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50 text-sm">
-                {currentImageIndex + 1} / {currentCategoryImages.length}
+                {currentIndex + 1} / {currentImages.length}
               </div>
             </motion.div>
           )}
