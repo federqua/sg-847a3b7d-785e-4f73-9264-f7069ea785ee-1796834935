@@ -81,6 +81,52 @@ export default function PartyUpload() {
     setDebugLogs(prev => [...prev.slice(-9), `${new Date().toLocaleTimeString()}: ${message}`]);
   };
 
+  // Helper: Conversione WebP Client-side
+  const convertToWebP = (file: File): Promise<{ blob: Blob; width: number; height: number }> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          // Max width 1920px per qualità desktop, ma compressa
+          const MAX_WIDTH = 1920; 
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = (height * MAX_WIDTH) / width;
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas context failure'));
+            return;
+          }
+          
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // Conversione a WebP con qualità 0.8
+          canvas.toBlob((blob) => {
+            if (blob) {
+              resolve({ blob, width, height });
+            } else {
+              reject(new Error('WebP conversion failed'));
+            }
+          }, 'image/webp', 0.8);
+        };
+        img.onerror = reject;
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
   // Carica le immagini esistenti
   const loadImages = useCallback(async () => {
     addLog("Inizio caricamento immagini...");
@@ -157,23 +203,34 @@ export default function PartyUpload() {
 
     for (let i = 0; i < selectedFiles.length; i++) {
       const file = selectedFiles[i];
-      addLog(`Upload file ${i + 1}/${selectedFiles.length}: ${file.name}`);
+      addLog(`Processando ${i + 1}/${selectedFiles.length}: ${file.name}`);
 
       try {
+        // 0. Conversione in WebP
+        addLog("Conversione in WebP...");
+        const { blob, width, height } = await convertToWebP(file);
+        const webpSize = blob.size;
+        const originalSize = file.size;
+        const savings = Math.round((1 - webpSize / originalSize) * 100);
+        
+        addLog(`Convertito: ${Math.round(originalSize/1024)}KB -> ${Math.round(webpSize/1024)}KB (-${savings}%)`);
+
         // 1. Upload su Storage
-        const fileExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
-        // Nome file univoco per evitare conflitti nello storage
-        const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+        // Struttura: party/categoria/timestamp_nomepulito.webp
+        const cleanFileName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        const timestamp = Date.now();
+        const randomSuffix = Math.random().toString(36).substring(7);
+        const fileName = `${timestamp}_${cleanFileName}_${randomSuffix}.webp`;
         const filePath = `party/${selectedCategory}/${fileName}`;
 
         addLog(`Percorso Storage: ${filePath}`);
 
         const { error: uploadError } = await supabase.storage
           .from("wedding-photos")
-          .upload(filePath, file, {
-            cacheControl: "3600",
+          .upload(filePath, blob, {
+            cacheControl: "31536000", // 1 anno (file immutabili)
             upsert: false,
-            contentType: file.type,
+            contentType: "image/webp",
           });
 
         if (uploadError) {
@@ -191,11 +248,9 @@ export default function PartyUpload() {
 
         const publicUrl = publicData.publicUrl;
         
-        // 3. Genera una key ASSOLUTAMENTE UNICA per il DB
-        // Formato: party_<categoria>_<timestamp>_<random>
-        // Esempio: party_buffet_1740699123456_a1b2c3
-        const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-        const dbKey = `party_${selectedCategory}_${uniqueSuffix}`;
+        // 3. Genera key univoca
+        // Formato: party_categoria_timestamp_random
+        const dbKey = `party_${selectedCategory}_${timestamp}_${randomSuffix}`;
         
         addLog(`Key DB generata: ${dbKey}`);
 
@@ -205,7 +260,7 @@ export default function PartyUpload() {
           image_url: publicUrl,
           section: "party_portfolio",
           order_index: 0,
-          title: file.name, // Campo obbligatorio
+          title: file.name, // Nome originale per riferimento
           description: null
         });
 
@@ -238,7 +293,7 @@ export default function PartyUpload() {
 
     toast({
       title: successCount > 0 ? "Upload completato" : "Upload fallito",
-      description: `${successCount} foto caricate con successo${errorCount > 0 ? `, ${errorCount} errori` : ""}`,
+      description: `${successCount} foto caricate (WebP)${errorCount > 0 ? `, ${errorCount} errori` : ""}`,
       variant: successCount > 0 ? "default" : "destructive",
     });
   };
