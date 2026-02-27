@@ -86,7 +86,7 @@ export default function PartyUpload() {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {
-        const img = new Image();
+        const img = new window.Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
           // Max width 1920px per qualità desktop, ma compressa
