@@ -22,6 +22,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { uploadImage, deleteImage } from "@/services/storageService";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 // Tipi
 interface PortfolioImage {
@@ -282,10 +283,10 @@ export default function PartyPortfolioCompleto() {
         <section className="sticky top-16 z-40 bg-white border-b border-stone-200 py-4">
           <div className="container mx-auto px-6 flex items-center justify-between">
             <Button variant="ghost" asChild>
-              <a href="/party" className="flex items-center gap-2">
+              <Link href="/party" className="flex items-center gap-2">
                 <ArrowLeft className="w-4 h-4" />
                 Torna a Party
-              </a>
+              </Link>
             </Button>
             
             <Button onClick={() => setUploadOpen(true)} className="gap-2">
