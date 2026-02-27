@@ -167,7 +167,7 @@ export default function PartyUpload() {
 
         addLog(`Percorso: ${filePath}`);
 
-        const { error: uploadError, data } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from("wedding-photos")
           .upload(filePath, file, {
             cacheControl: "3600",
@@ -184,24 +184,29 @@ export default function PartyUpload() {
         addLog("Upload storage riuscito");
 
         // 2. Ottieni URL pubblico
-        const { data: { publicUrl } } = supabase.storage
+        const { data: publicData } = supabase.storage
           .from("wedding-photos")
           .getPublicUrl(filePath);
 
+        const publicUrl = publicData.publicUrl;
         addLog(`URL: ${publicUrl.substring(0, 50)}...`);
 
-        // 3. Salva nel database
+        // 3. Genera una key unica per la tabella site_images
+        const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const dbKey = `party_${selectedCategory}_${uniqueSuffix}`;
+
+        // 4. Salva nel database
         const { error: dbError } = await supabase.from("site_images").insert({
+          key: dbKey,
           image_url: publicUrl,
           section: "party_portfolio",
-          key: selectedCategory,
           order_index: 0,
-          title: file.name
+          title: file.name,
         });
 
         if (dbError) {
           addLog(`ERRORE DB: ${dbError.message}`);
-          // Prova a cancellare il file dallo storage
+          // Prova a cancellare il file dallo storage per evitare orfani
           await supabase.storage.from("wedding-photos").remove([filePath]);
           errorCount++;
           continue;
@@ -209,7 +214,6 @@ export default function PartyUpload() {
 
         addLog("Salvataggio DB riuscito");
         successCount++;
-
       } catch (err) {
         addLog(`ERRORE: ${err instanceof Error ? err.message : "Sconosciuto"}`);
         errorCount++;
@@ -219,14 +223,14 @@ export default function PartyUpload() {
     }
 
     setIsUploading(false);
-    
+
     // Ricarica le immagini
     await loadImages();
-    
+
     // Reset
     setSelectedFiles([]);
     setPreviewUrls([]);
-    
+
     toast({
       title: successCount > 0 ? "Upload completato" : "Upload fallito",
       description: `${successCount} foto caricate con successo${errorCount > 0 ? `, ${errorCount} errori` : ""}`,

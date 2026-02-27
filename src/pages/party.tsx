@@ -136,15 +136,28 @@ export default function Party() {
           
         if (error) throw error;
         
-        // Raggruppa per categoria (key)
+        // Raggruppa per categoria in base al prefisso della key
         const grouped: Record<string, PartyImage[]> = {};
         categories.forEach(cat => {
           grouped[cat.imageKey] = [];
         });
         
-        data?.forEach((img: PartyImage) => {
-          if (grouped[img.key]) {
-            grouped[img.key].push(img);
+        (data as PartyImage[] | null)?.forEach((img) => {
+          // key nel formato: party_<categoria>_<suffix univoco>
+          const key = img.key || "";
+          let matchedCategoryKey: string | null = null;
+  
+          for (const cat of categories) {
+            const prefix = `${cat.imageKey}_`;
+            // cat.imageKey è tipo "party_buffet"
+            if (key.startsWith(prefix) || key === cat.imageKey) {
+              matchedCategoryKey = cat.imageKey;
+              break;
+            }
+          }
+  
+          if (matchedCategoryKey && grouped[matchedCategoryKey]) {
+            grouped[matchedCategoryKey].push(img);
           }
         });
         
