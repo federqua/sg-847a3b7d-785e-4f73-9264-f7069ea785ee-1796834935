@@ -2,24 +2,6 @@ import { supabase } from "@/integrations/supabase/client";
 
 const BUCKET_NAME = "wedding-photos";
 
-// Initialize bucket on first use
-async function ensureBucket() {
-  try {
-    const { data: buckets } = await supabase.storage.listBuckets();
-    const exists = buckets?.some(b => b.name === BUCKET_NAME);
-    
-    if (!exists) {
-      const { error } = await supabase.storage.createBucket(BUCKET_NAME, {
-        public: true,
-        fileSizeLimit: 52428800, // 50MB per file
-      });
-      if (error) console.error("Error creating bucket:", error);
-    }
-  } catch (err) {
-    console.error("Bucket check error:", err);
-  }
-}
-
 export interface UploadResult {
   url: string;
   path: string;
@@ -43,7 +25,7 @@ export async function uploadImage(
   folder: string = "general",
   maxWidth?: number
 ): Promise<UploadResult | null> {
-  await ensureBucket();
+  // Bucket guaranteed by migration
   
   try {
     // Sanitizza il nome della cartella
