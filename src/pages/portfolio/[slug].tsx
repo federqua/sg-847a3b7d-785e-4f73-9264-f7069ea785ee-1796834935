@@ -132,12 +132,6 @@ export default function PortfolioDetailPage() {
                     <span>{project.location}</span>
                   </div>
                 )}
-                {project.date && (
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5" />
-                    <span>{format(new Date(project.date), "d MMMM yyyy", { locale: it })}</span>
-                  </div>
-                )}
               </div>
             </motion.div>
           </div>

@@ -295,8 +295,8 @@ export default function AdminPage() {
 
   async function handleSaveProject() {
     try {
-      if (!projectForm.title || !projectForm.couple_names) {
-        alert("Inserisci Titolo e Nomi Coppia");
+      if (!projectForm.couple_names) {
+        alert("Inserisci Nomi Coppia");
         return;
       }
 
@@ -316,6 +316,10 @@ export default function AdminPage() {
 
       const data = {
         ...projectForm,
+        // Uso i nomi coppia come titolo
+        title: projectForm.couple_names,
+        // Uso la data corrente se vuota (poiché obbligatoria nel DB)
+        date: projectForm.date || new Date().toISOString().split('T')[0],
         slug: editingProject?.slug || baseSlug,
       };
       
@@ -811,7 +815,7 @@ export default function AdminPage() {
           
           <div className="space-y-6 py-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
+              <div className="space-y-2 col-span-2">
                 <Label>Nomi Coppia *</Label>
                 <Input 
                   value={projectForm.couple_names}
@@ -819,33 +823,15 @@ export default function AdminPage() {
                   placeholder="es. Maria & Giuseppe"
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Titolo *</Label>
-                <Input 
-                  value={projectForm.title}
-                  onChange={(e) => setProjectForm({...projectForm, title: e.target.value})}
-                  placeholder="es. Un matrimonio da favola"
-                />
-              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Location</Label>
-                <Input 
-                  value={projectForm.location}
-                  onChange={(e) => setProjectForm({...projectForm, location: e.target.value})}
-                  placeholder="es. Villa Borghese, Roma"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Data</Label>
-                <Input 
-                  type="date"
-                  value={projectForm.date}
-                  onChange={(e) => setProjectForm({...projectForm, date: e.target.value})}
-                />
-              </div>
+            <div className="space-y-2">
+              <Label>Location</Label>
+              <Input 
+                value={projectForm.location}
+                onChange={(e) => setProjectForm({...projectForm, location: e.target.value})}
+                placeholder="es. Villa Borghese, Roma"
+              />
             </div>
 
             <Separator />
