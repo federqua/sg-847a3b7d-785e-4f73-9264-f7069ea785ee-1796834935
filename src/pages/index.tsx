@@ -24,8 +24,23 @@ function HeroSlider({ images }: { images: string[] }) {
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(0);
 
+  // Preload delle immagini per evitare il flash grigio
   useEffect(() => {
-    if (images.length === 0) return;
+    if (images.length <= 1) return;
+    
+    // Precarica l'immagine successiva
+    const next = (current + 1) % images.length;
+    const img = new Image();
+    img.src = images[next];
+    
+    // Precarica anche quella dopo (per sicurezza su connessioni lente)
+    const nextNext = (current + 2) % images.length;
+    const img2 = new Image();
+    img2.src = images[nextNext];
+  }, [current, images]);
+
+  useEffect(() => {
+    if (images.length <= 1) return;
     const timer = setInterval(() => {
       setDirection(1);
       setCurrent((prev) => (prev + 1) % images.length);
