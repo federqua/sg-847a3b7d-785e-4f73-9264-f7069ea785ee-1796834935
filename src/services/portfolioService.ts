@@ -88,6 +88,25 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   return data;
 }
 
+// Helper per generare uno slug unico
+async function generateUniqueSlug(baseSlug: string): Promise<string> {
+  let slug = baseSlug;
+  let counter = 1;
+  
+  while (true) {
+    const { data } = await supabase
+      .from("projects")
+      .select("id")
+      .eq("slug", slug)
+      .maybeSingle();
+      
+    if (!data) return slug;
+    
+    slug = `${baseSlug}-${counter}`;
+    counter++;
+  }
+}
+
 // Create new project
 export async function createProject(project: {
   slug: string;
@@ -101,15 +120,18 @@ export async function createProject(project: {
   featured: boolean;
   published?: boolean;
 }): Promise<Project | null> {
+  // Genera uno slug unico se necessario
+  const uniqueSlug = await generateUniqueSlug(project.slug);
+  
   const { data, error } = await supabase
     .from("projects")
-    .insert([project])
+    .insert([{ ...project, slug: uniqueSlug }])
     .select()
     .single();
 
   if (error) {
     console.error("Error creating project:", error);
-    return null;
+    throw error; // Rilancia l'errore per gestirlo nel frontend
   }
 
   return data;

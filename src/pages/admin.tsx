@@ -294,19 +294,43 @@ export default function AdminPage() {
   }
 
   async function handleSaveProject() {
-    const data = {
-      ...projectForm,
-      slug: editingProject?.slug || projectForm.couple_names.toLowerCase().replace(/\s+/g, "-").replace(/&/g, "e"),
-    };
-    
-    if (editingProject) {
-      await updateProject(editingProject.id, data);
-    } else {
-      await createProject(data);
+    try {
+      if (!projectForm.title || !projectForm.couple_names) {
+        alert("Inserisci Titolo e Nomi Coppia");
+        return;
+      }
+
+      // Genera slug di base dai nomi
+      const baseSlug = projectForm.couple_names
+        .toLowerCase()
+        .trim()
+        .replace(/[àáâãäå]/g,"a")
+        .replace(/[èéêë]/g,"e")
+        .replace(/[ìíîï]/g,"i")
+        .replace(/[òóôõö]/g,"o")
+        .replace(/[ùúûü]/g,"u")
+        .replace(/[ñ]/g,"n")
+        .replace(/[^a-z0-9\s-]/g, "") // Rimuovi caratteri speciali
+        .replace(/\s+/g, "-") // Spazi -> trattini
+        .replace(/-+/g, "-"); // Rimuovi trattini multipli
+
+      const data = {
+        ...projectForm,
+        slug: editingProject?.slug || baseSlug,
+      };
+      
+      if (editingProject) {
+        await updateProject(editingProject.id, data);
+      } else {
+        await createProject(data);
+      }
+      
+      setShowProjectForm(false);
+      loadData();
+    } catch (error: any) {
+      console.error("Errore salvataggio:", error);
+      alert(`Errore durante il salvataggio: ${error.message || "Riprova più tardi"}`);
     }
-    
-    setShowProjectForm(false);
-    loadData();
   }
 
   async function handleDeleteProject(id: string) {
