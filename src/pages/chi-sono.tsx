@@ -139,30 +139,74 @@ export default function ChiSono() {
               Scegliendomi, farete parte di una community di sposi che vogliono solo il meglio: sono accreditato dalle associazioni di categoria più autorevoli in Italia e nel mondo
             </p>
 
-            <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-20">
+            <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-20 flex-wrap">
               {/* ANFM Logo */}
-              <div className="flex flex-col items-center">
-                <div className="w-32 h-32 bg-white border border-stone-200 rounded-lg overflow-hidden flex items-center justify-center mb-4 shadow-sm">
+              <a 
+                href="https://anfm.it/fotografo/3867-federico-quagliuolo/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex flex-col items-center group"
+              >
+                <div className="w-32 h-32 bg-white border border-stone-200 rounded-lg overflow-hidden flex items-center justify-center mb-4 shadow-sm transition-transform duration-300 group-hover:scale-105">
                   <img 
                     src="https://www.creativecouplestudio.com/wp-content/uploads/2018/02/associazione-nazionale-fotografi-matrimonialisti-anfm.jpg" 
                     alt="ANFM - Associazione Nazionale Fotografi Matrimonialisti"
                     className="w-full h-full object-contain p-2"
                   />
                 </div>
-                <span className="text-stone-600 text-sm font-medium">ANFM</span>
-              </div>
+                <span className="text-stone-600 text-sm font-medium group-hover:text-stone-900 transition-colors">ANFM</span>
+              </a>
 
-              {/* FEARLESS Logo */}
-              <div className="flex flex-col items-center">
-                <div className="w-32 h-32 bg-white border border-stone-200 rounded-lg overflow-hidden flex items-center justify-center mb-4 shadow-sm">
+              {/* Fearless Logo */}
+              <a 
+                href="https://www.fearlessphotographers.com/photographer/1465/federico-quagliuolo" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex flex-col items-center group"
+              >
+                <div className="w-32 h-32 bg-white border border-stone-200 rounded-lg overflow-hidden flex items-center justify-center mb-4 shadow-sm transition-transform duration-300 group-hover:scale-105">
                   <img 
                     src="https://www.fearlessphotographers.com/images/posts/000-fearless-member-white.jpg" 
                     alt="Fearless Photographers"
                     className="w-full h-full object-contain p-2"
                   />
                 </div>
-                <span className="text-stone-600 text-sm font-medium">Fearless Photographers</span>
-              </div>
+                <span className="text-stone-600 text-sm font-medium group-hover:text-stone-900 transition-colors">Fearless Photographers</span>
+              </a>
+
+              {/* Matrimonio.com Logo */}
+              <a 
+                href="https://www.matrimonio.com/fotografo-matrimonio/frontpage-studio--e304379" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex flex-col items-center group"
+              >
+                <div className="w-32 h-32 bg-white border border-stone-200 rounded-lg overflow-hidden flex items-center justify-center mb-4 shadow-sm transition-transform duration-300 group-hover:scale-105">
+                  <img 
+                    src="https://cdn1.matrimonio.com/assets/img/logos/gen_logoHeaderPro.svg" 
+                    alt="Matrimonio.com"
+                    className="w-full h-full object-contain p-4"
+                  />
+                </div>
+                <span className="text-stone-600 text-sm font-medium group-hover:text-stone-900 transition-colors">Matrimonio.com</span>
+              </a>
+
+              {/* Mywed Logo */}
+              <a 
+                href="https://mywed.com/it/photographer/frontpage/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex flex-col items-center group"
+              >
+                <div className="w-32 h-32 bg-white border border-stone-200 rounded-lg overflow-hidden flex items-center justify-center mb-4 shadow-sm transition-transform duration-300 group-hover:scale-105">
+                  <img 
+                    src="https://wayak.es/wp-content/uploads/logo-mywed.png" 
+                    alt="Mywed"
+                    className="w-full h-full object-contain p-4"
+                  />
+                </div>
+                <span className="text-stone-600 text-sm font-medium group-hover:text-stone-900 transition-colors">Mywed</span>
+              </a>
             </div>
           </div>
         </section>
