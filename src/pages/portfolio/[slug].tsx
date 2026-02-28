@@ -7,9 +7,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Lightbox } from "@/components/Lightbox";
 import { MasonryGallery } from "@/components/MasonryGallery";
 import { getProjectBySlug, getProjectImages, type Project } from "@/services/portfolioService";
-import { ArrowLeft, Calendar, MapPin, Heart } from "lucide-react";
-import { format } from "date-fns";
-import { it } from "date-fns/locale";
+import { ArrowLeft, MapPin, Heart } from "lucide-react";
 
 interface ProjectImage {
   id: string;

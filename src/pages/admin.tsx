@@ -52,10 +52,8 @@ import { it } from "date-fns/locale";
 type TabValue = "matrimoni" | "party" | "hero" | "immagini" | "video" | "impostazioni";
 
 interface WeddingFormData {
-  title: string;
   couple_names: string;
   location: string;
-  date: string;
   story_text: string;
   cover_image: string;
   header_image: string;
@@ -74,10 +72,8 @@ export default function AdminPage() {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [projectForm, setProjectForm] = useState<WeddingFormData>({
-    title: "",
     couple_names: "",
     location: "",
-    date: "",
     story_text: "",
     cover_image: "",
     header_image: "",
@@ -266,10 +262,8 @@ export default function AdminPage() {
     if (project) {
       setEditingProject(project);
       setProjectForm({
-        title: project.title,
         couple_names: project.couple_names,
         location: project.location || "",
-        date: project.date || "",
         story_text: project.story_text || "",
         cover_image: project.cover_image,
         header_image: project.header_image || "",
@@ -279,10 +273,8 @@ export default function AdminPage() {
     } else {
       setEditingProject(null);
       setProjectForm({
-        title: "",
         couple_names: "",
         location: "",
-        date: "",
         story_text: "",
         cover_image: "",
         header_image: "",
@@ -316,10 +308,10 @@ export default function AdminPage() {
 
       const data = {
         ...projectForm,
-        // Uso i nomi coppia come titolo
+        // Uso i nomi coppia come titolo (invisibile all'utente ma richiesto dal DB)
         title: projectForm.couple_names,
-        // Uso la data corrente se vuota (poiché obbligatoria nel DB)
-        date: projectForm.date || new Date().toISOString().split('T')[0],
+        // Uso la data corrente (invisibile all'utente ma richiesta dal DB)
+        date: editingProject?.date || new Date().toISOString().split('T')[0],
         slug: editingProject?.slug || baseSlug,
       };
       
