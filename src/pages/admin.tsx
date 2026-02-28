@@ -907,11 +907,11 @@ export default function AdminPage() {
                           // Nota: addProjectImage deve essere importato/disponibile
                           // Se non è esportato direttamente, dovrò aggiungerlo agli import o usare supabase diretto qui
                           // Per ora uso supabase diretto per brevità o importo addProjectImage
-                          const { data, error } = await import("@/services/portfolioService").then(m => 
+                          const addedImage = await import("@/services/portfolioService").then(m => 
                             m.addProjectImage(editingProject.id, result.url)
                           );
                           
-                          if (data) newImages.push(data);
+                          if (addedImage) newImages.push(addedImage);
                         } catch (e) {
                           console.error("Errore salvataggio immagine:", e);
                         }
