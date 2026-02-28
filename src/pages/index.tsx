@@ -9,6 +9,7 @@ import { getFeaturedProjects, type Project } from "@/services/portfolioService";
 import { getSiteImages, type SiteImage } from "@/services/siteImagesService";
 import { videoService, type Video } from "@/services/videoService";
 import type { Tables } from "@/integrations/supabase/types";
+import { Footer } from "@/components/layout/Footer";
 
 // Tipo per le card del portfolio (solo campi necessari)
 type ProjectCard = {
@@ -655,45 +656,7 @@ export default function Home() {
         </section>
 
         {/* FOOTER */}
-        <footer className="bg-stone-950 text-white py-20 px-6">
-          <div className="container mx-auto max-w-6xl">
-            <div className="grid md:grid-cols-4 gap-12 mb-16">
-              <div className="md:col-span-2">
-                <p className="font-serif text-3xl mb-6">Frontpage Studio</p>
-                <p className="text-stone-400 font-light leading-relaxed max-w-sm">
-                  Fotografia di matrimonio con gli standard dell'istituzionale. Zero improvvisazione, massima affidabilità.
-                </p>
-              </div>
-              <div>
-                <p className="text-xs tracking-widest uppercase text-stone-500 mb-6">Menu</p>
-                <ul className="space-y-3">
-                  <li><Link href="/chi-sono" className="text-stone-400 hover:text-white transition-colors">Chi Sono</Link></li>
-                  <li><Link href="/portfolio" className="text-stone-400 hover:text-white transition-colors">Portfolio</Link></li>
-                  <li><Link href="/film" className="text-stone-400 hover:text-white transition-colors">Film</Link></li>
-                  <li><Link href="/blog" className="text-stone-400 hover:text-white transition-colors">Journal</Link></li>
-                  <li><Link href="/contatti" className="text-stone-400 hover:text-white transition-colors">Contatti</Link></li>
-                </ul>
-              </div>
-              <div>
-                <p className="text-xs tracking-widest uppercase text-stone-500 mb-6">Legal</p>
-                <ul className="space-y-3">
-                  <li><Link href="/cookie-policy" className="text-stone-400 hover:text-white transition-colors">Privacy & Cookie Policy</Link></li>
-                </ul>
-              </div>
-            </div>
-            <div className="border-t border-stone-200 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-stone-500">
-              <p>© {new Date().getFullYear()} Federico Norberto Quagliuolo. P.IVA 09318491215</p>
-              <div className="flex gap-6 mt-4 md:mt-0">
-                <Link href="/cookie-policy" className="hover:text-stone-900 transition-colors">
-                  Privacy & Cookie Policy
-                </Link>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-stone-900 transition-colors">
-                  Instagram
-                </a>
-              </div>
-            </div>
-          </div>
-        </footer>
+        <Footer />
       </main>
     </>
   );

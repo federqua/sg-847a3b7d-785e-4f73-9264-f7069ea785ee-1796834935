@@ -1,12 +1,12 @@
 import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/layout/Navbar";
-import Link from "next/link";
+import { Footer } from "@/components/layout/Footer";
 
 export default function CookiePolicy() {
   return (
     <div className="min-h-screen bg-white text-stone-900">
       <SEO 
-        title="Privacy & Cookie Policy | Federqua" 
+        title="Privacy & Cookie Policy | Frontpage Studio" 
         description="Informativa sulla privacy e utilizzo dei cookie per federqua.it"
       />
       
@@ -26,13 +26,13 @@ export default function CookiePolicy() {
 
           <section>
             <h2 className="text-2xl font-serif mb-4">Titolare del Trattamento</h2>
-            <p className="bg-stone-50 p-4 border-l-2 border-stone-300">
-              <strong>Federico Norberto Quagliuolo</strong><br />
-              Vicolo I Conservatorio 18<br />
-              83100 Avellino<br />
-              P.IVA: 09318491215<br />
-              Email: federico@frontpagestudio.it
-            </p>
+            <div className="bg-stone-50 p-6 border-l-2 border-stone-900">
+              <p className="font-medium mb-2">Federico Norberto Quagliuolo</p>
+              <p>Vicolo I Conservatorio 18</p>
+              <p>83100 Avellino</p>
+              <p>P.IVA: 09318491215</p>
+              <p className="mt-2">Email: <a href="mailto:federico@frontpagestudio.it" className="underline">federico@frontpagestudio.it</a></p>
+            </div>
           </section>
 
           <section>
@@ -45,82 +45,77 @@ export default function CookiePolicy() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif mb-4">Cosa sono i cookie</h2>
+            <h2 className="text-2xl font-serif mb-4">Base Giuridica</h2>
             <p>
-              I cookie sono piccoli file di testo che i siti visitati dagli utenti inviano ai loro terminali, 
-              dove vengono memorizzati per essere ritrasmessi agli stessi siti in occasione di visite successive. 
-              I cookie sono utilizzati per diverse finalità, hanno caratteristiche diverse e possono essere 
-              utilizzati sia dal titolare del sito che si sta visitando, sia da terze parti.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-serif mb-4">Cookie tecnici</h2>
-            <p>
-              Il sito utilizza cookie tecnici strettamente necessari per il funzionamento del sito e per l'erogazione del servizio:
+              Il trattamento dei dati personali si fonda sulle seguenti basi giuridiche:
             </p>
             <ul className="list-disc pl-5 mt-2 space-y-2">
-              <li><strong>Cookie di navigazione o sessione:</strong> Garantiscono la normale navigazione e fruizione del sito web.</li>
-              <li><strong>Cookie di funzionalità:</strong> Permettono all'utente la navigazione in funzione di una serie di criteri selezionati (ad esempio, la lingua) al fine di migliorare il servizio reso.</li>
+              <li>L'esecuzione di un contratto di cui l'interessato è parte o l'esecuzione di misure precontrattuali adottate su richiesta dello stesso;</li>
+              <li>L'adempimento di un obbligo legale al quale è soggetto il Titolare del trattamento;</li>
+              <li>Il consenso dell'interessato per specifiche finalità (es. cookie non tecnici).</li>
             </ul>
-            <p className="mt-4 text-sm text-stone-500">
-              Per l'installazione di tali cookie non è richiesto il preventivo consenso degli utenti.
-            </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif mb-4">Cookie di terze parti</h2>
+            <h2 className="text-2xl font-serif mb-4">Cookie Policy</h2>
             <p>
-              Attraverso questo sito vengono installati anche cookie gestiti da terze parti. 
-              Troverai di seguito alcune indicazioni, e un link alla privacy policy e al modulo di consenso 
-              di ciascuna di esse.
+              I cookie sono piccoli file di testo che i siti visitati dagli utenti inviano ai loro terminali, 
+              dove vengono memorizzati per essere ritrasmessi agli stessi siti in occasione di visite successive.
             </p>
             
-            <div className="mt-6 space-y-6">
+            <h3 className="text-xl font-bold mt-6 mb-2">Tipologie di Cookie utilizzati</h3>
+            
+            <div className="space-y-4">
               <div>
-                <h3 className="font-bold mb-2">Google Analytics (Google Ireland Limited)</h3>
+                <strong className="block mb-1">1. Cookie Tecnici (Necessari)</strong>
                 <p>
-                  Utilizziamo Google Analytics per analizzare l'utilizzo del nostro sito web. 
-                  I dati raccolti sono anonimizzati e utilizzati solo in forma aggregata.
+                  Questi cookie sono essenziali per il corretto funzionamento del sito. Includono, ad esempio, i cookie che 
+                  permettono di accedere ad aree protette del sito o di ricordare le preferenze di consenso.
                 </p>
-                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-stone-500 underline text-sm">Privacy Policy Google</a>
+              </div>
+              
+              <div>
+                <strong className="block mb-1">2. Cookie Analitici (Google Analytics 4)</strong>
+                <p>
+                  Utilizziamo Google Analytics per analizzare l'utilizzo del nostro sito web in forma aggregata e anonima. 
+                  Questi cookie vengono installati solo previo tuo consenso esplicito.
+                </p>
               </div>
 
               <div>
-                <h3 className="font-bold mb-2">YouTube / Vimeo (Video Embeds)</h3>
+                <strong className="block mb-1">3. Cookie di Terze Parti (Video)</strong>
                 <p>
-                  Il sito potrebbe incorporare video da piattaforme esterne come YouTube o Vimeo. 
-                  Questi servizi potrebbero installare cookie per raccogliere statistiche e preferenze utente.
+                  Il sito incorpora video da piattaforme come YouTube o Vimeo. La visualizzazione di questi contenuti 
+                  potrebbe comportare l'installazione di cookie da parte di queste piattaforme.
                 </p>
-                <div className="flex gap-4 text-sm">
-                  <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-stone-500 underline">Privacy YouTube</a>
-                  <a href="https://vimeo.com/privacy" target="_blank" rel="noopener noreferrer" className="text-stone-500 underline">Privacy Vimeo</a>
-                </div>
               </div>
             </div>
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif mb-4">Gestione delle preferenze</h2>
+            <h2 className="text-2xl font-serif mb-4">Diritti dell'Interessato</h2>
             <p>
-              Oltre a quanto indicato in questo documento, l'utente può gestire le preferenze relative ai 
-              Cookie direttamente all'interno del proprio browser ed impedire – ad esempio – che terze parti 
-              possano installarne. Tramite le preferenze del browser è inoltre possibile eliminare i Cookie 
-              installati in passato.
+              In qualità di interessato, hai il diritto di chiedere al Titolare l'accesso ai tuoi dati personali, 
+              la rettifica o la cancellazione degli stessi, la limitazione del trattamento o di opporti al trattamento. 
+              Le richieste vanno rivolte all'indirizzo email del Titolare.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-serif mb-4">Modifiche a questa Policy</h2>
+            <p>
+              Il Titolare del Trattamento si riserva il diritto di apportare modifiche alla presente policy in qualunque momento 
+              dandone informazione agli Utenti su questa pagina. Si prega dunque di consultare regolarmente questa pagina, 
+              prendendo come riferimento la data di ultima modifica indicata in fondo.
+            </p>
+            <p className="text-sm text-stone-500 mt-4">
+              Ultimo aggiornamento: {new Date().toLocaleDateString('it-IT')}
             </p>
           </section>
         </div>
       </main>
 
-      <footer className="bg-stone-50 py-12 px-6 border-t border-stone-200">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-stone-500">
-          <p>© {new Date().getFullYear()} Federico Norberto Quagliuolo. Tutti i diritti riservati. P.IVA 09318491215</p>
-          <div className="flex gap-6">
-            <Link href="/" className="hover:text-stone-900">Home</Link>
-            <Link href="/cookie-policy" className="hover:text-stone-900">Privacy & Cookie Policy</Link>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
