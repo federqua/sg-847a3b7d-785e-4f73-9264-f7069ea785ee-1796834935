@@ -69,8 +69,8 @@ function HeroSlider({ images }: { images: string[] }) {
   }
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      <AnimatePresence initial={false} custom={direction} mode="wait">
+    <div className="absolute inset-0 overflow-hidden bg-black">
+      <AnimatePresence initial={false}>
         <motion.div
           key={current}
           custom={direction}
@@ -79,11 +79,11 @@ function HeroSlider({ images }: { images: string[] }) {
           animate="center"
           exit="exit"
           transition={{
-            opacity: { duration: 1.2, ease: [0.43, 0.13, 0.23, 0.96] },
+            opacity: { duration: 1.5, ease: "easeInOut" },
             scale: { duration: 8, ease: "linear" },
           }}
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${images[current]})` }}
+          style={{ backgroundImage: `url("${images[current]}")` }}
         />
       </AnimatePresence>
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/30 to-black/50" />
