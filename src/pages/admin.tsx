@@ -80,6 +80,9 @@ export default function AdminPage() {
     featured: false,
     published: true,
   });
+  
+  // Gallery images state
+  const [galleryImages, setGalleryImages] = useState<{id: string, image_url: string}[]>([]);
 
   // Images
   const [heroImages, setHeroImages] = useState<SiteImage[]>([]);
@@ -258,7 +261,7 @@ export default function AdminPage() {
   }
 
   // ========== WEDDINGS ==========
-  function openProjectForm(project?: Project) {
+  async function openProjectForm(project?: Project) {
     if (project) {
       setEditingProject(project);
       setProjectForm({
@@ -268,8 +271,14 @@ export default function AdminPage() {
         cover_image: project.cover_image,
         header_image: project.header_image || "",
         featured: project.featured,
-        published: project.published,
+        published: project.published || false, // Gestione default false se null
       });
+      
+      // Carica immagini galleria reali
+      const portfolioService = await import("@/services/portfolioService");
+      const images = await portfolioService.getProjectImages(project.id);
+      setGalleryImages(images.map(img => ({ id: img.id, image_url: img.image_url })));
+      
     } else {
       setEditingProject(null);
       setProjectForm({
@@ -281,6 +290,7 @@ export default function AdminPage() {
         featured: false,
         published: true,
       });
+      setGalleryImages([]);
     }
     setShowProjectForm(true);
   }
@@ -315,10 +325,20 @@ export default function AdminPage() {
         slug: editingProject?.slug || baseSlug,
       };
       
+      let savedProject;
       if (editingProject) {
-        await updateProject(editingProject.id, data);
+        savedProject = await updateProject(editingProject.id, data);
       } else {
-        await createProject(data);
+        savedProject = await createProject(data);
+        
+        // Se è un nuovo progetto e ci sono immagini in galleryImages (che sono temporanee)
+        // dobbiamo salvarle ora nel DB collegate al nuovo progetto
+        if (savedProject && galleryImages.length > 0) {
+          const portfolioService = await import("@/services/portfolioService");
+          for (const img of galleryImages) {
+            await portfolioService.addProjectImage(savedProject.id, img.image_url);
+          }
+        }
       }
       
       setShowProjectForm(false);
@@ -872,14 +892,80 @@ export default function AdminPage() {
 
             <Separator />
 
-            <div className="space-y-2">
-              <Label>Descrizione</Label>
-              <Textarea 
-                value={projectForm.story_text}
-                onChange={(e) => setProjectForm({...projectForm, story_text: e.target.value})}
-                placeholder="Racconta la storia..."
-                rows={4}
-              />
+            <div className="space-y-4">
+              <Label className="text-lg font-serif">Galleria Fotografica</Label>
+              <div className="border-2 border-dashed rounded-lg p-6 bg-stone-50">
+                <ImageUploader
+                  folder={`projects/${editingProject?.slug || 'temp'}/gallery`}
+                  onUploadComplete={async (results) => {
+                    // Se stiamo modificando un progetto esistente, salviamo subito le immagini nel DB
+                    if (editingProject) {
+                      const newImages = [];
+                      for (const result of results) {
+                        try {
+                          // Usa il servizio per aggiungere l'immagine al database
+                          // Nota: addProjectImage deve essere importato/disponibile
+                          // Se non è esportato direttamente, dovrò aggiungerlo agli import o usare supabase diretto qui
+                          // Per ora uso supabase diretto per brevità o importo addProjectImage
+                          const { data, error } = await import("@/services/portfolioService").then(m => 
+                            m.addProjectImage(editingProject.id, result.url)
+                          );
+                          
+                          if (data) newImages.push(data);
+                        } catch (e) {
+                          console.error("Errore salvataggio immagine:", e);
+                        }
+                      }
+                      // Aggiorna la vista locale
+                      if (newImages.length > 0) {
+                        // Ricarica le immagini per essere sicuri dell'ordine e ID
+                        import("@/services/portfolioService").then(async m => {
+                          const images = await m.getProjectImages(editingProject.id);
+                          setGalleryImages(images.map(img => ({ id: img.id, image_url: img.image_url })));
+                        });
+                      }
+                      alert(`${results.length} immagini aggiunte alla galleria!`);
+                    } else {
+                      // Progetto nuovo: salviamo solo nello stato locale temporaneo
+                      // Le collegheremo al progetto dopo il salvataggio del progetto stesso
+                      const tempImages = results.map((r, i) => ({
+                        id: `temp-${Date.now()}-${i}`,
+                        image_url: r.url
+                      }));
+                      setGalleryImages([...galleryImages, ...tempImages]);
+                    }
+                  }}
+                  maxWidth={1920}
+                />
+              </div>
+              
+              {/* Anteprima immagini galleria esistenti */}
+              {galleryImages.length > 0 && (
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-4">
+                  {galleryImages.map((img) => (
+                    <div key={img.id} className="aspect-square relative group bg-stone-100 rounded-md overflow-hidden">
+                      <img src={img.image_url} alt="" className="w-full h-full object-cover" />
+                      <Button 
+                        variant="destructive" 
+                        size="icon"
+                        className="h-6 w-6 absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={async (e) => {
+                          e.preventDefault();
+                          if (editingProject && !img.id.startsWith('temp-')) {
+                            if (!confirm("Eliminare questa foto?")) return;
+                            await import("@/services/portfolioService").then(m => m.deleteProjectImage(img.id));
+                            setGalleryImages(galleryImages.filter(i => i.id !== img.id));
+                          } else {
+                            setGalleryImages(galleryImages.filter(i => i.id !== img.id));
+                          }
+                        }}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <Separator />
