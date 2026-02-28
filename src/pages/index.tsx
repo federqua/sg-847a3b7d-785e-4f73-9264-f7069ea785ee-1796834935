@@ -675,18 +675,21 @@ export default function Home() {
                 </ul>
               </div>
               <div>
-                <p className="text-xs tracking-widest uppercase text-stone-500 mb-6">Privacy</p>
+                <p className="text-xs tracking-widest uppercase text-stone-500 mb-6">Legal</p>
                 <ul className="space-y-3">
-                  <li><Link href="/privacy" className="text-stone-400 hover:text-white transition-colors">Privacy Policy</Link></li>
-                  <li><Link href="/cookie" className="text-stone-400 hover:text-white transition-colors">Cookie Policy</Link></li>
+                  <li><Link href="/cookie-policy" className="text-stone-400 hover:text-white transition-colors">Privacy & Cookie Policy</Link></li>
                 </ul>
               </div>
             </div>
-            <div className="pt-8 border-t border-stone-900 flex flex-col md:flex-row justify-between items-center gap-4">
-              <p className="text-stone-500 text-xs">Copyright: Frontpage Studio di Federico Quagliuolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.</p>
-              <div className="flex gap-6 text-xs text-stone-500">
-                <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-                <a href="#" className="hover:text-white transition-colors">Cookie Policy</a>
+            <div className="border-t border-stone-200 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-stone-500">
+              <p>© {new Date().getFullYear()} Federico Norberto Quagliuolo. P.IVA 09318491215</p>
+              <div className="flex gap-6 mt-4 md:mt-0">
+                <Link href="/cookie-policy" className="hover:text-stone-900 transition-colors">
+                  Privacy & Cookie Policy
+                </Link>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-stone-900 transition-colors">
+                  Instagram
+                </a>
               </div>
             </div>
           </div>

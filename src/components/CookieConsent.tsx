@@ -5,7 +5,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function CookieConsent() {
+interface CookieConsentProps {
+  onConsentUpdate?: (consent: "accepted" | "declined") => void;
+}
+
+export function CookieConsent({ onConsentUpdate }: CookieConsentProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -15,17 +19,24 @@ export function CookieConsent() {
       // Show banner after a small delay for better UX
       const timer = setTimeout(() => setIsVisible(true), 1000);
       return () => clearTimeout(timer);
+    } else {
+        // Se c'è già una scelta, comunichiamola subito all'app
+        if (onConsentUpdate && (consent === "accepted" || consent === "declined")) {
+            onConsentUpdate(consent as "accepted" | "declined");
+        }
     }
-  }, []);
+  }, [onConsentUpdate]);
 
   const acceptCookies = () => {
     localStorage.setItem("cookie-consent", "accepted");
     setIsVisible(false);
+    if (onConsentUpdate) onConsentUpdate("accepted");
   };
 
   const declineCookies = () => {
     localStorage.setItem("cookie-consent", "declined");
     setIsVisible(false);
+    if (onConsentUpdate) onConsentUpdate("declined");
   };
 
   return (
@@ -62,7 +73,7 @@ export function CookieConsent() {
               Cliccando su "Accetta tutto", acconsenti al nostro utilizzo dei cookie.
               <br />
               <Link href="/cookie-policy" className="underline hover:text-stone-900 dark:hover:text-white mt-1 inline-block">
-                Leggi la Cookie Policy
+                Leggi la Privacy & Cookie Policy
               </Link>
             </p>
 
