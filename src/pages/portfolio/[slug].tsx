@@ -22,6 +22,10 @@ export default function PortfolioDetailPage() {
   const router = useRouter();
   const { slug } = router.query;
   const { t, locale } = useLocale();
+
+  const getLocalizedHref = (path: string) => {
+    return locale === 'en' ? `/en${path}` : path;
+  };
   
   const [project, setProject] = useState<Project | null>(null);
   const [images, setImages] = useState<ProjectImage[]>([]);
