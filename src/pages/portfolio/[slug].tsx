@@ -151,7 +151,7 @@ export default function PortfolioDetailPage() {
               className="text-center"
             >
               <Heart className="w-8 h-8 text-rose-400 mx-auto mb-6" />
-              <h2 className="font-serif text-2xl md:text-3xl mb-6">{project.story_title || (locale === 'it' ? 'La loro storia' : 'Their Story')}</h2>
+              <h2 className="font-serif text-2xl md:text-3xl mb-6">{locale === 'it' ? 'La loro storia' : 'Their Story'}</h2>
               <p className="text-stone-600 leading-relaxed text-lg whitespace-pre-line">
                 {project.story_text}
               </p>

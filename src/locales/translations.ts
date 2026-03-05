@@ -8,6 +8,10 @@ export const translations = {
       journal: "Journal",
       contatti: "Contatti",
     },
+    common: {
+      loading: "Caricamento...",
+      error: "Si è verificato un errore",
+    },
     home: {
       heroTitle1: "La precisione del reportage,",
       heroTitle2: "l'anima del matrimonio",
@@ -34,14 +38,6 @@ export const translations = {
       studio: "Studio",
       studioAddress: "Napoli, Italia - Disponibile in tutta Europa",
       formTitle: "Richiedi una consulenza"
-    },
-    footer: {
-      rights: "Tutti i diritti riservati",
-      vat: "P.IVA",
-    },
-    common: {
-      loading: "Caricamento...",
-      error: "Si è verificato un errore",
     },
     chiSono: {
       heroLabel: "La Mia Storia",
@@ -140,16 +136,6 @@ export const translations = {
       comingSoon: "Immagini in arrivo",
       footerText: "Copyright: Frontpage Studio di Federico Quagliauolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito."
     },
-    footer: {
-      rights: "Tutti i diritti riservati",
-      vat: "P.IVA",
-      description: "Fotografia di matrimonio con gli standard dell'istituzionale. Zero improvvisazione, massima affidabilità.",
-      menu: "Menu",
-      legal: "Legal",
-      privacy: "Privacy & Cookie Policy",
-      reserved: "Area Riservata",
-      address: "Vicolo I Conservatorio 18, 83100 Avellino"
-    },
     contatti: {
       metaTitle: "Contatti",
       metaDesc: "Contattami per il tuo matrimonio. Raccontiamo insieme la vostra storia.",
@@ -212,6 +198,16 @@ export const translations = {
       sending: "Invio in corso...",
       success: "Grazie per la tua richiesta! Ti risponderò entro 24 ore.",
       error: "Si è verificato un errore. Riprova più tardi."
+    },
+    footer: {
+      rights: "Tutti i diritti riservati",
+      vat: "P.IVA",
+      description: "Fotografia di matrimonio con gli standard dell'istituzionale. Zero improvvisazione, massima affidabilità.",
+      menu: "Menu",
+      legal: "Legal",
+      privacy: "Privacy & Cookie Policy",
+      reserved: "Area Riservata",
+      address: "Vicolo I Conservatorio 18, 83100 Avellino"
     }
   },
   en: {
@@ -222,6 +218,10 @@ export const translations = {
       party: "Party",
       journal: "Journal",
       contatti: "Contact",
+    },
+    common: {
+      loading: "Loading...",
+      error: "An error occurred",
     },
     home: {
       heroTitle1: "The precision of reportage,",
@@ -249,20 +249,6 @@ export const translations = {
       studio: "Studio",
       studioAddress: "Naples, Italy - Available throughout Europe",
       formTitle: "Request a consultation"
-    },
-    footer: {
-      rights: "All rights reserved",
-      vat: "VAT",
-      description: "Wedding photography with institutional standards. Zero improvisation, maximum reliability.",
-      menu: "Menu",
-      legal: "Legal",
-      privacy: "Privacy & Cookie Policy",
-      reserved: "Reserved Area",
-      address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy"
-    },
-    common: {
-      loading: "Loading...",
-      error: "An error occurred",
     },
     chiSono: {
       heroLabel: "My Story",
@@ -361,18 +347,6 @@ export const translations = {
       comingSoon: "Images coming soon",
       footerText: "Copyright: Frontpage Studio by Federico Quagliauolo - VAT 09318491215. All rights reserved, reproduction of any content on the site, even partial, is strictly prohibited."
     },
-    contact: {
-      title: "Contact Me",
-      name: "Name",
-      email: "Email",
-      phone: "Phone",
-      date: "Wedding Date",
-      message: "Message",
-      send: "Send Request",
-      sending: "Sending...",
-      success: "Thank you for your request! I will reply within 24 hours.",
-      error: "An error occurred. Please try again later."
-    },
     contatti: {
       metaTitle: "Contact",
       metaDesc: "Contact me for your wedding. Let's tell your story together.",
@@ -423,6 +397,28 @@ export const translations = {
       travelInfo: "I travel throughout Italy to capture your most important stories. Limited availability: only 20 weddings per year.",
       map: "Naples - Avellino - Italy",
       mapDesc: "Available throughout Italy and abroad"
+    },
+    contact: {
+      title: "Contact Me",
+      name: "Name",
+      email: "Email",
+      phone: "Phone",
+      date: "Wedding Date",
+      message: "Message",
+      send: "Send Request",
+      sending: "Sending...",
+      success: "Thank you for your request! I will reply within 24 hours.",
+      error: "An error occurred. Please try again later."
+    },
+    footer: {
+      rights: "All rights reserved",
+      vat: "VAT",
+      description: "Wedding photography with institutional standards. Zero improvisation, maximum reliability.",
+      menu: "Menu",
+      legal: "Legal",
+      privacy: "Privacy & Cookie Policy",
+      reserved: "Reserved Area",
+      address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy"
     }
   }
 };
