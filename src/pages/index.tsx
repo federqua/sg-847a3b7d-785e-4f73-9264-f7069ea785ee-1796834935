@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
-import { ArrowDown, ArrowRight, Play, Mail, Phone, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, Play, Mail, Phone, MapPin, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useLocale } from "@/hooks/useLocale";
@@ -242,6 +242,31 @@ function ContactForm() {
     }
   };
 
+  if (status === "success") {
+    return (
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="h-full flex flex-col items-center justify-center text-center p-8 bg-stone-50 border border-stone-100 min-h-[400px]"
+      >
+        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-6">
+          <CheckCircle className="w-8 h-8 text-green-600" />
+        </div>
+        <h3 className="font-serif text-2xl text-stone-900 mb-4">{t.contact.success}</h3>
+        <p className="text-stone-500 mb-8 max-w-sm">
+          {t.contatti?.thankYouDesc || "Ho ricevuto la tua richiesta e ti risponderò al più presto."}
+        </p>
+        <Button 
+          onClick={() => setStatus("idle")} 
+          variant="outline"
+          className="rounded-none border-stone-300 text-stone-600 hover:text-stone-900 hover:border-stone-900"
+        >
+          Invia un altro messaggio
+        </Button>
+      </motion.div>
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid md:grid-cols-2 gap-6">
@@ -315,16 +340,6 @@ function ContactForm() {
       >
         {status === "loading" ? t.contact.sending : t.contact.send}
       </button>
-      
-      {status === "success" && (
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded"
-        >
-          <p className="font-medium">{t.contact.success}</p>
-        </motion.div>
-      )}
       
       {status === "error" && (
         <motion.div 
