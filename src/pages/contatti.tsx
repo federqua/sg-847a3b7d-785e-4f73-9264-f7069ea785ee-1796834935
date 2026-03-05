@@ -99,11 +99,33 @@ export default function Contatti() {
 
     setIsSubmitting(true);
 
-    // Simulate API call - in production, send to your backend/Supabase
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          date: formData.weddingDate,
+          location: formData.location,
+          message: formData.message,
+        }),
+      });
 
-    setIsSubmitting(false);
-    setIsSubmitted(true);
+      if (!response.ok) throw new Error("Errore nell'invio");
+
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      setIsSubmitting(false);
+      toast({
+        title: t.common.error,
+        description: "Impossibile inviare il messaggio. Riprova più tardi.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleChange = (
