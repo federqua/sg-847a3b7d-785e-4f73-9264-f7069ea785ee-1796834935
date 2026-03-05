@@ -309,7 +309,8 @@ export const translations = {
       legal: "Legal",
       privacy: "Privacy & Cookie Policy",
       reserved: "Area Riservata",
-      address: "Vicolo I Conservatorio 18, 83100 Avellino"
+      address: "Vicolo I Conservatorio 18, 83100 Avellino",
+      copyrightOwner: "Frontpage Studio di Federico Quagliuolo"
     }
   },
   en: {
@@ -622,7 +623,8 @@ export const translations = {
       legal: "Legal",
       privacy: "Privacy & Cookie Policy",
       reserved: "Reserved Area",
-      address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy"
+      address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy",
+      copyrightOwner: "Frontpage Studio by Federico Quagliuolo"
     }
   }
 };

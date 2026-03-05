@@ -36,7 +36,7 @@ export function Footer() {
         </div>
         <div className="border-t border-stone-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-stone-500">
           <div className="flex flex-col md:flex-row gap-1 md:gap-4 text-center md:text-left">
-            <p>© {currentYear} Federico Norberto Quagliauolo.</p>
+            <p>© {currentYear} {t.footer.copyrightOwner}.</p>
             <p>{t.footer.vat} 09318491215</p>
             <p>{t.footer.address}</p>
           </div>
