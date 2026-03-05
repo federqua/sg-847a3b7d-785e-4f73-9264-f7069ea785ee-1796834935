@@ -134,7 +134,53 @@ export const translations = {
       },
       imagesCount: "foto in questa sezione",
       comingSoon: "Immagini in arrivo",
-      footerText: "Copyright: Frontpage Studio di Federico Quagliauolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito."
+      footerText: "Copyright: Frontpage Studio di Federico Quagliauolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.",
+      packages: {
+        title: "Scegli il pacchetto ritagliato su misura per la tua festa",
+        digital: {
+          name: "DIGITAL",
+          subtitle: "Il racconto digitale della festa",
+          features: [
+            "Un fotografo per tutta la serata",
+            "Consegna rapida",
+            "Selezione e sviluppo degli scatti"
+          ]
+        },
+        polaroid: {
+          name: "POLAROID",
+          subtitle: "Tutti le vogliono: regala un ricordo!",
+          badge: "Più Scelto",
+          features: [
+            "Fotografia digitale",
+            "Consegna rapida",
+            "Sviluppo e foto selezionate",
+            "Stampa e consegna a fine serata agli ospiti di un tavolo ricco di foto"
+          ]
+        },
+        storytelling: {
+          name: "STORYTELLING",
+          subtitle: "Per non perdere nulla.",
+          features: [
+            "Pacchetto digitale",
+            "Consegna digitale prioritaria su archivio dedicato",
+            "Pacchetto polaroid o stampe 10×15 senza variazioni di prezzo",
+            "Album della festa"
+          ]
+        },
+        infoBtn: "Richiedi Info",
+        scroll: "Scorri in basso per vedere le nostre foto"
+      }
+    },
+    blog: {
+      title: "Blog",
+      subtitle: "Sezione in sviluppo. Presto troverai qui articoli e storie dal mondo del wedding photography.",
+      backHome: "Torna alla Home",
+      metaTitle: "Blog | Frontpage Studio",
+      metaDesc: "Articoli e storie dal mondo del wedding photography",
+      postTitle: "Articolo in arrivo",
+      postSlug: "Slug:",
+      postDesc: "Questa sezione è in sviluppo. Gli articoli saranno disponibili prossimamente.",
+      backBlog: "← Torna al Blog"
     },
     contatti: {
       metaTitle: "Contatti",
@@ -345,7 +391,53 @@ export const translations = {
       },
       imagesCount: "photos in this section",
       comingSoon: "Images coming soon",
-      footerText: "Copyright: Frontpage Studio by Federico Quagliauolo - VAT 09318491215. All rights reserved, reproduction of any content on the site, even partial, is strictly prohibited."
+      footerText: "Copyright: Frontpage Studio by Federico Quagliauolo - VAT 09318491215. All rights reserved, reproduction of any content on the site, even partial, is strictly prohibited.",
+      packages: {
+        title: "Choose the package tailored for your party",
+        digital: {
+          name: "DIGITAL",
+          subtitle: "The digital story of the party",
+          features: [
+            "A photographer for the whole evening",
+            "Fast delivery",
+            "Selection and development of shots"
+          ]
+        },
+        polaroid: {
+          name: "POLAROID",
+          subtitle: "Everyone wants them: give a memory!",
+          badge: "Best Seller",
+          features: [
+            "Digital photography",
+            "Fast delivery",
+            "Development and selected photos",
+            "Printing and delivery at the end of the evening to guests of a table full of photos"
+          ]
+        },
+        storytelling: {
+          name: "STORYTELLING",
+          subtitle: "To not miss anything.",
+          features: [
+            "Digital package",
+            "Priority digital delivery on dedicated archive",
+            "Polaroid package or 10×15 prints without price changes",
+            "Party album"
+          ]
+        },
+        infoBtn: "Request Info",
+        scroll: "Scroll down to see our photos"
+      }
+    },
+    blog: {
+      title: "Journal",
+      subtitle: "Section under development. Soon you will find articles and stories from the world of wedding photography here.",
+      backHome: "Back to Home",
+      metaTitle: "Journal | Frontpage Studio",
+      metaDesc: "Articles and stories from the world of wedding photography",
+      postTitle: "Article coming soon",
+      postSlug: "Slug:",
+      postDesc: "This section is under development. Articles will be available soon.",
+      backBlog: "← Back to Journal"
     },
     contatti: {
       metaTitle: "Contact",
