@@ -6,10 +6,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Lightbox } from "@/components/Lightbox";
 import { MasonryGallery } from "@/components/MasonryGallery";
-import { translations } from "@/locales/translations";
+import { useLocale } from "@/hooks/useLocale";
 import { getProjectBySlug, getProjectImages, type Project } from "@/services/portfolioService";
 import { ArrowLeft, MapPin, Heart } from "lucide-react";
-import { useLocale } from "@/hooks/useLocale";
 
 interface ProjectImage {
   id: string;
@@ -23,10 +22,6 @@ export default function PortfolioDetailPage() {
   const router = useRouter();
   const { slug } = router.query;
   const { t, locale } = useLocale();
-  
-  const getLocalizedHref = (path: string) => {
-    return locale === 'en' ? `/en${path}` : path;
-  };
   
   const [project, setProject] = useState<Project | null>(null);
   const [images, setImages] = useState<ProjectImage[]>([]);
