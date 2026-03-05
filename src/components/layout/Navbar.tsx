@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { cn } from "@/lib/utils";
 import { Menu, X, Globe } from "lucide-react";
-import { translations } from "@/locales/translations";
+import { useLocale } from "@/hooks/useLocale";
 
 interface NavbarProps {
   variant?: "transparent" | "solid";
@@ -13,16 +13,22 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const router = useRouter();
-  const { locale, asPath } = router;
-  const t = translations[locale as keyof typeof translations] || translations.it;
+  const { t, locale, isEn, getToggleLink } = useLocale();
+
+  const getLocalizedHref = (path: string) => {
+    if (isEn) {
+      return `/en${path}`;
+    }
+    return path;
+  };
 
   const navItems = [
-    { name: t.nav.chiSono, href: "/chi-sono" },
-    { name: t.nav.portfolio, href: "/portfolio" },
-    { name: t.nav.film, href: "/film" },
-    { name: t.nav.party, href: "/party" },
-    { name: t.nav.journal, href: "/blog" },
-    { name: t.nav.contatti, href: "/contatti" },
+    { name: t.nav.chiSono, href: getLocalizedHref("/chi-sono") },
+    { name: t.nav.portfolio, href: getLocalizedHref("/portfolio") },
+    { name: t.nav.film, href: getLocalizedHref("/film") },
+    { name: t.nav.party, href: getLocalizedHref("/party") },
+    { name: t.nav.journal, href: getLocalizedHref("/blog") },
+    { name: t.nav.contatti, href: getLocalizedHref("/contatti") },
   ];
 
   useEffect(() => {
@@ -72,8 +78,7 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
             </nav>
 
             <Link
-              href={asPath}
-              locale={locale === "it" ? "en" : "it"}
+              href={getToggleLink()}
               className={cn(
                 "text-xs tracking-widest uppercase font-medium border px-2 py-1 transition-all duration-300 hover:bg-white/10",
                 isDarkText ? "border-stone-300 text-stone-800" : "border-white/30 text-white"
@@ -85,8 +90,7 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
 
           <div className="md:hidden z-50 flex items-center gap-4">
             <Link
-              href={asPath}
-              locale={locale === "it" ? "en" : "it"}
+              href={getToggleLink()}
               className={cn(
                 "text-xs tracking-widest uppercase font-bold",
                 isDarkText ? "text-stone-900" : "text-white"
