@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Head from "next/head";
+import { useRouter } from "next/router";
+import { translations } from "@/locales/translations";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, X, Volume2, VolumeX, Maximize, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { videoService, type Video } from "@/services/videoService";
 
 export default function Film() {
+  const router = useRouter();
+  const t = translations[router.locale as keyof typeof translations] || translations.it;
   const [featuredVideo, setFeaturedVideo] = useState<Video | null>(null);
   const [videos, setVideos] = useState<Video[]>([]);
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
@@ -51,11 +55,11 @@ export default function Film() {
     return (
       <>
         <Head>
-          <title>Film | Federqua Wedding</title>
+          <title>{t.film.heroLabel} | Federqua Wedding</title>
           <meta name="description" content="Wedding films by Federqua" />
         </Head>
         <div className="min-h-screen bg-black flex items-center justify-center">
-          <div className="animate-pulse text-white">Loading...</div>
+          <div className="animate-pulse text-white">{t.common.loading}</div>
         </div>
       </>
     );
@@ -64,7 +68,7 @@ export default function Film() {
   return (
     <>
       <Head>
-        <title>Film | Federqua Wedding</title>
+        <title>{t.film.heroLabel} | Federqua Wedding</title>
         <meta name="description" content="Cinematic wedding films by Federqua" />
       </Head>
 
@@ -107,7 +111,7 @@ export default function Film() {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
                 >
-                  In Evidenza
+                  {t.film.heroLabel}
                 </motion.p>
                 
                 <h1 className="text-4xl md:text-6xl lg:text-7xl font-light mb-6 leading-tight">
@@ -126,12 +130,12 @@ export default function Film() {
                     className="flex items-center gap-3 bg-white text-black px-8 py-4 rounded-md hover:bg-white/90 transition-all duration-300 font-medium"
                   >
                     <Play className="w-5 h-5 fill-black" />
-                    Riproduci
+                    {t.film.play}
                   </button>
                   
                   <button className="flex items-center gap-3 bg-white/20 backdrop-blur-sm text-white px-8 py-4 rounded-md hover:bg-white/30 transition-all duration-300">
                     <Info className="w-5 h-5" />
-                    Altre Info
+                    {t.film.moreInfo}
                   </button>
                 </div>
               </motion.div>
@@ -148,7 +152,7 @@ export default function Film() {
             viewport={{ once: true }}
           >
             <h2 className="text-2xl md:text-3xl font-light mb-8 text-white/90">
-              Tutti i Video
+              {t.film.allVideos}
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

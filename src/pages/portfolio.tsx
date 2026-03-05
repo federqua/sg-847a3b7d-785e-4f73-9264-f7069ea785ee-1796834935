@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { translations } from "@/locales/translations";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { getAllProjects } from "@/services/portfolioService";
@@ -9,6 +11,8 @@ import type { Tables } from "@/integrations/supabase/types";
 type Project = Tables<"projects">;
 
 export default function Portfolio() {
+  const router = useRouter();
+  const t = translations[router.locale as keyof typeof translations] || translations.it;
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,8 +28,8 @@ export default function Portfolio() {
   return (
     <>
       <Head>
-        <title>Portfolio | Federqua - Frontpage Studio</title>
-        <meta name="description" content="Portfolio matrimoni ed eventi esclusivi." />
+        <title>{t.portfolio.title} | Federqua - Frontpage Studio</title>
+        <meta name="description" content={t.portfolio.subtitle} />
       </Head>
 
       <Navbar />
@@ -33,13 +37,13 @@ export default function Portfolio() {
       <main className="min-h-screen bg-white pt-32 pb-20">
         <section className="container mx-auto px-6 mb-16 text-center">
           <span className="text-stone-400 text-xs tracking-widest uppercase block mb-4">
-            Selected Works
+            {t.portfolio.label}
           </span>
           <h1 className="text-4xl md:text-6xl font-serif text-stone-900 mb-8">
-            Storie d'Amore
+            {t.portfolio.title}
           </h1>
           <p className="max-w-xl mx-auto text-stone-500 font-light font-sans">
-            Una collezione di racconti visivi. Ogni matrimonio è un capitolo unico.
+            {t.portfolio.subtitle}
           </p>
         </section>
 
@@ -49,7 +53,7 @@ export default function Portfolio() {
           </div>
         ) : projects.length === 0 ? (
           <div className="container mx-auto px-4 text-center py-20">
-            <p className="text-stone-500">Nessun progetto disponibile al momento.</p>
+            <p className="text-stone-500">{t.portfolio.empty}</p>
           </div>
         ) : (
           <section className="container mx-auto px-4">

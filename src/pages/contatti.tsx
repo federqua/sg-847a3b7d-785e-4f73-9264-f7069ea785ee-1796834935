@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import Head from "next/head";
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { translations } from "@/locales/translations";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +41,8 @@ export default function Contatti() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [headerImage, setHeaderImage] = useState<SiteImage | null>(null);
+  const router = useRouter();
+  const t = translations[router.locale as keyof typeof translations] || translations.it;
 
   useEffect(() => {
     async function loadHeaderImage() {
@@ -54,27 +58,27 @@ export default function Contatti() {
     const newErrors: FormErrors = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = "Il nome è obbligatorio";
+      newErrors.name = t.contatti.errors.name;
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = "L'email è obbligatoria";
+      newErrors.email = t.contatti.errors.emailRequired;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Inserisci un'email valida";
+      newErrors.email = t.contatti.errors.emailInvalid;
     }
 
     if (!formData.weddingDate) {
-      newErrors.weddingDate = "La data del matrimonio è obbligatoria";
+      newErrors.weddingDate = t.contatti.errors.date;
     }
 
     if (!formData.location.trim()) {
-      newErrors.location = "La location è obbligatoria";
+      newErrors.location = t.contatti.errors.location;
     }
 
     if (!formData.message.trim()) {
-      newErrors.message = "Il messaggio è obbligatorio";
+      newErrors.message = t.contatti.errors.messageRequired;
     } else if (formData.message.length < 20) {
-      newErrors.message = "Il messaggio deve essere di almeno 20 caratteri";
+      newErrors.message = t.contatti.errors.messageLength;
     }
 
     setErrors(newErrors);
@@ -110,8 +114,8 @@ export default function Contatti() {
     return (
       <>
         <Head>
-          <title>Messaggio Inviato | Federqua - Wedding Photography</title>
-          <meta name="description" content="Grazie per avermi contattato. Ti risponderò al più presto." />
+          <title>{t.contatti.successTitle} | Federqua - Wedding Photography</title>
+          <meta name="description" content={t.contatti.successDesc} />
         </Head>
 
         <Navbar />
@@ -124,12 +128,11 @@ export default function Contatti() {
               </div>
               
               <h1 className="text-3xl md:text-4xl font-serif text-stone-900 mb-6">
-                Grazie per il tuo messaggio
+                {t.contatti.thankYouTitle}
               </h1>
               
               <p className="text-stone-600 text-lg leading-relaxed mb-8">
-                Ho ricevuto la tua richiesta e ti risponderò entro 24-48 ore. 
-                Nel frattempo, puoi esplorare il mio portfolio per conoscere meglio il mio stile.
+                {t.contatti.thankYouDesc}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -137,13 +140,13 @@ export default function Contatti() {
                   href="/portfolio"
                   className="bg-stone-900 text-white hover:bg-stone-800 px-8 py-3 text-xs tracking-widest uppercase inline-block transition-all duration-300"
                 >
-                  Vai al Portfolio
+                  {t.contatti.backPortfolio}
                 </Link>
                 <Link
                   href="/"
                   className="border border-stone-300 text-stone-700 hover:bg-stone-100 px-8 py-3 text-xs tracking-widest uppercase inline-block transition-all duration-300"
                 >
-                  Torna alla Home
+                  {t.contatti.backHome}
                 </Link>
               </div>
             </div>
@@ -156,8 +159,8 @@ export default function Contatti() {
   return (
     <>
       <Head>
-        <title>Contatti | Frontpage Studio - Wedding Photography</title>
-        <meta name="description" content="Contattami per il tuo matrimonio. Raccontiamo insieme la vostra storia." />
+        <title>{t.contatti.metaTitle} | Frontpage Studio - Wedding Photography</title>
+        <meta name="description" content={t.contatti.metaDesc} />
       </Head>
 
       <Navbar />
@@ -175,14 +178,13 @@ export default function Contatti() {
           <div className="absolute inset-0 bg-black/40" />
           <div className="container mx-auto max-w-4xl text-center relative z-10">
             <span className="text-stone-300 text-xs tracking-[0.3em] uppercase block mb-6">
-              Get in Touch
+              {t.contatti.heroLabel}
             </span>
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif text-white mb-8 leading-tight">
-              Iniziamo a <span className="italic text-stone-300 font-light">parlare</span>
+              {t.contatti.heroTitle} <span className="italic text-stone-300 font-light">{t.contatti.heroTitleItalic}</span>
             </h1>
             <p className="text-stone-200 text-lg md:text-xl font-light leading-relaxed max-w-2xl mx-auto">
-              Raccontami del vostro matrimonio. Ogni storia è unica e voglio conoscere la vostra.
-              Compila il form qui sotto e ti risponderò al più presto.
+              {t.contatti.heroDesc}
             </p>
           </div>
         </section>
@@ -194,10 +196,10 @@ export default function Contatti() {
               {/* Form */}
               <div className="bg-white p-8 md:p-12 rounded-sm shadow-sm">
                 <h2 className="text-2xl font-serif text-stone-900 mb-2">
-                  Richiedi Informazioni
+                  {t.contatti.formTitle}
                 </h2>
                 <p className="text-stone-500 text-sm mb-8">
-                  Compila tutti i campi obbligatori. Ti risponderò entro 24-48 ore.
+                  {t.contatti.formDesc}
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -205,14 +207,14 @@ export default function Contatti() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label htmlFor="name" className="text-stone-700 text-sm font-medium">
-                        Nome e Cognome <span className="text-red-500">*</span>
+                        {t.contatti.labels.name} <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         id="name"
                         name="name"
                         value={formData.name}
                         onChange={handleChange}
-                        placeholder="Mario Rossi"
+                        placeholder={t.contatti.placeholders.name}
                         className={cn(
                           "rounded-none border-stone-200 focus:border-stone-400 focus:ring-stone-400",
                           errors.name && "border-red-300"
@@ -225,7 +227,7 @@ export default function Contatti() {
 
                     <div className="space-y-2">
                       <Label htmlFor="email" className="text-stone-700 text-sm font-medium">
-                        Email <span className="text-red-500">*</span>
+                        {t.contatti.labels.email} <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         id="email"
@@ -233,7 +235,7 @@ export default function Contatti() {
                         type="email"
                         value={formData.email}
                         onChange={handleChange}
-                        placeholder="mario@example.com"
+                        placeholder={t.contatti.placeholders.email}
                         className={cn(
                           "rounded-none border-stone-200 focus:border-stone-400 focus:ring-stone-400",
                           errors.email && "border-red-300"
@@ -248,7 +250,7 @@ export default function Contatti() {
                   {/* Phone */}
                   <div className="space-y-2">
                     <Label htmlFor="phone" className="text-stone-700 text-sm font-medium">
-                      Telefono
+                      {t.contatti.labels.phone}
                     </Label>
                     <Input
                       id="phone"
@@ -256,7 +258,7 @@ export default function Contatti() {
                       type="tel"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="+39 123 456 7890"
+                      placeholder={t.contatti.placeholders.phone}
                       className="rounded-none border-stone-200 focus:border-stone-400 focus:ring-stone-400"
                     />
                   </div>
@@ -265,7 +267,7 @@ export default function Contatti() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label htmlFor="weddingDate" className="text-stone-700 text-sm font-medium">
-                        Data Matrimonio <span className="text-red-500">*</span>
+                        {t.contatti.labels.date} <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         id="weddingDate"
@@ -285,14 +287,14 @@ export default function Contatti() {
 
                     <div className="space-y-2">
                       <Label htmlFor="location" className="text-stone-700 text-sm font-medium">
-                        Location <span className="text-red-500">*</span>
+                        {t.contatti.labels.location} <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         id="location"
                         name="location"
                         value={formData.location}
                         onChange={handleChange}
-                        placeholder="Villa, Città, Regione"
+                        placeholder={t.contatti.placeholders.location}
                         className={cn(
                           "rounded-none border-stone-200 focus:border-stone-400 focus:ring-stone-400",
                           errors.location && "border-red-300"
@@ -307,14 +309,14 @@ export default function Contatti() {
                   {/* Message */}
                   <div className="space-y-2">
                     <Label htmlFor="message" className="text-stone-700 text-sm font-medium">
-                      Raccontami la vostra storia <span className="text-red-500">*</span>
+                      {t.contatti.labels.message} <span className="text-red-500">*</span>
                     </Label>
                     <Textarea
                       id="message"
                       name="message"
                       value={formData.message}
                       onChange={handleChange}
-                      placeholder="Come vi siete conosciuti? Che tipo di matrimonio state pianificando? Cosa è più importante per voi?"
+                      placeholder={t.contatti.placeholders.message}
                       rows={6}
                       className={cn(
                         "rounded-none border-stone-200 focus:border-stone-400 focus:ring-stone-400 resize-none",
@@ -335,12 +337,12 @@ export default function Contatti() {
                     {isSubmitting ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Invio in corso...
+                        {t.contatti.submitting}
                       </>
                     ) : (
                       <>
                         <Send className="w-4 h-4 mr-2" />
-                        Invia Richiesta
+                        {t.contatti.submit}
                       </>
                     )}
                   </Button>
@@ -355,7 +357,7 @@ export default function Contatti() {
                 className="space-y-8"
               >
                 <div>
-                  <h3 className="font-serif text-2xl mb-6">Informazioni di contatto</h3>
+                  <h3 className="font-serif text-2xl mb-6">{t.contatti.infoTitle}</h3>
                   <div className="space-y-4">
                     <a 
                       href="mailto:federico@frontpagestudio.it" 
@@ -365,7 +367,7 @@ export default function Contatti() {
                         <Mail className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">Email</p>
+                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">{t.contatti.labels.email}</p>
                         <p className="font-medium text-stone-900">federico@frontpagestudio.it</p>
                       </div>
                     </a>
@@ -378,7 +380,7 @@ export default function Contatti() {
                         <Phone className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">Telefono</p>
+                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">{t.contatti.labels.phone}</p>
                         <p className="font-medium text-stone-900">+39 375 590 6426</p>
                       </div>
                     </a>
@@ -388,10 +390,10 @@ export default function Contatti() {
                         <MapPin className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">Studio</p>
+                        <p className="text-xs uppercase tracking-widest text-stone-400 mb-1">{t.contatti.studio}</p>
                         <p className="font-medium text-stone-900">Vicolo I Conservatorio 18</p>
                         <p className="text-stone-600 text-sm">Avellino</p>
-                        <p className="text-stone-500 text-sm mt-1">Su appuntamento</p>
+                        <p className="text-stone-500 text-sm mt-1">{t.contatti.appointment}</p>
                       </div>
                     </div>
 
@@ -405,8 +407,8 @@ export default function Contatti() {
                         <Calendar className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-widest text-white/60 mb-1">Prenota</p>
-                        <p className="font-medium">Call gratuita - Prenota ora</p>
+                        <p className="text-xs uppercase tracking-widest text-white/60 mb-1">{t.contatti.book}</p>
+                        <p className="font-medium">{t.contatti.bookCall}</p>
                       </div>
                     </a>
                   </div>
@@ -414,7 +416,7 @@ export default function Contatti() {
 
                 {/* SOCIAL */}
                 <div>
-                  <h3 className="font-serif text-xl mb-4">Seguimi</h3>
+                  <h3 className="font-serif text-xl mb-4">{t.contatti.follow}</h3>
                   <div className="flex gap-4">
                     <a 
                       href="https://www.instagram.com/frontpage.studio/"
@@ -429,8 +431,7 @@ export default function Contatti() {
 
                 <div className="p-6 bg-stone-100 rounded-lg">
                   <p className="text-stone-600 text-sm leading-relaxed">
-                    Viaggio in tutta Italia per catturare le vostre storie più importanti. 
-                    Disponibilità limitata: solo 20 matrimoni all'anno.
+                    {t.contatti.travelInfo}
                   </p>
                 </div>
               </motion.div>
@@ -446,8 +447,8 @@ export default function Contatti() {
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center text-white">
               <MapPin className="w-8 h-8 mx-auto mb-4" />
-              <p className="font-serif text-2xl">Napoli - Avellino - Italia</p>
-              <p className="text-white/70 text-sm mt-2">Disponibile in tutta Italia e all'estero</p>
+              <p className="font-serif text-2xl">{t.contatti.map}</p>
+              <p className="text-white/70 text-sm mt-2">{t.contatti.mapDesc}</p>
             </div>
           </div>
         </section>
