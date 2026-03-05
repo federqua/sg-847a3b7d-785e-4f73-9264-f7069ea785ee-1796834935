@@ -2,6 +2,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ArrowRight, Play, Mail, Phone, MapPin } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { translations } from "@/locales/translations";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
@@ -180,6 +182,9 @@ function FilmCard({ film }: { film: Video }) {
 }
 
 function ContactForm() {
+  const router = useRouter();
+  const t = translations[router.locale as keyof typeof translations] || translations.it;
+  
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -194,21 +199,15 @@ function ContactForm() {
     const newErrors: Record<string, string> = {};
     
     if (!formData.name.trim()) {
-      newErrors.name = "Il nome è obbligatorio";
-    } else if (formData.name.trim().length < 2) {
-      newErrors.name = "Il nome deve essere almeno 2 caratteri";
+      newErrors.name = "Required";
     }
     
     if (!formData.email.trim()) {
-      newErrors.email = "L'email è obbligatoria";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Inserisci un'email valida";
+      newErrors.email = "Required";
     }
     
     if (!formData.message.trim()) {
-      newErrors.message = "Il messaggio è obbligatorio";
-    } else if (formData.message.trim().length < 10) {
-      newErrors.message = "Il messaggio deve essere almeno 10 caratteri";
+      newErrors.message = "Required";
     }
     
     setErrors(newErrors);
@@ -247,7 +246,7 @@ function ContactForm() {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">Nome *</label>
+          <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">{t.contact.name} *</label>
           <input
             type="text"
             value={formData.name}
@@ -258,12 +257,10 @@ function ContactForm() {
             className={`w-full px-4 py-3 bg-stone-50 border focus:outline-none transition-colors ${
               errors.name ? "border-red-400" : "border-stone-200 focus:border-stone-400"
             }`}
-            placeholder="Il tuo nome"
           />
-          {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
         </div>
         <div>
-          <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">Email *</label>
+          <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">{t.contact.email} *</label>
           <input
             type="email"
             value={formData.email}
@@ -274,24 +271,21 @@ function ContactForm() {
             className={`w-full px-4 py-3 bg-stone-50 border focus:outline-none transition-colors ${
               errors.email ? "border-red-400" : "border-stone-200 focus:border-stone-400"
             }`}
-            placeholder="La tua email"
           />
-          {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
         </div>
       </div>
       <div className="grid md:grid-cols-2 gap-6">
         <div>
-          <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">Telefono</label>
+          <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">{t.contact.phone}</label>
           <input
             type="tel"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
             className="w-full px-4 py-3 bg-stone-50 border border-stone-200 focus:border-stone-400 focus:outline-none transition-colors"
-            placeholder="+39 3xx xxxxxxx"
           />
         </div>
         <div>
-          <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">Data matrimonio</label>
+          <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">{t.contact.date}</label>
           <input
             type="date"
             value={formData.date}
@@ -301,7 +295,7 @@ function ContactForm() {
         </div>
       </div>
       <div>
-        <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">Messaggio *</label>
+        <label className="block text-xs tracking-widest uppercase text-stone-500 mb-2">{t.contact.message} *</label>
         <textarea
           rows={5}
           value={formData.message}
@@ -312,16 +306,14 @@ function ContactForm() {
           className={`w-full px-4 py-3 bg-stone-50 border focus:outline-none transition-colors resize-none ${
             errors.message ? "border-red-400" : "border-stone-200 focus:border-stone-400"
           }`}
-          placeholder="Raccontami il vostro sogno..."
         />
-        {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message}</p>}
       </div>
       <button
         type="submit"
         disabled={status === "loading"}
         className="w-full md:w-auto px-10 py-4 bg-stone-900 text-white text-xs tracking-widest uppercase hover:bg-stone-800 transition-colors disabled:opacity-50"
       >
-        {status === "loading" ? "Invio in corso..." : "Invia richiesta"}
+        {status === "loading" ? t.contact.sending : t.contact.send}
       </button>
       
       {status === "success" && (
@@ -330,8 +322,7 @@ function ContactForm() {
           animate={{ opacity: 1, y: 0 }}
           className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded"
         >
-          <p className="font-medium">Grazie per la tua richiesta!</p>
-          <p className="text-sm">Ti risponderò entro 24 ore.</p>
+          <p className="font-medium">{t.contact.success}</p>
         </motion.div>
       )}
       
@@ -341,8 +332,7 @@ function ContactForm() {
           animate={{ opacity: 1, y: 0 }}
           className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded"
         >
-          <p className="font-medium">Si è verificato un errore.</p>
-          <p className="text-sm">Riprova più tardi o contattami direttamente via email/telefono.</p>
+          <p className="font-medium">{t.contact.error}</p>
         </motion.div>
       )}
     </form>
@@ -350,6 +340,9 @@ function ContactForm() {
 }
 
 export default function Home() {
+  const router = useRouter();
+  const t = translations[router.locale as keyof typeof translations] || translations.it;
+
   const [heroImages, setHeroImages] = useState<string[]>([]);
   const [latestWeddings, setLatestWeddings] = useState<ProjectCard[]>([]);
   const [latestFilms, setLatestFilms] = useState<Video[]>([]);
@@ -403,7 +396,6 @@ export default function Home() {
 
   return (
     <>
-
       <Navbar variant="transparent" />
 
       <main className="bg-white">
@@ -424,7 +416,7 @@ export default function Home() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.4 }}
                 >
-                  La precisione del reportage,
+                  {t.home.heroTitle1}
                 </motion.span>
                 <motion.span 
                   className="block italic"
@@ -432,7 +424,7 @@ export default function Home() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.6 }}
                 >
-                  l'anima del matrimonio
+                  {t.home.heroTitle2}
                 </motion.span>
               </h1>
             </motion.div>
@@ -448,7 +440,7 @@ export default function Home() {
                   className="group bg-transparent text-white border-white/50 hover:border-white hover:bg-white hover:text-black rounded-none px-10 py-6 text-xs tracking-widest uppercase transition-all duration-500 relative overflow-hidden"
                 >
                   <span className="relative z-10 flex items-center gap-2">
-                    Esplora i miei wedding reportage
+                    {t.home.heroCta}
                     <motion.span
                       className="inline-block"
                       animate={{ x: [0, 4, 0] }}
@@ -483,23 +475,17 @@ export default function Home() {
             <div className="grid md:grid-cols-12 gap-12 items-start">
               <div className="md:col-span-4">
                 <span className="text-stone-400 text-xs tracking-widest uppercase block mb-4">
-                  Chi Siamo
+                  {t.home.aboutLabel}
                 </span>
                 <h2 className="text-4xl md:text-5xl font-serif text-stone-900 leading-tight">
-                  Quindici anni di esperienza istituzionale
+                  {t.home.aboutTitle}
                 </h2>
                 <div className="w-16 h-px bg-stone-200 mt-8"></div>
               </div>
               <div className="md:col-span-8 space-y-6 text-stone-600 font-light leading-relaxed text-base md:text-lg">
-                <p>
-                  Ho lavorato con le spalle al muro: eventi istituzionali dove non puoi sbagliare, deadline da agenzia stampa, protocolli di sicurezza nazionale. Ho girato l'Italia e l'Europa al fianco di top manager e istituzioni, dal Quirinale ai summit internazionali.
-                </p>
-                <p>
-                  Oggi porto quella stessa ossessione per l'affidabilità nel mondo dei matrimoni. Ogni scatto è pianificato, ogni momento è anticipato, ogni consegna è garantita. Questo è il <strong className="text-stone-900 font-medium">Metodo Frontpage</strong>: zero improvvisazione, backup triplo, consegna in 60 giorni.
-                </p>
-                <p>
-                  Non do istruzioni imbarazzanti, non interrompo momenti spontanei. Catturo l'autenticità con la tecnica di chi ha fotografato presidenti e capi di stato. Stessi standard, zero compromessi.
-                </p>
+                <p>{t.home.aboutP1}</p>
+                <p dangerouslySetInnerHTML={{ __html: t.home.aboutP2.replace("Metodo Frontpage", '<strong class="text-stone-900 font-medium">Metodo Frontpage</strong>') }} />
+                <p>{t.home.aboutP3}</p>
               </div>
             </div>
           </div>
@@ -509,21 +495,21 @@ export default function Home() {
         <section className="py-16 px-6 bg-stone-50 border-y border-stone-100">
           <div className="container mx-auto max-w-4xl text-center">
             <span className="text-stone-400 text-xs tracking-widest uppercase block mb-8">
-              Recensioni Verificate
+              {t.home.reviewsLabel}
             </span>
             
             {/* Widget Matrimonio.com - Layout orizzontale */}
             <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
               <div className="flex items-center gap-4 text-stone-600 text-sm flex-wrap justify-center">
-                <span>Leggi</span>
+                <span>{t.home.readReviews}</span>
                 <a 
                   href="https://www.matrimonio.com/fotografo-matrimonio/frontpage-studio--e304379/opinioni" 
                   rel="nofollow"
                   className="text-stone-900 underline hover:no-underline font-medium"
                 >
-                  le nostre recensioni
+                  {t.home.ourReviews}
                 </a>
-                <span>a</span>
+                <span>{t.home.on}</span>
                 <a href="https://www.matrimonio.com" rel="nofollow" className="inline-flex items-center">
                   <img 
                     src="https://cdn1.matrimonio.com/assets/img/logos/gen_logoHeader.svg" 
@@ -546,10 +532,10 @@ export default function Home() {
               className="text-center mb-16"
             >
               <h2 className="font-serif text-4xl md:text-5xl text-stone-900 mb-4">
-                I matrimoni firmati Frontpage
+                {t.home.portfolioTitle}
               </h2>
               <p className="text-stone-500 max-w-2xl mx-auto">
-                Storie uniche, emozioni autentiche, ricordi eterni
+                {t.home.portfolioSubtitle}
               </p>
             </motion.div>
 
@@ -573,7 +559,7 @@ export default function Home() {
                   variant="outline" 
                   className="rounded-none px-10 py-6 text-xs tracking-widest uppercase border-stone-900 text-stone-900 hover:bg-stone-900 hover:text-white transition-all duration-500"
                 >
-                  Vedi tutto il portfolio
+                  {t.home.portfolioCta}
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
@@ -586,13 +572,13 @@ export default function Home() {
           <div className="container mx-auto max-w-6xl">
             <div className="text-center mb-16">
               <span className="text-stone-500 text-xs tracking-widest uppercase block mb-4">
-                Film
+                {t.home.filmsLabel}
               </span>
               <h2 className="text-4xl md:text-5xl font-serif mb-6">
-                Wedding Films
+                {t.home.filmsTitle}
               </h2>
               <p className="text-stone-400 max-w-xl mx-auto font-light">
-                Oltre alla fotografia, realizzo film di matrimonio che catturano l'emozione del vostro giorno più bello.
+                {t.home.filmsDesc}
               </p>
             </div>
 
@@ -608,7 +594,7 @@ export default function Home() {
                   variant="outline" 
                   className="rounded-none px-10 py-6 text-xs tracking-widest uppercase border-white text-white hover:bg-white hover:text-stone-900 transition-all duration-500"
                 >
-                  Vedi tutti i film
+                  {t.home.filmsCta}
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
@@ -622,13 +608,13 @@ export default function Home() {
             <div className="grid md:grid-cols-2 gap-16 items-start">
               <div>
                 <span className="text-stone-400 text-xs tracking-widest uppercase block mb-4">
-                  Contatti
+                  {t.home.contactLabel}
                 </span>
                 <h2 className="text-4xl md:text-5xl font-serif text-stone-900 mb-6 leading-tight">
-                  Iniziamo a scrivere la vostra storia insieme
+                  {t.home.contactTitle}
                 </h2>
                 <p className="text-stone-600 font-light mb-8 leading-relaxed">
-                  Disponibilità limitata: solo 20 matrimoni all'anno per garantire la massima qualità. Prenota una consulenza gratuita per conoscerci e raccontarmi il vostro sogno.
+                  {t.home.contactDesc}
                 </p>
 
                 <div className="space-y-6 mb-12">
@@ -637,7 +623,7 @@ export default function Home() {
                       <Mail className="w-5 h-5 text-stone-600" />
                     </div>
                     <div>
-                      <p className="text-xs text-stone-400 uppercase tracking-wider">Email</p>
+                      <p className="text-xs text-stone-400 uppercase tracking-wider">{t.contact.email}</p>
                       <a href="mailto:federico@frontpagestudio.it" className="text-stone-900 hover:underline">federico@frontpagestudio.it</a>
                     </div>
                   </div>
@@ -646,7 +632,7 @@ export default function Home() {
                       <Phone className="w-5 h-5 text-stone-600" />
                     </div>
                     <div>
-                      <p className="text-xs text-stone-400 uppercase tracking-wider">Telefono</p>
+                      <p className="text-xs text-stone-400 uppercase tracking-wider">{t.contact.phone}</p>
                       <a href="tel:+393755906426" className="text-stone-900 hover:underline">+39 375 590 6426</a>
                     </div>
                   </div>
@@ -655,15 +641,15 @@ export default function Home() {
                       <MapPin className="w-5 h-5 text-stone-600" />
                     </div>
                     <div>
-                      <p className="text-xs text-stone-400 uppercase tracking-wider">Studio</p>
-                      <p className="text-stone-900">Napoli, Italia - Disponibile in tutta Europa</p>
+                      <p className="text-xs text-stone-400 uppercase tracking-wider">{t.home.studio}</p>
+                      <p className="text-stone-900">{t.home.studioAddress}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="bg-stone-50 p-8 md:p-12">
-                <h3 className="font-serif text-2xl text-stone-900 mb-6">Richiedi una consulenza</h3>
+                <h3 className="font-serif text-2xl text-stone-900 mb-6">{t.home.formTitle}</h3>
                 <ContactForm />
               </div>
             </div>
