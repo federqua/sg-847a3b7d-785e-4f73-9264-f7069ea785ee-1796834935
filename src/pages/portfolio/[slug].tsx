@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Lightbox } from "@/components/Lightbox";
 import { MasonryGallery } from "@/components/MasonryGallery";
+import { translations } from "@/locales/translations";
 import { getProjectBySlug, getProjectImages, type Project } from "@/services/portfolioService";
 import { ArrowLeft, MapPin, Heart } from "lucide-react";
 
@@ -20,6 +21,8 @@ interface ProjectImage {
 export default function PortfolioDetailPage() {
   const router = useRouter();
   const { slug } = router.query;
+  const locale = (router.locale || "it") as keyof typeof translations;
+  const t = translations[locale];
   
   const [project, setProject] = useState<Project | null>(null);
   const [images, setImages] = useState<ProjectImage[]>([]);
@@ -116,7 +119,7 @@ export default function PortfolioDetailPage() {
                 className="inline-flex items-center text-white/80 hover:text-white mb-4 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Torna al portfolio
+                {t.contatti.backPortfolio}
               </Link>
               
               <h1 className="font-serif text-4xl md:text-6xl lg:text-7xl text-white mb-4">
@@ -148,7 +151,7 @@ export default function PortfolioDetailPage() {
               className="text-center"
             >
               <Heart className="w-8 h-8 text-rose-400 mx-auto mb-6" />
-              <h2 className="font-serif text-2xl md:text-3xl mb-6">La loro storia</h2>
+              <h2 className="font-serif text-2xl md:text-3xl mb-6">{project.story_title || (locale === 'it' ? 'La loro storia' : 'Their Story')}</h2>
               <p className="text-stone-600 leading-relaxed text-lg whitespace-pre-line">
                 {project.story_text}
               </p>
@@ -166,7 +169,7 @@ export default function PortfolioDetailPage() {
             viewport={{ once: true }}
             className="font-serif text-2xl md:text-3xl text-center mb-12"
           >
-            Galleria
+            {locale === 'it' ? 'Galleria' : 'Gallery'}
           </motion.h2>
 
           {images.length > 0 ? (
@@ -180,8 +183,7 @@ export default function PortfolioDetailPage() {
             />
           ) : (
             <div className="text-center py-20 text-stone-500">
-              <p>Nessuna immagine nella galleria</p>
-              <p className="text-sm mt-2">Carica le foto dall&apos;admin panel</p>
+              <p>{t.portfolio.empty}</p>
             </div>
           )}
         </div>
@@ -201,7 +203,7 @@ export default function PortfolioDetailPage() {
       <footer className="bg-stone-900 text-white py-12 px-6">
         <div className="container mx-auto text-center">
           <p className="text-stone-400 text-sm">
-            Copyright: Frontpage Studio di Federico, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.
+            {t.party.footerText}
           </p>
         </div>
       </footer>
