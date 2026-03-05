@@ -137,7 +137,18 @@ export const translations = {
         }
       },
       imagesCount: "foto in questa sezione",
-      comingSoon: "Immagini in arrivo"
+      comingSoon: "Immagini in arrivo",
+      footerText: "Copyright: Frontpage Studio di Federico Quagliauolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito."
+    },
+    footer: {
+      rights: "Tutti i diritti riservati",
+      vat: "P.IVA",
+      description: "Fotografia di matrimonio con gli standard dell'istituzionale. Zero improvvisazione, massima affidabilità.",
+      menu: "Menu",
+      legal: "Legal",
+      privacy: "Privacy & Cookie Policy",
+      reserved: "Area Riservata",
+      address: "Vicolo I Conservatorio 18, 83100 Avellino"
     },
     contatti: {
       metaTitle: "Contatti",
@@ -242,6 +253,12 @@ export const translations = {
     footer: {
       rights: "All rights reserved",
       vat: "VAT",
+      description: "Wedding photography with institutional standards. Zero improvisation, maximum reliability.",
+      menu: "Menu",
+      legal: "Legal",
+      privacy: "Privacy & Cookie Policy",
+      reserved: "Reserved Area",
+      address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy"
     },
     common: {
       loading: "Loading...",
@@ -341,7 +358,8 @@ export const translations = {
         }
       },
       imagesCount: "photos in this section",
-      comingSoon: "Images coming soon"
+      comingSoon: "Images coming soon",
+      footerText: "Copyright: Frontpage Studio by Federico Quagliauolo - VAT 09318491215. All rights reserved, reproduction of any content on the site, even partial, is strictly prohibited."
     },
     contact: {
       title: "Contact Me",
