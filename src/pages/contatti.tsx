@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { translations } from "@/locales/translations";
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,9 +44,8 @@ export default function Contatti() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [headerImage, setHeaderImage] = useState<SiteImage | null>(null);
   const router = useRouter();
-  const t = translations[router.locale as keyof typeof translations] || translations.it;
+  const { t, locale } = useLocale();
   const { toast } = useToast();
-  const { locale } = useLocale();
 
   const getLocalizedHref = (path: string) => {
     return locale === 'en' ? `/en${path}` : path;

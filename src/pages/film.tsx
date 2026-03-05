@@ -8,10 +8,11 @@ import { Navbar } from "@/components/layout/Navbar";
 import { videoService, type Video } from "@/services/videoService";
 import { cn } from "@/lib/utils";
 import { Footer } from "@/components/layout/Footer";
+import { useLocale } from "@/hooks/useLocale";
 
 export default function Film() {
   const router = useRouter();
-  const t = translations[router.locale as keyof typeof translations] || translations.it;
+  const { t, locale } = useLocale();
   const [featuredVideo, setFeaturedVideo] = useState<Video | null>(null);
   const [videos, setVideos] = useState<Video[]>([]);
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
