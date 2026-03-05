@@ -43,6 +43,153 @@ export const translations = {
       loading: "Caricamento...",
       error: "Si è verificato un errore",
     },
+    chiSono: {
+      heroLabel: "La Mia Storia",
+      heroTitle: "Chi Sono",
+      heroSubtitle: "La mia vita attraverso l'obiettivo",
+      introTitle: "Non ho scelto la strada",
+      introTitleItalic: "più facile, ma quella giusta",
+      bio: "Mia madre mi voleva giornalista, mio padre avvocato. Dopo la laurea, ho capito che la mia strada non era fra i codici e nemmeno nelle redazioni: il mio sogno era assistere ai giorni più belli delle vite altrui.",
+      cards: {
+        global: {
+          title: "Esperienza Globale",
+          desc: "Ho viaggiato in tutto il mondo, con più di 2000 eventi documentati in ogni ambito, fotografando anche il Presidente della Repubblica."
+        },
+        napoli: {
+          title: "Storie di Napoli",
+          desc: "Raccontare storie è anche la mia passione culturale: sono il fondatore del fenomeno social \"Storie di Napoli\", con più di 400.000 follower."
+        },
+        philosophy: {
+          title: "La Mia Filosofia",
+          desc: "Ai miei sposi non \"vendo\" un servizio fotografico: scrivo la prima pagina della memoria di una famiglia. E, come ogni storia che merita di essere tramandata, la tratterò con il massimo rispetto."
+        },
+        studio: {
+          title: "Frontpage Studio",
+          desc: "Ogni matrimonio è la prima pagina di una nuova storia. Il mio obiettivo è catturarla con eleganza, discrezione e quella magia che solo un giorno così speciale può regalare."
+        }
+      },
+      accreditations: "Scegliendomi, farete parte di una community di sposi che vogliono solo il meglio: sono accreditato dalle associazioni di categoria più autorevoli in Italia e nel mondo"
+    },
+    portfolio: {
+      label: "Selected Works",
+      title: "Storie d'Amore",
+      subtitle: "Una collezione di racconti visivi. Ogni matrimonio è un capitolo unico.",
+      empty: "Nessun progetto disponibile al momento."
+    },
+    film: {
+      heroLabel: "In Evidenza",
+      play: "Riproduci",
+      moreInfo: "Altre Info",
+      allVideos: "Tutti i Video",
+      hd: "HD"
+    },
+    party: {
+      hero: {
+        label: "Photography",
+        title1: "La festa",
+        title2: "continua",
+        desc: "Non tutti amano farsi tante foto. Ma tutti amiamo avere bei ricordi delle nostre giornate più importanti. Ecco perché è importante sapersi affidare ai professionisti giusti, che sanno entrare in empatia con i protagonisti della serata.",
+        scroll: "Scorri per esplorare",
+        backHome: "Torna alla Home"
+      },
+      experience: {
+        title: "Più di",
+        titleItalic: "mille feste",
+        titleEnd: "in 13 anni",
+        desc: "Fra Napoli e tutta la Campania, mi tengo sempre aggiornato su tutti i trend del momento. Ed è per questo che ti garantisco un servizio di qualità e affidabilità impareggiabile.",
+        click: "Clicca sul momento che vuoi scoprire"
+      },
+      cta: {
+        title: "Blocca la data",
+        desc: "E contattami subito. Ogni festa merita di essere ricordata.",
+        button: "Contattami ora"
+      },
+      categories: {
+        buffet: {
+          title: "Buffet e dettagli del locale",
+          subtitle: "I colori che contano",
+          desc: "Tutte le emozioni ci fanno perdere spesso i colori dei dettagli che contano. E, quando vogliamo raccontare ai nostri amici quant'era buono questo o quel piatto, ci ritroviamo con qualche foto del cellulare. Ma come, il fotografo non dovrebbe pensare solo alla festa? Anche questi dettagli sono centrali nella festa."
+        },
+        set: {
+          title: "Un set bellissimo",
+          subtitle: "Prendiamoci il nostro tempo",
+          desc: "Mezz'ora prima dell'inizio della festa scattiamo qualche foto senza pose stucchevoli. Prendiamo anche la famiglia, i fratelli e i migliori amici: ricordiamo un bel tramonto, un momento speciale o un angolo incantevole prima dell'inizio della festa: un giorno amerai guardarti con quel vestito o con quelle persone accanto a te."
+        },
+        ingresso: {
+          title: "L'inizio e l'ingresso",
+          subtitle: "Il tuo momento",
+          desc: "Anche qui dipende dai locali e dal festeggiato: alcuni lo desiderano con fuochi d'artificio e ingressi scenici, altri invece preferiscono cominciare la festa sin da subito, senza essere annunciati. Vediamo qualche ingresso insieme."
+        },
+        ballo: {
+          title: "Balliamo!",
+          subtitle: "La festa nel suo momento più bello",
+          desc: "Adesso la festa va nel suo momento più bello: hai chiamato un dj oppure musica dal vivo? Sarò al centro della scena, presente ma senza mai dar fastidio."
+        },
+        polaroid: {
+          title: "Le polaroid e le stampe",
+          subtitle: "Il ricordo reale",
+          desc: "Le amano tutti, le vogliono tutti. Le polaroid sono il ricordo reale della festa. Che siano con la macchina instax o con le stampe in una cornicetta, sono tutte lì per te. Le distribuiamo ai ragazzi."
+        },
+        album: {
+          title: "Gli album",
+          subtitle: "I ricordi non lasciarli in digitale",
+          desc: "I ricordi non lasciarli in digitale, falli tuoi. Un album semplice, pratico e dalle dimensioni discrete per ricordare la tua festa è ideale. Ma se hai idee diverse, possiamo personalizzarlo come vuoi."
+        }
+      },
+      imagesCount: "foto in questa sezione",
+      comingSoon: "Immagini in arrivo"
+    },
+    contatti: {
+      metaTitle: "Contatti",
+      metaDesc: "Contattami per il tuo matrimonio. Raccontiamo insieme la vostra storia.",
+      successTitle: "Messaggio Inviato",
+      successDesc: "Grazie per avermi contattato. Ti risponderò al più presto.",
+      thankYouTitle: "Grazie per il tuo messaggio",
+      thankYouDesc: "Ho ricevuto la tua richiesta e ti risponderò entro 24-48 ore. Nel frattempo, puoi esplorare il mio portfolio per conoscere meglio il mio stile.",
+      backPortfolio: "Vai al Portfolio",
+      backHome: "Torna alla Home",
+      heroLabel: "Get in Touch",
+      heroTitle: "Iniziamo a",
+      heroTitleItalic: "parlare",
+      heroDesc: "Raccontami del vostro matrimonio. Ogni storia è unica e voglio conoscere la vostra. Compila il form qui sotto e ti risponderò al più presto.",
+      formTitle: "Richiedi Informazioni",
+      formDesc: "Compila tutti i campi obbligatori. Ti risponderò entro 24-48 ore.",
+      labels: {
+        name: "Nome e Cognome",
+        email: "Email",
+        phone: "Telefono",
+        date: "Data Matrimonio",
+        location: "Location",
+        message: "Raccontami la vostra storia"
+      },
+      placeholders: {
+        name: "Mario Rossi",
+        email: "mario@example.com",
+        phone: "+39 123 456 7890",
+        location: "Villa, Città, Regione",
+        message: "Come vi siete conosciuti? Che tipo di matrimonio state pianificando? Cosa è più importante per voi?"
+      },
+      errors: {
+        name: "Il nome è obbligatorio",
+        emailRequired: "L'email è obbligatoria",
+        emailInvalid: "Inserisci un'email valida",
+        date: "La data del matrimonio è obbligatoria",
+        location: "La location è obbligatoria",
+        messageRequired: "Il messaggio è obbligatorio",
+        messageLength: "Il messaggio deve essere di almeno 20 caratteri"
+      },
+      submit: "Invia Richiesta",
+      submitting: "Invio in corso...",
+      infoTitle: "Informazioni di contatto",
+      studio: "Studio",
+      appointment: "Su appuntamento",
+      book: "Prenota",
+      bookCall: "Call gratuita - Prenota ora",
+      follow: "Seguimi",
+      travelInfo: "Viaggio in tutta Italia per catturare le vostre storie più importanti. Disponibilità limitata: solo 20 matrimoni all'anno.",
+      map: "Napoli - Avellino - Italia",
+      mapDesc: "Disponibile in tutta Italia e all'estero"
+    },
     contact: {
       title: "Contattami",
       name: "Nome",
@@ -100,6 +247,102 @@ export const translations = {
       loading: "Loading...",
       error: "An error occurred",
     },
+    chiSono: {
+      heroLabel: "My Story",
+      heroTitle: "About Me",
+      heroSubtitle: "My life through the lens",
+      introTitle: "I didn't choose the",
+      introTitleItalic: "easiest path, but the right one",
+      bio: "My mother wanted me to be a journalist, my father a lawyer. After graduating, I realized my path wasn't in law codes or newsrooms: my dream was to witness the most beautiful days of other people's lives.",
+      cards: {
+        global: {
+          title: "Global Experience",
+          desc: "I have traveled all over the world, documenting more than 2000 events in every field, even photographing the President of the Republic."
+        },
+        napoli: {
+          title: "Stories of Naples",
+          desc: "Telling stories is also my cultural passion: I am the founder of the social phenomenon \"Storie di Napoli\", with more than 400,000 followers."
+        },
+        philosophy: {
+          title: "My Philosophy",
+          desc: "I don't \"sell\" a photo service to my couples: I write the first page of a family's memory. And, like any story worth passing down, I will treat it with the utmost respect."
+        },
+        studio: {
+          title: "Frontpage Studio",
+          desc: "Every wedding is the first page of a new story. My goal is to capture it with elegance, discretion, and that magic that only such a special day can give."
+        }
+      },
+      accreditations: "By choosing me, you will be part of a community of couples who want only the best: I am accredited by the most authoritative trade associations in Italy and the world"
+    },
+    portfolio: {
+      label: "Selected Works",
+      title: "Love Stories",
+      subtitle: "A collection of visual tales. Every wedding is a unique chapter.",
+      empty: "No projects available at the moment."
+    },
+    film: {
+      heroLabel: "Featured",
+      play: "Play",
+      moreInfo: "More Info",
+      allVideos: "All Videos",
+      hd: "HD"
+    },
+    party: {
+      hero: {
+        label: "Photography",
+        title1: "The party",
+        title2: "goes on",
+        desc: "Not everyone loves having lots of photos taken. But we all love having beautiful memories of our most important days. That's why it's important to rely on the right professionals who can empathize with the stars of the evening.",
+        scroll: "Scroll to explore",
+        backHome: "Back to Home"
+      },
+      experience: {
+        title: "More than",
+        titleItalic: "a thousand parties",
+        titleEnd: "in 13 years",
+        desc: "Between Naples and all of Campania, I keep myself updated on all current trends. And that's why I guarantee you unparalleled quality and reliability.",
+        click: "Click on the moment you want to discover"
+      },
+      cta: {
+        title: "Save the date",
+        desc: "And contact me now. Every party deserves to be remembered.",
+        button: "Contact me now"
+      },
+      categories: {
+        buffet: {
+          title: "Buffet and venue details",
+          subtitle: "Colors that matter",
+          desc: "Emotions often make us miss the colors of details that matter. And when we want to tell our friends how good this or that dish was, we end up with some phone photos. But wait, shouldn't the photographer just think about the party? These details are central to the party too."
+        },
+        set: {
+          title: "A beautiful set",
+          subtitle: "Let's take our time",
+          desc: "Half an hour before the party starts, we take some photos without stiff poses. We also take family, siblings, and best friends: let's remember a beautiful sunset, a special moment, or an enchanting corner before the party starts: one day you'll love looking at yourself in that dress or with those people next to you."
+        },
+        ingresso: {
+          title: "The beginning and entrance",
+          subtitle: "Your moment",
+          desc: "Here too it depends on the venues and the celebrated one: some want it with fireworks and scenic entrances, others prefer to start the party right away, without being announced. Let's look at some entrances together."
+        },
+        ballo: {
+          title: "Let's dance!",
+          subtitle: "The party at its peak",
+          desc: "Now the party goes to its most beautiful moment: did you call a DJ or live music? I'll be at the center of the scene, present but never annoying."
+        },
+        polaroid: {
+          title: "Polaroids and prints",
+          subtitle: "The real memory",
+          desc: "Everyone loves them, everyone wants them. Polaroids are the real memory of the party. Whether with the Instax camera or with prints in a small frame, they are all there for you. We distribute them to the guys."
+        },
+        album: {
+          title: "Albums",
+          subtitle: "Don't leave memories in digital",
+          desc: "Don't leave memories in digital, make them yours. A simple, practical, and discreetly sized album to remember your party is ideal. But if you have different ideas, we can customize it however you want."
+        }
+      },
+      imagesCount: "photos in this section",
+      comingSoon: "Images coming soon"
+    },
     contact: {
       title: "Contact Me",
       name: "Name",
@@ -111,6 +354,57 @@ export const translations = {
       sending: "Sending...",
       success: "Thank you for your request! I will reply within 24 hours.",
       error: "An error occurred. Please try again later."
+    },
+    contatti: {
+      metaTitle: "Contact",
+      metaDesc: "Contact me for your wedding. Let's tell your story together.",
+      successTitle: "Message Sent",
+      successDesc: "Thank you for contacting me. I will reply as soon as possible.",
+      thankYouTitle: "Thank you for your message",
+      thankYouDesc: "I have received your request and will reply within 24-48 hours. In the meantime, you can explore my portfolio to get to know my style better.",
+      backPortfolio: "Go to Portfolio",
+      backHome: "Back to Home",
+      heroLabel: "Get in Touch",
+      heroTitle: "Let's start",
+      heroTitleItalic: "talking",
+      heroDesc: "Tell me about your wedding. Every story is unique and I want to know yours. Fill out the form below and I will reply as soon as possible.",
+      formTitle: "Request Information",
+      formDesc: "Fill in all required fields. I will reply within 24-48 hours.",
+      labels: {
+        name: "Name and Surname",
+        email: "Email",
+        phone: "Phone",
+        date: "Wedding Date",
+        location: "Location",
+        message: "Tell me your story"
+      },
+      placeholders: {
+        name: "John Doe",
+        email: "john@example.com",
+        phone: "+1 234 567 890",
+        location: "Villa, City, Region",
+        message: "How did you meet? What kind of wedding are you planning? What is most important to you?"
+      },
+      errors: {
+        name: "Name is required",
+        emailRequired: "Email is required",
+        emailInvalid: "Please enter a valid email",
+        date: "Wedding date is required",
+        location: "Location is required",
+        messageRequired: "Message is required",
+        messageLength: "Message must be at least 20 characters"
+      },
+      submit: "Send Request",
+      submitting: "Sending...",
+      infoTitle: "Contact Information",
+      studio: "Studio",
+      appointment: "By appointment",
+      book: "Book",
+      bookCall: "Free call - Book now",
+      follow: "Follow me",
+      travelInfo: "I travel throughout Italy to capture your most important stories. Limited availability: only 20 weddings per year.",
+      map: "Naples - Avellino - Italy",
+      mapDesc: "Available throughout Italy and abroad"
     }
   }
 };

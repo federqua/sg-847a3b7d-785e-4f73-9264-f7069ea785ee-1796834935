@@ -4,8 +4,12 @@ import { Globe, BookOpen, Heart, Camera, Award } from "lucide-react";
 import { useState, useEffect } from "react";
 import { getSiteImageByKey } from "@/services/siteImagesService";
 import type { SiteImage } from "@/services/siteImagesService";
+import { useRouter } from "next/router";
+import { translations } from "@/locales/translations";
 
 export default function ChiSono() {
+  const router = useRouter();
+  const t = translations[router.locale as keyof typeof translations] || translations.it;
   const [headerImage, setHeaderImage] = useState<SiteImage | null>(null);
 
   useEffect(() => {
@@ -21,7 +25,7 @@ export default function ChiSono() {
   return (
     <>
       <Head>
-        <title>Chi Sono | Frontpage Studio - Wedding Photography</title>
+        <title>{t.chiSono.heroTitle} | Frontpage Studio - Wedding Photography</title>
         <meta name="description" content="Federico Quaranta - Fotografo di matrimonio. Fondatore di Storie di Napoli. Oltre 2000 eventi documentati in tutto il mondo." />
       </Head>
 
@@ -44,13 +48,13 @@ export default function ChiSono() {
           <div className="relative z-10 h-full flex items-center justify-center text-center px-6 pt-20">
             <div>
               <span className="text-white/80 text-xs tracking-[0.3em] uppercase block mb-6">
-                La Mia Storia
+                {t.chiSono.heroLabel}
               </span>
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif text-white mb-6">
-                Chi Sono
+                {t.chiSono.heroTitle}
               </h1>
               <p className="text-white/90 text-lg md:text-xl font-light italic max-w-2xl mx-auto">
-                La mia vita attraverso l'obiettivo
+                {t.chiSono.heroSubtitle}
               </p>
             </div>
           </div>
@@ -64,15 +68,15 @@ export default function ChiSono() {
             <div className="text-center mb-20">
               <div className="w-20 h-px bg-stone-300 mx-auto mb-10"></div>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-stone-900 leading-tight mb-8">
-                Non ho scelto la strada <br/>
-                <span className="italic text-stone-500">più facile, ma quella giusta</span>
+                {t.chiSono.introTitle} <br/>
+                <span className="italic text-stone-500">{t.chiSono.introTitleItalic}</span>
               </h2>
             </div>
 
             {/* Main Bio Text */}
             <div className="prose prose-lg prose-stone mx-auto">
               <p className="text-xl md:text-2xl text-stone-700 leading-relaxed font-light mb-10 text-center italic">
-                Mia madre mi voleva giornalista, mio padre avvocato. Dopo la laurea, ho capito che la mia strada non era fra i codici e nemmeno nelle redazioni: il mio sogno era assistere ai giorni più belli delle vite altrui.
+                {t.chiSono.bio}
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-12 my-16">
@@ -81,9 +85,9 @@ export default function ChiSono() {
                     <Globe className="w-5 h-5 text-stone-600" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-xl text-stone-900 mb-2">Esperienza Globale</h3>
+                    <h3 className="font-serif text-xl text-stone-900 mb-2">{t.chiSono.cards.global.title}</h3>
                     <p className="text-stone-600 leading-relaxed">
-                      Ho viaggiato in tutto il mondo, con più di 2000 eventi documentati in ogni ambito, fotografando anche il Presidente della Repubblica.
+                      {t.chiSono.cards.global.desc}
                     </p>
                   </div>
                 </div>
@@ -93,9 +97,9 @@ export default function ChiSono() {
                     <BookOpen className="w-5 h-5 text-stone-600" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-xl text-stone-900 mb-2">Storie di Napoli</h3>
+                    <h3 className="font-serif text-xl text-stone-900 mb-2">{t.chiSono.cards.napoli.title}</h3>
                     <p className="text-stone-600 leading-relaxed">
-                      Raccontare storie è anche la mia passione culturale: sono il fondatore del fenomeno social "Storie di Napoli", con più di 400.000 follower.
+                      {t.chiSono.cards.napoli.desc}
                     </p>
                   </div>
                 </div>
@@ -107,9 +111,9 @@ export default function ChiSono() {
                     <Heart className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-2xl text-stone-900 mb-4">La Mia Filosofia</h3>
+                    <h3 className="font-serif text-2xl text-stone-900 mb-4">{t.chiSono.cards.philosophy.title}</h3>
                     <p className="text-stone-700 text-lg leading-relaxed italic">
-                      Ai miei sposi non "vendo" un servizio fotografico: scrivo la prima pagina della memoria di una famiglia. E, come ogni storia che merita di essere tramandata, la tratterò con il massimo rispetto.
+                      {t.chiSono.cards.philosophy.desc}
                     </p>
                   </div>
                 </div>
@@ -120,9 +124,9 @@ export default function ChiSono() {
                   <Camera className="w-5 h-5 text-stone-600" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-xl text-stone-900 mb-2">Frontpage Studio</h3>
+                  <h3 className="font-serif text-xl text-stone-900 mb-2">{t.chiSono.cards.studio.title}</h3>
                   <p className="text-stone-600 leading-relaxed">
-                    Ogni matrimonio è la prima pagina di una nuova storia. Il mio obiettivo è catturarla con eleganza, discrezione e quella magia che solo un giorno così speciale può regalare.
+                    {t.chiSono.cards.studio.desc}
                   </p>
                 </div>
               </div>
@@ -136,7 +140,7 @@ export default function ChiSono() {
             <div className="w-20 h-px bg-stone-300 mx-auto mb-10"></div>
             
             <p className="text-stone-600 text-lg md:text-xl leading-relaxed mb-12 max-w-2xl mx-auto">
-              Scegliendomi, farete parte di una community di sposi che vogliono solo il meglio: sono accreditato dalle associazioni di categoria più autorevoli in Italia e nel mondo
+              {t.chiSono.accreditations}
             </p>
 
             <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-20 flex-wrap">
