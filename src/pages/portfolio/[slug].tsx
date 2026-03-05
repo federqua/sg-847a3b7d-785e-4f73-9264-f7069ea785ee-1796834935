@@ -9,6 +9,7 @@ import { MasonryGallery } from "@/components/MasonryGallery";
 import { translations } from "@/locales/translations";
 import { getProjectBySlug, getProjectImages, type Project } from "@/services/portfolioService";
 import { ArrowLeft, MapPin, Heart } from "lucide-react";
+import { useLocale } from "@/hooks/useLocale";
 
 interface ProjectImage {
   id: string;
@@ -21,8 +22,7 @@ interface ProjectImage {
 export default function PortfolioDetailPage() {
   const router = useRouter();
   const { slug } = router.query;
-  const locale = (router.locale || "it") as keyof typeof translations;
-  const t = translations[locale];
+  const { t, locale } = useLocale();
   
   const [project, setProject] = useState<Project | null>(null);
   const [images, setImages] = useState<ProjectImage[]>([]);
