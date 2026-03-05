@@ -1,24 +1,20 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
-import { useRouter } from "next/router";
-import { translations } from "@/locales/translations";
-import { motion } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
-import { getAllProjects } from "@/services/portfolioService";
-import type { Tables } from "@/integrations/supabase/types";
-
-type Project = Tables<"projects">;
+import { useLocale } from "@/hooks/useLocale";
+import { getProjects, type Project } from "@/services/portfolioService";
+import { Footer } from "@/components/layout/Footer";
+import { motion } from "framer-motion";
 
 export default function Portfolio() {
-  const router = useRouter();
-  const t = translations[router.locale as keyof typeof translations] || translations.it;
+  const { t, locale } = useLocale();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadProjects() {
-      const data = await getAllProjects();
+      const data = await getProjects();
       setProjects(data);
       setLoading(false);
     }

@@ -3,9 +3,11 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { translations } from "@/locales/translations";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, X, Volume2, VolumeX, Maximize, Info, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, X, Volume2, VolumeX, Maximize, Info, ChevronLeft, ChevronRight, Minimize } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { videoService, type Video } from "@/services/videoService";
+import { cn } from "@/lib/utils";
+import { Footer } from "@/components/layout/Footer";
 
 export default function Film() {
   const router = useRouter();

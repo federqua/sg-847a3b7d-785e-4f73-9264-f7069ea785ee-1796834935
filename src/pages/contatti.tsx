@@ -8,11 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Send, MapPin, Phone, Mail, Clock, CheckCircle, Loader2, Instagram, Calendar } from "lucide-react";
+import { Send, MapPin, Phone, Mail, Clock, CheckCircle, Loader2, Instagram, Calendar, User, MessageSquare, ArrowRight, Facebook } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { getSiteImageByKey } from "@/services/siteImagesService";
 import type { SiteImage } from "@/services/siteImagesService";
+import { useToast } from "@/hooks/use-toast";
+import { useLocale } from "@/hooks/useLocale";
+import { Footer } from "@/components/layout/Footer";
 
 interface FormData {
   name: string;
@@ -43,6 +46,8 @@ export default function Contatti() {
   const [headerImage, setHeaderImage] = useState<SiteImage | null>(null);
   const router = useRouter();
   const t = translations[router.locale as keyof typeof translations] || translations.it;
+  const { toast } = useToast();
+  const { locale } = useLocale();
 
   useEffect(() => {
     async function loadHeaderImage() {

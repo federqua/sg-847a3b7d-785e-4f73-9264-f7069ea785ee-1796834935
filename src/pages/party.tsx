@@ -5,12 +5,15 @@ import { useRouter } from "next/router";
 import { translations } from "@/locales/translations";
 import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Sparkles, Camera, Music, Palette, BookOpen, Flame, ChevronDown, X } from "lucide-react";
+import { ArrowDown, X, Camera, Music, Sparkles, Utensils, Users, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { PartyPackages } from "@/components/PartyPackages";
+import { cn } from "@/lib/utils";
+import { useLocale } from "@/hooks/useLocale";
+import { Footer } from "@/components/layout/Footer";
 
 // Tipi
 interface PartyImage {
