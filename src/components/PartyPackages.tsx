@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Camera, Images, BookOpen, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocale } from "@/hooks/useLocale";
 
 interface Package {
   name: string;
@@ -11,46 +12,34 @@ interface Package {
   highlighted?: boolean;
 }
 
-const packages: Package[] = [
-  {
-    name: "DIGITAL",
-    subtitle: "Il racconto digitale della festa",
-    description: "",
-    icon: <Camera className="w-5 h-5" />,
-    features: [
-      "Un fotografo per tutta la serata",
-      "Consegna rapida",
-      "Selezione e sviluppo degli scatti",
-    ],
-  },
-  {
-    name: "POLAROID",
-    subtitle: "Tutti le vogliono: regala un ricordo!",
-    description: "",
-    icon: <Images className="w-5 h-5" />,
-    highlighted: true,
-    features: [
-      "Fotografia digitale",
-      "Consegna rapida",
-      "Sviluppo e foto selezionate",
-      "Stampa e consegna a fine serata agli ospiti di un tavolo ricco di foto",
-    ],
-  },
-  {
-    name: "STORYTELLING",
-    subtitle: "Per non perdere nulla.",
-    description: "",
-    icon: <BookOpen className="w-5 h-5" />,
-    features: [
-      "Pacchetto digitale",
-      "Consegna digitale prioritaria su archivio dedicato",
-      "Pacchetto polaroid o stampe 10×15 senza variazioni di prezzo",
-      "Album della festa",
-    ],
-  },
-];
-
 export function PartyPackages() {
+  const { t } = useLocale();
+
+  const packages: Package[] = [
+    {
+      name: t.party.packages.digital.name,
+      subtitle: t.party.packages.digital.subtitle,
+      description: "",
+      icon: <Camera className="w-5 h-5" />,
+      features: t.party.packages.digital.features,
+    },
+    {
+      name: t.party.packages.polaroid.name,
+      subtitle: t.party.packages.polaroid.subtitle,
+      description: "",
+      icon: <Images className="w-5 h-5" />,
+      highlighted: true,
+      features: t.party.packages.polaroid.features,
+    },
+    {
+      name: t.party.packages.storytelling.name,
+      subtitle: t.party.packages.storytelling.subtitle,
+      description: "",
+      icon: <BookOpen className="w-5 h-5" />,
+      features: t.party.packages.storytelling.features,
+    },
+  ];
+
   return (
     <section className="py-24 px-4 bg-[#0a0a0a]">
       <div className="max-w-6xl mx-auto">
@@ -62,7 +51,7 @@ export function PartyPackages() {
           className="text-center mb-16"
         >
           <h2 className="text-2xl md:text-3xl font-light text-white mb-4 tracking-wide">
-            Scegli il pacchetto ritagliato su misura per la tua festa
+            {t.party.packages.title}
           </h2>
         </motion.div>
 
@@ -85,7 +74,7 @@ export function PartyPackages() {
               {pkg.highlighted && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="bg-amber-500/20 text-amber-300 px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase border border-amber-500/30">
-                    Più Scelto
+                    {t.party.packages.polaroid.badge}
                   </span>
                 </div>
               )}
@@ -133,7 +122,7 @@ export function PartyPackages() {
                     : "text-white/60 hover:text-white hover:bg-white/5"
                 }`}
               >
-                Richiedi Info
+                {t.party.packages.infoBtn}
                 <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
               </Button>
             </motion.div>
@@ -149,7 +138,7 @@ export function PartyPackages() {
           className="text-center"
         >
           <p className="text-white/30 text-sm font-light mb-4 tracking-wide">
-            Scorri in basso per vedere le nostre foto
+            {t.party.packages.scroll}
           </p>
           <motion.div
             animate={{ y: [0, 8, 0] }}
