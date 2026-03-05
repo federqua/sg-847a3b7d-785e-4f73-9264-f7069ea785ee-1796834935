@@ -36,11 +36,6 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
   // Determine text color: dark text when solid, scrolled, or mobile menu is open
   const isDarkText = variant === "solid" || isScrolled || mobileMenuOpen;
 
-  const toggleLanguage = () => {
-    const newLocale = locale === "it" ? "en" : "it";
-    router.push(asPath, asPath, { locale: newLocale });
-  };
-
   return (
     <>
       <header
@@ -76,27 +71,29 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
               ))}
             </nav>
 
-            <button
-              onClick={toggleLanguage}
+            <Link
+              href={asPath}
+              locale={locale === "it" ? "en" : "it"}
               className={cn(
                 "text-xs tracking-widest uppercase font-medium border px-2 py-1 transition-all duration-300 hover:bg-white/10",
                 isDarkText ? "border-stone-300 text-stone-800" : "border-white/30 text-white"
               )}
             >
               {locale === "it" ? "EN" : "IT"}
-            </button>
+            </Link>
           </div>
 
           <div className="md:hidden z-50 flex items-center gap-4">
-            <button
-              onClick={toggleLanguage}
+            <Link
+              href={asPath}
+              locale={locale === "it" ? "en" : "it"}
               className={cn(
                 "text-xs tracking-widest uppercase font-bold",
                 isDarkText ? "text-stone-900" : "text-white"
               )}
             >
               {locale === "it" ? "EN" : "IT"}
-            </button>
+            </Link>
 
             <button
               className="p-2"
