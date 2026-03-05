@@ -61,7 +61,7 @@ export default async function handler(
       },
       body: JSON.stringify({
         from: "Frontpage Studio <noreply@frontpagestudio.it>",
-        to: ["info@federqua.it"],
+        to: ["federico@frontpagestudio.it"],
         reply_to: email,
         subject: `Nuova richiesta da ${name}`,
         html: `

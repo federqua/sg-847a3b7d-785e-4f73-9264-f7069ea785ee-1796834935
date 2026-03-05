@@ -36,7 +36,7 @@ export const translations = {
       contactTitle: "Iniziamo a scrivere la vostra storia insieme",
       contactDesc: "Disponibilità limitata: solo 20 matrimoni all'anno per garantire la massima qualità. Prenota una consulenza gratuita per conoscerci e raccontarmi il vostro sogno.",
       studio: "Studio",
-      studioAddress: "Napoli, Italia - Disponibile in tutta Europa",
+      studioAddress: "Avellino - Napoli (su appuntamento)",
       formTitle: "Richiedi una consulenza"
     },
     chiSono: {
@@ -169,6 +169,62 @@ export const translations = {
         },
         infoBtn: "Richiedi Info",
         scroll: "Scorri in basso per vedere le nostre foto"
+      },
+      portfolioCompleto: {
+        metaTitle: "Portfolio Party Completo | Federico Quagliarella",
+        metaDesc: "Scopri tutti i momenti delle feste più belle. Un racconto visivo emozionante dei vostri giorni speciali.",
+        hero: {
+          badge: "Photography",
+          title1: "La festa",
+          title2: "continua",
+          desc: "Non tutti amano farsi tante foto. Ma tutti amiamo avere bei ricordi delle nostre giornate più importanti. Ecco perché è importante sapersi affidare ai professionisti giusti, che sanno entrare in empatia con i protagonisti della serata.",
+          scroll: "Scorri per esplorare",
+          back: "Torna indietro"
+        },
+        experience: {
+          title: "Più di mille feste in 13 anni",
+          desc: "Fra Napoli e tutta la Campania, mi tengo sempre aggiornato su tutti i trend del momento. Ed è per questo che ti garantisco un servizio di qualità e affidabilità impareggiabile.",
+          clickHint: "Clicca sul momento che vuoi scoprire"
+        },
+        categories: {
+          buffet: {
+            title: "Buffet e dettagli del locale",
+            subtitle: "I colori che contano",
+            desc: "Tutte le emozioni ci fanno perdere spesso i colori dei dettagli che contano. E, quando vogliamo raccontare ai nostri amici quant'era buono questo o quel piatto, ci ritroviamo con qualche foto del cellulare. Ma come, il fotografo non dovrebbe pensare solo alla festa? Anche questi dettagli sono centrali nella festa."
+          },
+          set: {
+            title: "Un set bellissimo",
+            subtitle: "Prendiamoci il nostro tempo",
+            desc: "Mezz'ora prima dell'inizio della festa scattiamo qualche foto senza pose stucchevoli. Prendiamo anche la famiglia, i fratelli e i migliori amici: ricordiamo un bel tramonto, un momento speciale o un angolo incantevole prima dell'inizio della festa: un giorno amerai guardarti con quel vestito o con quelle persone accanto a te."
+          },
+          ingresso: {
+            title: "L'inizio e l'ingresso",
+            subtitle: "Il tuo momento",
+            desc: "Anche qui dipende dai locali e dal festeggiato: alcuni lo desiderano con fuochi d'artificio e ingressi scenici, altri invece preferiscono cominciare la festa sin da subito, senza essere annunciati. Vediamo qualche ingresso insieme."
+          },
+          ballo: {
+            title: "Balliamo!",
+            subtitle: "La festa nel suo momento più bello",
+            desc: "Adesso la festa va nel suo momento più bello: hai chiamato un dj oppure musica dal vivo? Sarò al centro della scena, presente ma senza mai dar fastidio."
+          },
+          polaroid: {
+            title: "Le polaroid e le stampe",
+            subtitle: "Il ricordo reale",
+            desc: "Le amano tutti, le vogliono tutti. Le polaroid sono il ricordo reale della festa. Che siano con la macchina instax o con le stampe in una cornicetta, sono tutte lì per te. Le distribuiamo ai ragazzi."
+          },
+          album: {
+            title: "Gli album",
+            subtitle: "I ricordi non lasciarli in digitale",
+            desc: "I ricordi non lasciarli in digitale, falli tuoi. Un album semplice, pratico e dalle dimensioni discrete per ricordare la tua festa è ideale. Ma se hai idee diverse, possiamo personalizzarlo come vuoi."
+          }
+        },
+        photoCount: "foto in questa sezione",
+        comingSoon: "Immagini in arrivo",
+        cta: {
+          title: "Blocca la data",
+          desc: "E contattami subito. Ogni festa merita di essere ricordata.",
+          button: "Contattami ora"
+        }
       }
     },
     blog: {
@@ -230,7 +286,7 @@ export const translations = {
       bookCall: "Call gratuita - Prenota ora",
       follow: "Seguimi",
       travelInfo: "Viaggio in tutta Italia per catturare le vostre storie più importanti. Disponibilità limitata: solo 20 matrimoni all'anno.",
-      map: "Napoli - Avellino - Italia",
+      map: "Avellino - Napoli (su appuntamento) - Italia",
       mapDesc: "Disponibile in tutta Italia e all'estero"
     },
     contact: {
@@ -293,7 +349,7 @@ export const translations = {
       contactTitle: "Let's start writing your story together",
       contactDesc: "Limited availability: only 20 weddings per year to ensure maximum quality. Book a free consultation to get to know each other and tell me about your dream.",
       studio: "Studio",
-      studioAddress: "Naples, Italy - Available throughout Europe",
+      studioAddress: "Avellino - Naples (by appointment)",
       formTitle: "Request a consultation"
     },
     chiSono: {
@@ -310,7 +366,7 @@ export const translations = {
         },
         napoli: {
           title: "Stories of Naples",
-          desc: "Telling stories is also my cultural passion: I am the founder of the social phenomenon \"Storie di Napoli\", with more than 400,000 followers."
+          desc: "Telling stories is also my cultural passion: I am the founder of the social phenomenon \"Storie di Napoli\", with more than 400,000 follower."
         },
         philosophy: {
           title: "My Philosophy",
@@ -543,7 +599,7 @@ export const translations = {
       bookCall: "Free call - Book now",
       follow: "Follow me",
       travelInfo: "I travel throughout Italy to capture your most important stories. Limited availability: only 20 weddings per year.",
-      map: "Naples - Avellino - Italy",
+      map: "Avellino - Naples (by appointment) - Italy",
       mapDesc: "Available throughout Italy and abroad"
     },
     contact: {
