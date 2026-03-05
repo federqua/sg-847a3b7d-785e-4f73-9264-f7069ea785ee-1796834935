@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { translations } from "@/locales/translations";
 import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { ArrowDown, X, Camera, Music, Sparkles, Utensils, Users, Image as ImageIcon } from "lucide-react";
+import { ArrowDown, ArrowLeft, X, Camera, Music, Sparkles, Utensils, Users, Image as ImageIcon, Palette, Flame, BookOpen, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
 import { supabase } from "@/integrations/supabase/client";

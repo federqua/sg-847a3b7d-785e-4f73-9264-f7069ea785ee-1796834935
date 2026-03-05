@@ -3,7 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { useLocale } from "@/hooks/useLocale";
-import { getProjects, type Project } from "@/services/portfolioService";
+import { getAllProjects, type Project } from "@/services/portfolioService";
 import { Footer } from "@/components/layout/Footer";
 import { motion } from "framer-motion";
 
@@ -14,7 +14,7 @@ export default function Portfolio() {
 
   useEffect(() => {
     async function loadProjects() {
-      const data = await getProjects();
+      const data = await getAllProjects();
       setProjects(data);
       setLoading(false);
     }
