@@ -12,6 +12,11 @@ export default function Portfolio() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Helper per i link localizzati
+  const getLocalizedHref = (path: string) => {
+    return locale === 'en' ? `/en${path}` : path;
+  };
+
   useEffect(() => {
     async function loadProjects() {
       const data = await getAllProjects();
@@ -57,7 +62,7 @@ export default function Portfolio() {
               {projects.map((item, index) => (
                 <Link 
                   key={item.id} 
-                  href={`/portfolio/${item.slug}`} 
+                  href={getLocalizedHref(`/portfolio/${item.slug}`)} 
                   className="group relative block aspect-[4/5] overflow-hidden"
                 >
                   {/* Immagine con effetto hover bianco e nero */}

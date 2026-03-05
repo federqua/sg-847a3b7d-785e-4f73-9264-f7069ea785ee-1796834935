@@ -62,8 +62,7 @@ function AnimatedText({ children, className = "", delay = 0 }: { children: React
 
 export default function Party() {
   const router = useRouter();
-  const locale = (router.locale || "it") as keyof typeof translations;
-  const t = translations[locale];
+  const { t, locale } = useLocale();
 
   const categories: Category[] = [
     {
@@ -209,6 +208,16 @@ export default function Party() {
 
   const prevImage = () => {
     setCurrentIndex((prev) => (prev - 1 + currentImages.length) % currentImages.length);
+  };
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: scrollYProgressContainer } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"]
+  });
+
+  const getLocalizedHref = (path: string) => {
+    return locale === 'en' ? `/en${path}` : path;
   };
 
   return (
@@ -453,21 +462,18 @@ export default function Party() {
             </AnimatedText>
             
             <AnimatedText delay={0.2}>
-              <p className="text-xl text-white/60 mb-12 max-w-2xl mx-auto">
+              <p className="text-xl md:text-2xl font-light opacity-90 mb-12 max-w-2xl mx-auto">
                 {t.party.cta.desc}
               </p>
             </AnimatedText>
             
             <AnimatedText delay={0.3}>
-              <Button 
-                asChild
-                size="lg"
-                className="bg-amber-500 hover:bg-amber-600 text-black px-12 py-6 text-lg rounded-full"
+              <Link 
+                href={getLocalizedHref("/contatti")}
+                className="inline-block bg-white text-stone-900 px-10 py-5 text-sm uppercase tracking-[0.2em] hover:bg-stone-100 transition-colors duration-300"
               >
-                <Link href="/contatti">
-                  {t.party.cta.button}
-                </Link>
-              </Button>
+                {t.party.cta.button}
+              </Link>
             </AnimatedText>
           </div>
         </section>

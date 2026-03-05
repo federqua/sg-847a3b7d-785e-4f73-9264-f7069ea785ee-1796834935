@@ -341,12 +341,17 @@ function ContactForm() {
 
 export default function Home() {
   const router = useRouter();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
 
   const [heroImages, setHeroImages] = useState<string[]>([]);
   const [latestWeddings, setLatestWeddings] = useState<ProjectCard[]>([]);
   const [latestFilms, setLatestFilms] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Helper per i link localizzati
+  const getLocalizedHref = (path: string) => {
+    return locale === 'en' ? `/en${path}` : path;
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -434,7 +439,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1 }}
             >
-              <Link href="/portfolio">
+              <Link href={getLocalizedHref("/portfolio")}>
                 <Button 
                   variant="outline" 
                   className="group bg-transparent text-white border-white/50 hover:border-white hover:bg-white hover:text-black rounded-none px-10 py-6 text-xs tracking-widest uppercase transition-all duration-500 relative overflow-hidden"
@@ -554,7 +559,7 @@ export default function Home() {
             )}
 
             <div className="text-center">
-              <Link href="/portfolio">
+              <Link href={getLocalizedHref("/portfolio")}>
                 <Button 
                   variant="outline" 
                   className="rounded-none px-10 py-6 text-xs tracking-widest uppercase border-stone-900 text-stone-900 hover:bg-stone-900 hover:text-white transition-all duration-500"
@@ -589,7 +594,7 @@ export default function Home() {
             </div>
 
             <div className="text-center">
-              <Link href="/film">
+              <Link href={getLocalizedHref("/film")}>
                 <Button 
                   variant="outline" 
                   className="rounded-none px-10 py-6 text-xs tracking-widest uppercase border-white text-white hover:bg-white hover:text-stone-900 transition-all duration-500"

@@ -49,6 +49,10 @@ export default function Contatti() {
   const { toast } = useToast();
   const { locale } = useLocale();
 
+  const getLocalizedHref = (path: string) => {
+    return locale === 'en' ? `/en${path}` : path;
+  };
+
   useEffect(() => {
     async function loadHeaderImage() {
       const image = await getSiteImageByKey("contatti-header");
@@ -141,15 +145,15 @@ export default function Contatti() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  href="/portfolio"
-                  className="bg-stone-900 text-white hover:bg-stone-800 px-8 py-3 text-xs tracking-widest uppercase inline-block transition-all duration-300"
+                <Link 
+                  href={getLocalizedHref("/portfolio")}
+                  className="inline-block bg-stone-900 text-white px-8 py-4 text-xs uppercase tracking-widest hover:bg-stone-800 transition-colors"
                 >
                   {t.contatti.backPortfolio}
                 </Link>
-                <Link
-                  href="/"
-                  className="border border-stone-300 text-stone-700 hover:bg-stone-100 px-8 py-3 text-xs tracking-widest uppercase inline-block transition-all duration-300"
+                <Link 
+                  href={getLocalizedHref("/")}
+                  className="inline-block border border-stone-300 text-stone-600 px-8 py-4 text-xs uppercase tracking-widest hover:border-stone-900 hover:text-stone-900 transition-colors"
                 >
                   {t.contatti.backHome}
                 </Link>

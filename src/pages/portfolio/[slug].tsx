@@ -24,6 +24,10 @@ export default function PortfolioDetailPage() {
   const { slug } = router.query;
   const { t, locale } = useLocale();
   
+  const getLocalizedHref = (path: string) => {
+    return locale === 'en' ? `/en${path}` : path;
+  };
+  
   const [project, setProject] = useState<Project | null>(null);
   const [images, setImages] = useState<ProjectImage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,7 +119,7 @@ export default function PortfolioDetailPage() {
               transition={{ duration: 0.8, delay: 0.3 }}
             >
               <Link 
-                href="/portfolio" 
+                href={getLocalizedHref("/portfolio")} 
                 className="inline-flex items-center text-white/80 hover:text-white mb-4 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
