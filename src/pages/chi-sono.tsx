@@ -4,12 +4,10 @@ import { Globe, BookOpen, Heart, Camera, Award } from "lucide-react";
 import { useState, useEffect } from "react";
 import { getSiteImageByKey } from "@/services/siteImagesService";
 import type { SiteImage } from "@/services/siteImagesService";
-import { useRouter } from "next/router";
-import { translations } from "@/locales/translations";
+import { useLocale } from "@/hooks/useLocale";
 
 export default function ChiSono() {
-  const router = useRouter();
-  const t = translations[router.locale as keyof typeof translations] || translations.it;
+  const { t } = useLocale();
   const [headerImage, setHeaderImage] = useState<SiteImage | null>(null);
 
   useEffect(() => {

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowDown, ArrowRight, Play, Mail, Phone, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { translations } from "@/locales/translations";
+import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
@@ -183,7 +183,7 @@ function FilmCard({ film }: { film: Video }) {
 
 function ContactForm() {
   const router = useRouter();
-  const t = translations[router.locale as keyof typeof translations] || translations.it;
+  const { t } = useLocale();
   
   const [formData, setFormData] = useState({
     name: "",
@@ -341,7 +341,7 @@ function ContactForm() {
 
 export default function Home() {
   const router = useRouter();
-  const t = translations[router.locale as keyof typeof translations] || translations.it;
+  const { t } = useLocale();
 
   const [heroImages, setHeroImages] = useState<string[]>([]);
   const [latestWeddings, setLatestWeddings] = useState<ProjectCard[]>([]);
