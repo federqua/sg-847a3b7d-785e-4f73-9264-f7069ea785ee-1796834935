@@ -36,7 +36,7 @@ export const translations = {
       contactTitle: "Iniziamo a scrivere la vostra storia insieme",
       contactDesc: "Disponibilità limitata: solo 20 matrimoni all'anno per garantire la massima qualità. Prenota una consulenza gratuita per conoscerci e raccontarmi il vostro sogno.",
       studio: "Studio",
-      studioAddress: "Avellino - Napoli (su appuntamento)",
+      studioAddress: "Avellino. Napoli (su appuntamento)",
       formTitle: "Richiedi una consulenza"
     },
     chiSono: {
@@ -281,7 +281,7 @@ export const translations = {
       submitting: "Invio in corso...",
       infoTitle: "Informazioni di contatto",
       studio: "Studio",
-      appointment: "Su appuntamento",
+      appointment: "Disponibile anche a Napoli (su appuntamento)",
       book: "Prenota",
       bookCall: "Call gratuita - Prenota ora",
       follow: "Seguimi",
@@ -349,7 +349,7 @@ export const translations = {
       contactTitle: "Let's start writing your story together",
       contactDesc: "Limited availability: only 20 weddings per year to ensure maximum quality. Book a free consultation to get to know each other and tell me about your dream.",
       studio: "Studio",
-      studioAddress: "Avellino - Naples (by appointment)",
+      studioAddress: "Avellino. Naples (by appointment)",
       formTitle: "Request a consultation"
     },
     chiSono: {
@@ -594,7 +594,7 @@ export const translations = {
       submitting: "Sending...",
       infoTitle: "Contact Information",
       studio: "Studio",
-      appointment: "By appointment",
+      appointment: "Available also in Naples (by appointment)",
       book: "Book",
       bookCall: "Free call - Book now",
       follow: "Follow me",
