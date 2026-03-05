@@ -26,5 +26,9 @@ export function useLocale() {
     }
   };
 
-  return { locale, t, isEn, getToggleLink };
+  const getLocalizedHref = (path: string) => {
+    return isEn ? `/en${path}` : path;
+  };
+
+  return { locale, t, isEn, getToggleLink, getLocalizedHref };
 }

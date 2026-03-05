@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useLocale } from "@/hooks/useLocale";
 
 // Tipi
 interface PartyImage {
@@ -27,57 +28,6 @@ interface Category {
   icon: React.ReactNode;
   imageKey: string;
 }
-
-const categories: Category[] = [
-  {
-    id: "buffet",
-    title: "Buffet e dettagli del locale",
-    subtitle: "I colori che contano",
-    description: "Tutte le emozioni ci fanno perdere spesso i colori dei dettagli che contano. E, quando vogliamo raccontare ai nostri amici quant'era buono questo o quel piatto, ci ritroviamo con qualche foto del cellulare. Ma come, il fotografo non dovrebbe pensare solo alla festa? Anche questi dettagli sono centrali nella festa.",
-    icon: <Palette className="w-6 h-6" />,
-    imageKey: "party_buffet"
-  },
-  {
-    id: "set",
-    title: "Un set bellissimo",
-    subtitle: "Prendiamoci il nostro tempo",
-    description: "Mezz'ora prima dell'inizio della festa scattiamo qualche foto senza pose stucchevoli. Prendiamo anche la famiglia, i fratelli e i migliori amici: ricordiamo un bel tramonto, un momento speciale o un angolo incantevole prima dell'inizio della festa: un giorno amerai guardarti con quel vestito o con quelle persone accanto a te.",
-    icon: <Camera className="w-6 h-6" />,
-    imageKey: "party_set"
-  },
-  {
-    id: "ingresso",
-    title: "L'inizio e l'ingresso",
-    subtitle: "Il tuo momento",
-    description: "Anche qui dipende dai locali e dal festeggiato: alcuni lo desiderano con fuochi d'artificio e ingressi scenici, altri invece preferiscono cominciare la festa sin da subito, senza essere annunciati. Vediamo qualche ingresso insieme.",
-    icon: <Flame className="w-6 h-6" />,
-    imageKey: "party_ingresso"
-  },
-  {
-    id: "ballo",
-    title: "Balliamo!",
-    subtitle: "La festa nel suo momento più bello",
-    description: "Adesso la festa va nel suo momento più bello: hai chiamato un dj oppure musica dal vivo? Sarò al centro della scena, presente ma senza mai dar fastidio.",
-    icon: <Music className="w-6 h-6" />,
-    imageKey: "party_ballo"
-  },
-  {
-    id: "polaroid",
-    title: "Le polaroid e le stampe",
-    subtitle: "Il ricordo reale",
-    description: "Le amano tutti, le vogliono tutti. Le polaroid sono il ricordo reale della festa. Che siano con la macchina instax o con le stampe in una cornicetta, sono tutte lì per te. Le distribuiamo ai ragazzi.",
-    icon: <Sparkles className="w-6 h-6" />,
-    imageKey: "party_polaroid"
-  },
-  {
-    id: "album",
-    title: "Gli album",
-    subtitle: "I ricordi non lasciarli in digitale",
-    description: "I ricordi non lasciarli in digitale, falli tuoi. Un album semplice, pratico e dalle dimensioni discrete per ricordare la tua festa è ideale. Ma se hai idee diverse, possiamo personalizzarlo come vuoi.",
-    icon: <BookOpen className="w-6 h-6" />,
-    imageKey: "party_album"
-  }
-];
 
 // Componente per le linee decorative
 function DecorativeLine({ className = "" }: { className?: string }) {
@@ -106,6 +56,7 @@ function AnimatedText({ children, className = "", delay = 0 }: { children: React
 }
 
 export default function PartyPortfolioCompleto() {
+  const { t, getLocalizedHref } = useLocale();
   const [images, setImages] = useState<Record<string, PartyImage[]>>({});
   const [loading, setLoading] = useState(true);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -123,6 +74,57 @@ export default function PartyPortfolioCompleto() {
   const heroY = useTransform(scrollYProgress, [0, 0.5], [0, 100]);
   
   const { toast } = useToast();
+
+  const categories: Category[] = [
+    {
+      id: "buffet",
+      title: t.party.portfolioCompleto.categories.buffet.title,
+      subtitle: t.party.portfolioCompleto.categories.buffet.subtitle,
+      description: t.party.portfolioCompleto.categories.buffet.desc,
+      icon: <Palette className="w-6 h-6" />,
+      imageKey: "party_buffet"
+    },
+    {
+      id: "set",
+      title: t.party.portfolioCompleto.categories.set.title,
+      subtitle: t.party.portfolioCompleto.categories.set.subtitle,
+      description: t.party.portfolioCompleto.categories.set.desc,
+      icon: <Camera className="w-6 h-6" />,
+      imageKey: "party_set"
+    },
+    {
+      id: "ingresso",
+      title: t.party.portfolioCompleto.categories.ingresso.title,
+      subtitle: t.party.portfolioCompleto.categories.ingresso.subtitle,
+      description: t.party.portfolioCompleto.categories.ingresso.desc,
+      icon: <Flame className="w-6 h-6" />,
+      imageKey: "party_ingresso"
+    },
+    {
+      id: "ballo",
+      title: t.party.portfolioCompleto.categories.ballo.title,
+      subtitle: t.party.portfolioCompleto.categories.ballo.subtitle,
+      description: t.party.portfolioCompleto.categories.ballo.desc,
+      icon: <Music className="w-6 h-6" />,
+      imageKey: "party_ballo"
+    },
+    {
+      id: "polaroid",
+      title: t.party.portfolioCompleto.categories.polaroid.title,
+      subtitle: t.party.portfolioCompleto.categories.polaroid.subtitle,
+      description: t.party.portfolioCompleto.categories.polaroid.desc,
+      icon: <Sparkles className="w-6 h-6" />,
+      imageKey: "party_polaroid"
+    },
+    {
+      id: "album",
+      title: t.party.portfolioCompleto.categories.album.title,
+      subtitle: t.party.portfolioCompleto.categories.album.subtitle,
+      description: t.party.portfolioCompleto.categories.album.desc,
+      icon: <BookOpen className="w-6 h-6" />,
+      imageKey: "party_album"
+    }
+  ];
 
   // Carica le immagini dal database
   useEffect(() => {
@@ -152,7 +154,7 @@ export default function PartyPortfolioCompleto() {
       } catch (error) {
         console.error("Error loading images:", error);
         toast({
-          title: "Errore",
+          title: t.common.error,
           description: "Impossibile caricare le immagini",
           variant: "destructive",
         });
@@ -162,7 +164,7 @@ export default function PartyPortfolioCompleto() {
     }
     
     loadImages();
-  }, [toast]);
+  }, [toast, t.common.error]);
 
   // Apri lightbox
   const openLightbox = (categoryImages: PartyImage[], index: number) => {
@@ -190,8 +192,8 @@ export default function PartyPortfolioCompleto() {
   return (
     <>
       <Head>
-        <title>Portfolio Completo Party | Federico Quagliarella</title>
-        <meta name="description" content="Scopri tutti i momenti delle feste più belle. Un racconto visivo emozionante delle tue giornate speciali." />
+        <title>{t.party.portfolioCompleto.metaTitle}</title>
+        <meta name="description" content={t.party.portfolioCompleto.metaDesc} />
       </Head>
 
       <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">
@@ -225,7 +227,7 @@ export default function PartyPortfolioCompleto() {
               transition={{ duration: 1, delay: 0.2 }}
             >
               <span className="inline-block px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm text-amber-200 text-sm tracking-widest uppercase mb-8 border border-white/20">
-                Photography
+                {t.party.portfolioCompleto.hero.badge}
               </span>
             </motion.div>
 
@@ -235,8 +237,8 @@ export default function PartyPortfolioCompleto() {
               transition={{ duration: 1, delay: 0.4 }}
               className="text-5xl md:text-7xl lg:text-8xl font-light mb-8 leading-tight"
             >
-              <span className="block italic font-serif text-amber-100/90">La festa</span>
-              <span className="block font-light tracking-tight">continua</span>
+              <span className="block italic font-serif text-amber-100/90">{t.party.portfolioCompleto.hero.title1}</span>
+              <span className="block font-light tracking-tight">{t.party.portfolioCompleto.hero.title2}</span>
             </motion.h1>
 
             <motion.p
@@ -245,8 +247,7 @@ export default function PartyPortfolioCompleto() {
               transition={{ duration: 1, delay: 0.6 }}
               className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed font-light"
             >
-              Non tutti amano farsi tante foto. Ma tutti amiamo avere bei ricordi delle nostre giornate più importanti. 
-              Ecco perché è importante sapersi affidare ai professionisti giusti, che sanno entrare in empatia con i protagonisti della serata.
+              {t.party.portfolioCompleto.hero.desc}
             </motion.p>
 
             <motion.div
@@ -255,7 +256,7 @@ export default function PartyPortfolioCompleto() {
               transition={{ duration: 1, delay: 1 }}
               className="mt-16"
             >
-              <p className="text-white/40 text-sm tracking-widest uppercase mb-4">Scorri per esplorare</p>
+              <p className="text-white/40 text-sm tracking-widest uppercase mb-4">{t.party.portfolioCompleto.hero.scroll}</p>
               <motion.div
                 animate={{ y: [0, 10, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
@@ -273,9 +274,9 @@ export default function PartyPortfolioCompleto() {
             className="absolute top-32 left-6 z-30"
           >
             <Button variant="ghost" asChild className="text-white/60 hover:text-white hover:bg-white/10">
-              <Link href="/party">
+              <Link href={getLocalizedHref("/party")}>
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Torna indietro
+                {t.party.portfolioCompleto.hero.back}
               </Link>
             </Button>
           </motion.div>
@@ -290,20 +291,19 @@ export default function PartyPortfolioCompleto() {
             
             <AnimatedText delay={0.1}>
               <h2 className="text-3xl md:text-5xl font-light mb-8 leading-tight">
-                Più di <span className="italic font-serif text-amber-200">mille feste</span> in 13 anni
+                {t.party.portfolioCompleto.experience.title}
               </h2>
             </AnimatedText>
             
             <AnimatedText delay={0.2}>
               <p className="text-lg md:text-xl text-white/60 leading-relaxed mb-6">
-                Fra Napoli e tutta la Campania, mi tengo sempre aggiornato su tutti i trend del momento. 
-                Ed è per questo che ti garantisco un servizio di qualità e affidabilità impareggiabile.
+                {t.party.portfolioCompleto.experience.desc}
               </p>
             </AnimatedText>
             
             <AnimatedText delay={0.3}>
               <p className="text-white/40 text-sm tracking-widest uppercase">
-                Clicca sul momento che vuoi scoprire
+                {t.party.portfolioCompleto.experience.clickHint}
               </p>
             </AnimatedText>
 
@@ -353,7 +353,7 @@ export default function PartyPortfolioCompleto() {
                   {categoryImages.length > 0 && (
                     <AnimatedText delay={0.3}>
                       <p className="text-amber-200/60 text-sm">
-                        {categoryImages.length} {categoryImages.length === 1 ? "foto" : "foto"} in questa sezione
+                        {categoryImages.length} {t.party.portfolioCompleto.photoCount}
                       </p>
                     </AnimatedText>
                   )}
@@ -396,7 +396,7 @@ export default function PartyPortfolioCompleto() {
                     </div>
                   ) : (
                     <div className="aspect-[4/3] bg-white/5 rounded-2xl flex items-center justify-center border border-white/10">
-                      <p className="text-white/30 text-sm">Immagini in arrivo</p>
+                      <p className="text-white/30 text-sm">{t.party.portfolioCompleto.comingSoon}</p>
                     </div>
                   )}
                 </div>
@@ -423,13 +423,13 @@ export default function PartyPortfolioCompleto() {
             
             <AnimatedText delay={0.1}>
               <h2 className="text-4xl md:text-6xl font-light mb-8">
-                Blocca la data
+                {t.party.portfolioCompleto.cta.title}
               </h2>
             </AnimatedText>
             
             <AnimatedText delay={0.2}>
               <p className="text-xl text-white/60 mb-12 max-w-2xl mx-auto">
-                E contattami subito. Ogni festa merita di essere ricordata.
+                {t.party.portfolioCompleto.cta.desc}
               </p>
             </AnimatedText>
             
@@ -439,8 +439,8 @@ export default function PartyPortfolioCompleto() {
                 size="lg"
                 className="bg-amber-500 hover:bg-amber-600 text-black px-12 py-6 text-lg rounded-full"
               >
-                <Link href="/contatti">
-                  Contattami ora
+                <Link href={getLocalizedHref("/contatti")}>
+                  {t.party.portfolioCompleto.cta.button}
                 </Link>
               </Button>
             </AnimatedText>
@@ -451,12 +451,12 @@ export default function PartyPortfolioCompleto() {
         <footer className="py-12 px-6 border-t border-white/10">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
             <p className="text-white/40 text-sm">
-              Copyright: Frontpage Studio di Federico Quagliuolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.
+              {t.party.footerText}
             </p>
             <div className="flex items-center gap-6">
-              <Link href="/" className="text-white/40 hover:text-white text-sm transition-colors">Home</Link>
-              <Link href="/portfolio" className="text-white/40 hover:text-white text-sm transition-colors">Portfolio</Link>
-              <Link href="/contatti" className="text-white/40 hover:text-white text-sm transition-colors">Contatti</Link>
+              <Link href={getLocalizedHref("/")} className="text-white/40 hover:text-white text-sm transition-colors">Home</Link>
+              <Link href={getLocalizedHref("/portfolio")} className="text-white/40 hover:text-white text-sm transition-colors">Portfolio</Link>
+              <Link href={getLocalizedHref("/contatti")} className="text-white/40 hover:text-white text-sm transition-colors">{t.nav.contatti}</Link>
             </div>
           </div>
         </footer>

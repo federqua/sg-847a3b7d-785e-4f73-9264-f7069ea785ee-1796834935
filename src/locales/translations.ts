@@ -426,6 +426,62 @@ export const translations = {
         },
         infoBtn: "Request Info",
         scroll: "Scroll down to see our photos"
+      },
+      portfolioCompleto: {
+        metaTitle: "Complete Party Portfolio | Federico Quagliarella",
+        metaDesc: "Discover all the moments of the most beautiful parties. An exciting visual story of your special days.",
+        hero: {
+          badge: "Photography",
+          title1: "The party",
+          title2: "continues",
+          desc: "Not everyone likes taking lots of photos. But we all love having beautiful memories of our most important days. That's why it's important to rely on the right professionals who can empathize with the protagonists of the evening.",
+          scroll: "Scroll to explore",
+          back: "Go back"
+        },
+        experience: {
+          title: "More than a thousand parties in 13 years",
+          desc: "Between Naples and the whole of Campania, I keep myself up to date on all the trends of the moment. And that is why I guarantee you a service of unparalleled quality and reliability.",
+          clickHint: "Click on the moment you want to discover"
+        },
+        categories: {
+          buffet: {
+            title: "Buffet and venue details",
+            subtitle: "The colors that matter",
+            desc: "All emotions often make us miss the colors of the details that matter. And when we want to tell our friends how good this or that dish was, we end up with a few cell phone photos. But wait, shouldn't the photographer only think about the party? These details are also central to the party."
+          },
+          set: {
+            title: "A beautiful set",
+            subtitle: "Let's take our time",
+            desc: "Half an hour before the party starts, we take some photos without cloying poses. Let's also take the family, siblings and best friends: let's remember a beautiful sunset, a special moment or an enchanting corner before the party starts: one day you will love looking at yourself with that dress or with those people next to you."
+          },
+          ingresso: {
+            title: "The beginning and the entrance",
+            subtitle: "Your moment",
+            desc: "Here too it depends on the venues and the birthday boy/girl: some want it with fireworks and scenic entrances, while others prefer to start the party immediately, without being announced. Let's see some entrances together."
+          },
+          ballo: {
+            title: "Let's dance!",
+            subtitle: "The party at its best",
+            desc: "Now the party goes to its best moment: did you call a DJ or live music? I will be center stage, present but without ever being annoying."
+          },
+          polaroid: {
+            title: "Polaroids and prints",
+            subtitle: "The real memory",
+            desc: "Everyone loves them, everyone wants them. Polaroids are the real memory of the party. Whether with the instax camera or with prints in a small frame, they are all there for you. We distribute them to the guys."
+          },
+          album: {
+            title: "The albums",
+            subtitle: "Don't leave memories in digital",
+            desc: "Don't leave memories in digital, make them yours. A simple, practical and discreetly sized album to remember your party is ideal. But if you have different ideas, we can customize it however you want."
+          }
+        },
+        photoCount: "photos in this section",
+        comingSoon: "Images coming soon",
+        cta: {
+          title: "Save the date",
+          desc: "And contact me immediately. Every party deserves to be remembered.",
+          button: "Contact me now"
+        }
       }
     },
     blog: {
