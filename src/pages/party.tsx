@@ -223,7 +223,7 @@ export default function Party() {
   return (
     <>
       <Head>
-        <title>Party | Federico Quagliarella</title>
+        <title>Party | Federico Quagliuolo</title>
         <meta name="description" content={t.party.hero.desc} />
       </Head>
 

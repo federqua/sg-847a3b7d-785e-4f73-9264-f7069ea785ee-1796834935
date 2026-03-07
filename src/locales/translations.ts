@@ -134,7 +134,7 @@ export const translations = {
       },
       imagesCount: "foto in questa sezione",
       comingSoon: "Immagini in arrivo",
-      footerText: "Copyright: Frontpage Studio di Federico Quagliauolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.",
+      footerText: "Copyright: Frontpage Studio di Federico Quagliuolo - P.IVA 09318491215. Tutti i diritti riservati, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.",
       packages: {
         title: "Scegli il pacchetto ritagliato su misura per la tua festa",
         digital: {
@@ -171,7 +171,7 @@ export const translations = {
         scroll: "Scorri in basso per vedere le nostre foto"
       },
       portfolioCompleto: {
-        metaTitle: "Portfolio Party Completo | Federico Quagliarella",
+        metaTitle: "Portfolio Party Completo | Federico Quagliuolo",
         metaDesc: "Scopri tutti i momenti delle feste più belle. Un racconto visivo emozionante dei vostri giorni speciali.",
         hero: {
           badge: "Photography",
@@ -448,7 +448,7 @@ export const translations = {
       },
       imagesCount: "photos in this section",
       comingSoon: "Images coming soon",
-      footerText: "Copyright: Frontpage Studio by Federico Quagliauolo - VAT 09318491215. All rights reserved, reproduction of any content on the site, even partial, is strictly prohibited.",
+      footerText: "Copyright: Frontpage Studio by Federico Quagliuolo - VAT 09318491215. All rights reserved, reproduction of any content on the site, even partial, is strictly prohibited.",
       packages: {
         title: "Choose the package tailored for your party",
         digital: {
@@ -485,7 +485,7 @@ export const translations = {
         scroll: "Scroll down to see our photos"
       },
       portfolioCompleto: {
-        metaTitle: "Complete Party Portfolio | Federico Quagliarella",
+        metaTitle: "Complete Party Portfolio | Federico Quagliuolo",
         metaDesc: "Discover all the moments of the most beautiful parties. An exciting visual story of your special days.",
         hero: {
           badge: "Photography",
