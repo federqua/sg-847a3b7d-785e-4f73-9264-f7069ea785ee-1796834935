@@ -456,7 +456,7 @@ export default function PartyPortfolioCompleto() {
             <div className="flex items-center gap-6">
               <Link href={getLocalizedHref("/")} className="text-white/40 hover:text-white text-sm transition-colors">Home</Link>
               <Link href={getLocalizedHref("/portfolio")} className="text-white/40 hover:text-white text-sm transition-colors">Portfolio</Link>
-              <Link href={getLocalizedHref("/contatti")} className="text-white/40 hover:text-white text-sm transition-colors">{t.nav.contatti}</Link>
+              <Link href={getLocalizedHref("/contatti")} className="text-white/40 hover:text-white text-sm transition-colors">{t.nav.contact}</Link>
             </div>
           </div>
         </footer>

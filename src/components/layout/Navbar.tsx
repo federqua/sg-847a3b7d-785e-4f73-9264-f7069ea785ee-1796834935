@@ -23,12 +23,12 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
   };
 
   const navItems = [
-    { name: t.nav.chiSono, href: getLocalizedHref("/chi-sono") },
+    { name: t.nav.about, href: getLocalizedHref("/chi-sono") },
     { name: t.nav.portfolio, href: getLocalizedHref("/portfolio") },
     { name: t.nav.film, href: getLocalizedHref("/film") },
     { name: t.nav.party, href: getLocalizedHref("/party") },
     { name: t.nav.journal, href: getLocalizedHref("/blog") },
-    { name: t.nav.contatti, href: getLocalizedHref("/contatti") },
+    { name: t.nav.contact, href: getLocalizedHref("/contatti") },
   ];
 
   useEffect(() => {

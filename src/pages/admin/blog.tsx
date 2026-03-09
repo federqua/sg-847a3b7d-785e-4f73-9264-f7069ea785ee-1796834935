@@ -149,10 +149,10 @@ export default function BlogAdmin() {
       const generated = response.data;
       setFormData(prev => ({
         ...prev,
-        meta_title: generated.meta_title || prev.meta_title,
-        meta_description: generated.meta_description || prev.meta_description,
-        excerpt: generated.excerpt || prev.excerpt,
-        slug: generated.slug || prev.slug
+        meta_title: generated?.meta_title || prev.meta_title,
+        meta_description: generated?.meta_description || prev.meta_description,
+        excerpt: generated?.excerpt || prev.excerpt,
+        slug: generated?.slug || prev.slug
       }));
 
     } catch (error) {

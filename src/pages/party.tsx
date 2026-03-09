@@ -490,7 +490,7 @@ export default function Party() {
             <div className="flex items-center gap-6">
               <Link href="/" className="text-white/40 hover:text-white text-sm transition-colors">Home</Link>
               <Link href="/portfolio" className="text-white/40 hover:text-white text-sm transition-colors">{t.nav.portfolio}</Link>
-              <Link href="/contatti" className="text-white/40 hover:text-white text-sm transition-colors">{t.nav.contatti}</Link>
+              <Link href="/contatti" className="text-white/40 hover:text-white text-sm transition-colors">{t.nav.contact}</Link>
             </div>
           </div>
         </footer>

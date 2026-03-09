@@ -1,12 +1,12 @@
 export const translations = {
   it: {
     nav: {
-      chiSono: "Chi Sono",
+      about: "Chi Sono",
       portfolio: "Portfolio",
       film: "Film",
       party: "Eventi",
       journal: "Journal",
-      contatti: "Contatti"
+      contact: "Contatti"
     },
     common: {
       loading: "Caricamento...",
