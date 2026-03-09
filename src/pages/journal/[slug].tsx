@@ -18,7 +18,9 @@ const BlockRenderer = ({ block }: { block: any }) => {
   switch (block.type) {
     case "paragraph":
       return (
-        <p className="text-stone-300 leading-relaxed mb-6" dangerouslySetInnerHTML={{ __html: block.content }} />
+        <p className="text-lg md:text-xl leading-relaxed text-stone-300 font-light mb-8 whitespace-pre-wrap">
+          {block.content}
+        </p>
       );
     case "heading":
       const HeadingTag = `h${block.level}` as keyof JSX.IntrinsicElements;

@@ -1,31 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Head from "next/head";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { 
   Plus, 
   Edit2, 
   Trash2, 
   Eye, 
   Search, 
-  GripVertical,
   Type,
   Image as ImageIcon,
-  Quote,
-  Video,
   LayoutGrid,
-  Heading,
-  Save,
   X,
-  Check,
-  Wand2,
-  Loader2
+  Sparkles,
+  Loader2,
+  MoreVertical,
+  ChevronUp,
+  ChevronDown
 } from "lucide-react";
 import { 
   getAllPosts, 
@@ -38,6 +32,7 @@ import {
 } from "@/services/blogService";
 import { useRouter } from "next/router";
 import { supabase } from "@/integrations/supabase/client";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 
 const categories = [
   { id: "consigli", label: "Consigli del Professionista" },
@@ -54,7 +49,7 @@ export default function BlogAdmin() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isGeneratingSEO, setIsGeneratingSEO] = useState(false);
 
-  // Form state
+  // Form state semplificato al massimo
   const [formData, setFormData] = useState({
     title: "",
     slug: "",
@@ -110,11 +105,23 @@ export default function BlogAdmin() {
     setShowEditor(true);
   };
 
-  const handleSave = async () => {
+  const getAutoCoverImage = () => {
+    let coverImage = formData.cover_image;
+    if (!coverImage) {
+      // Cerca la prima immagine nei blocchi
+      const firstImageBlock = formData.blocks.find(b => b.type === "image" && b.url);
+      if (firstImageBlock) coverImage = firstImageBlock.url;
+    }
+    return coverImage;
+  };
+
+  const handleSaveDraft = async () => {
     const postData = {
       ...formData,
+      cover_image: getAutoCoverImage(),
+      slug: formData.slug || generateSlug(formData.title || "bozza"),
       content: { blocks: formData.blocks } as any,
-      published_at: formData.published ? new Date().toISOString() : null
+      published: false
     };
 
     if (editingPost) {
@@ -127,9 +134,20 @@ export default function BlogAdmin() {
     loadPosts();
   };
 
-  const generateSEO = async () => {
-    if (!formData.title && (!formData.blocks || formData.blocks.length === 0)) {
-      alert("Inserisci un titolo e del contenuto prima di generare la SEO.");
+  const handlePublishWithAI = async () => {
+    if (!formData.title) {
+      alert("Inserisci almeno un titolo per l'articolo.");
+      return;
+    }
+
+    const textContent = formData.blocks
+      .filter(b => b.type === "paragraph")
+      .map(b => b.content)
+      .join(" ")
+      .trim();
+
+    if (!textContent) {
+      alert("Aggiungi almeno un po' di testo al tuo articolo prima di pubblicare.");
       return;
     }
 
@@ -147,17 +165,31 @@ export default function BlogAdmin() {
       if (response.error) throw new Error(response.error.message);
 
       const generated = response.data;
-      setFormData(prev => ({
-        ...prev,
-        meta_title: generated?.meta_title || prev.meta_title,
-        meta_description: generated?.meta_description || prev.meta_description,
-        excerpt: generated?.excerpt || prev.excerpt,
-        slug: generated?.slug || prev.slug
-      }));
+      
+      const postData = {
+        ...formData,
+        cover_image: getAutoCoverImage(),
+        meta_title: generated?.meta_title || formData.meta_title,
+        meta_description: generated?.meta_description || formData.meta_description,
+        excerpt: generated?.excerpt || formData.excerpt,
+        slug: generated?.slug || formData.slug || generateSlug(formData.title),
+        published: true,
+        content: { blocks: formData.blocks } as any,
+        published_at: new Date().toISOString()
+      };
 
+      if (editingPost) {
+        await updatePost(editingPost.id, postData);
+      } else {
+        await createPost(postData as any);
+      }
+
+      setShowEditor(false);
+      loadPosts();
     } catch (error) {
       console.error("Error generating SEO:", error);
-      alert("Si è verificato un errore durante la generazione SEO.");
+      alert("Si è verificato un errore durante l'ottimizzazione AI. L'articolo è stato salvato come bozza.");
+      await handleSaveDraft();
     } finally {
       setIsGeneratingSEO(false);
     }
@@ -172,30 +204,10 @@ export default function BlogAdmin() {
 
   const addBlock = (type: Block["type"]) => {
     const newBlock: Block = { type };
-    switch (type) {
-      case "paragraph":
-        newBlock.content = "";
-        break;
-      case "heading":
-        newBlock.content = "";
-        newBlock.level = 2;
-        break;
-      case "image":
-        newBlock.url = "";
-        newBlock.caption = "";
-        break;
-      case "quote":
-        newBlock.content = "";
-        newBlock.author = "";
-        break;
-      case "gallery":
-        newBlock.images = [];
-        break;
-      case "video":
-        newBlock.url = "";
-        newBlock.poster = "";
-        break;
-    }
+    if (type === "paragraph") newBlock.content = "";
+    if (type === "image") { newBlock.url = ""; newBlock.caption = ""; }
+    if (type === "gallery") newBlock.images = [];
+    
     setFormData({ ...formData, blocks: [...formData.blocks, newBlock] });
   };
 
@@ -227,7 +239,7 @@ export default function BlogAdmin() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
       <Head>
-        <title>Gestione Blog | Admin</title>
+        <title>Gestione Journal | Admin</title>
       </Head>
 
       <Navbar />
@@ -237,26 +249,26 @@ export default function BlogAdmin() {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
-              <h1 className="font-serif text-4xl mb-2">Gestione Blog</h1>
-              <p className="text-stone-400">Crea e gestisci gli articoli del Journal</p>
+              <h1 className="font-serif text-4xl mb-2">Journal</h1>
+              <p className="text-stone-400">Racconta le tue storie e i tuoi consigli</p>
             </div>
             <Button 
               onClick={handleCreateNew}
-              className="bg-amber-600 hover:bg-amber-700"
+              className="bg-amber-600 hover:bg-amber-700 h-12 px-6 rounded-full"
             >
-              <Plus className="w-4 h-4 mr-2" />
-              Nuovo Articolo
+              <Plus className="w-5 h-5 mr-2" />
+              Scrivi un nuovo articolo
             </Button>
           </div>
 
           {/* Search */}
-          <div className="relative mb-8">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
+          <div className="relative mb-12 max-w-md">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
             <Input
               placeholder="Cerca articoli..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white/5 border-white/10"
+              className="pl-12 bg-white/5 border-white/10 h-12 rounded-full"
             />
           </div>
 
@@ -272,58 +284,60 @@ export default function BlogAdmin() {
                   key={post.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white/5 rounded-lg overflow-hidden border border-white/10 group"
+                  className="bg-white/5 rounded-xl overflow-hidden border border-white/10 group flex flex-col"
                 >
-                  <div className="aspect-video bg-stone-800 relative">
+                  <div className="aspect-[4/3] bg-stone-800 relative overflow-hidden">
                     {post.cover_image ? (
                       <img 
                         src={post.cover_image} 
                         alt={post.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex items-center justify-center h-full text-stone-500">
-                        <ImageIcon className="w-8 h-8" />
+                      <div className="flex items-center justify-center h-full text-stone-600 font-serif text-2xl px-8 text-center bg-stone-900">
+                        {post.title}
                       </div>
                     )}
-                    <div className="absolute top-2 right-2">
-                      <span className={`px-2 py-1 text-xs rounded ${
-                        post.published ? "bg-green-600" : "bg-stone-600"
+                    <div className="absolute top-3 right-3 flex gap-2">
+                      <span className={`px-3 py-1 text-xs rounded-full shadow-lg font-medium tracking-wide ${
+                        post.published ? "bg-amber-500 text-black" : "bg-white text-black"
                       }`}>
                         {post.published ? "Pubblicato" : "Bozza"}
                       </span>
                     </div>
                   </div>
                   
-                  <div className="p-4">
-                    <div className="text-xs text-amber-500 uppercase tracking-wider mb-2">
+                  <div className="p-6 flex flex-col flex-grow">
+                    <div className="text-xs text-amber-500 uppercase tracking-wider mb-3 font-semibold">
                       {categories.find(c => c.id === post.category)?.label}
                     </div>
-                    <h3 className="font-serif text-lg mb-2 line-clamp-2">{post.title}</h3>
-                    <p className="text-stone-400 text-sm line-clamp-2 mb-4">
-                      {post.excerpt}
+                    <h3 className="font-serif text-xl mb-3 line-clamp-2 leading-tight">{post.title}</h3>
+                    <p className="text-stone-400 text-sm line-clamp-2 mb-6 flex-grow">
+                      {post.excerpt || "Nessun riassunto. Verrà generato dall'AI al momento della pubblicazione."}
                     </p>
                     
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3 pt-4 border-t border-white/5">
                       <Button
-                        variant="ghost"
-                        size="sm"
+                        variant="secondary"
+                        className="flex-1 bg-white/10 hover:bg-white/20 text-white"
                         onClick={() => handleEdit(post)}
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4 mr-2" />
+                        Modifica
                       </Button>
                       <Button
                         variant="ghost"
-                        size="sm"
+                        size="icon"
+                        className="bg-white/5 hover:bg-white/10"
                         onClick={() => window.open(`/journal/${post.slug}`, "_blank")}
                       >
                         <Eye className="w-4 h-4" />
                       </Button>
                       <Button
                         variant="ghost"
-                        size="sm"
+                        size="icon"
                         onClick={() => handleDelete(post.id)}
-                        className="text-red-500 hover:text-red-400"
+                        className="bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-400"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -336,391 +350,196 @@ export default function BlogAdmin() {
         </div>
       </main>
 
-      {/* Editor Modal */}
+      {/* Fullscreen Editor Modal (Distraction Free) */}
       <AnimatePresence>
         {showEditor && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 overflow-y-auto"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed inset-0 bg-[#0a0a0a] z-50 overflow-y-auto"
           >
-            <div className="min-h-screen px-4 py-8">
-              <motion.div
-                initial={{ y: 50, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: 50, opacity: 0 }}
-                className="max-w-4xl mx-auto bg-[#0a0a0a] border border-white/10 rounded-xl overflow-hidden"
-              >
-                {/* Editor Header */}
-                <div className="flex items-center justify-between p-6 border-b border-white/10">
-                  <h2 className="font-serif text-2xl">
-                    {editingPost ? "Modifica Articolo" : "Nuovo Articolo"}
-                  </h2>
-                  <div className="flex items-center gap-3">
-                    <Button
-                      variant="outline"
-                      onClick={() => setShowEditor(false)}
-                    >
-                      <X className="w-4 h-4 mr-2" />
-                      Annulla
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      className="bg-amber-600 hover:bg-amber-700"
-                    >
-                      <Save className="w-4 h-4 mr-2" />
-                      Salva
-                    </Button>
-                  </div>
+            <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 min-h-screen relative pb-32">
+              
+              {/* Sticky Header Actions */}
+              <div className="sticky top-0 bg-[#0a0a0a]/90 backdrop-blur-md py-4 z-20 flex items-center justify-between mb-12 border-b border-white/5">
+                <Button 
+                  variant="ghost" 
+                  onClick={() => setShowEditor(false)}
+                  className="text-stone-400 hover:text-white"
+                >
+                  <X className="w-5 h-5 mr-2" /> Chiudi
+                </Button>
+                
+                <div className="flex items-center gap-3">
+                  <select
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    className="bg-transparent border border-white/20 rounded-full px-4 py-2 text-sm text-stone-300 focus:outline-none focus:border-amber-500 cursor-pointer hidden sm:block"
+                  >
+                    {categories.map(cat => (
+                      <option key={cat.id} value={cat.id} className="bg-stone-900">{cat.label}</option>
+                    ))}
+                  </select>
+
+                  <Button
+                    variant="outline"
+                    onClick={handleSaveDraft}
+                    className="border-white/20 hover:bg-white/5"
+                  >
+                    Salva Bozza
+                  </Button>
+                  
+                  <Button
+                    onClick={handlePublishWithAI}
+                    disabled={isGeneratingSEO}
+                    className="bg-amber-600 hover:bg-amber-700 text-white rounded-full px-6 shadow-lg shadow-amber-900/20"
+                  >
+                    {isGeneratingSEO ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-4 h-4 mr-2" />
+                    )}
+                    {isGeneratingSEO ? "Ottimizzazione AI..." : (formData.published ? "Aggiorna & SEO" : "Pubblica con AI")}
+                  </Button>
                 </div>
+              </div>
 
-                {/* Editor Content */}
-                <div className="p-6 space-y-6">
-                  {/* Basic Info */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Titolo</Label>
-                      <Input
-                        value={formData.title}
-                        onChange={(e) => {
-                          const title = e.target.value;
-                          setFormData({
-                            ...formData,
-                            title,
-                            slug: editingPost ? formData.slug : generateSlug(title),
-                            meta_title: editingPost ? formData.meta_title : title
-                          });
-                        }}
-                        className="bg-white/5 border-white/10"
-                        placeholder="Titolo dell'articolo"
-                      />
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label>Slug</Label>
-                      <Input
-                        value={formData.slug}
-                        onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                        className="bg-white/5 border-white/10"
-                        placeholder="url-dell-articolo"
-                      />
-                    </div>
-                  </div>
+              {/* Distraction Free Content Area */}
+              <div className="space-y-8">
+                {/* Title */}
+                <textarea
+                  value={formData.title}
+                  onChange={(e) => {
+                    e.target.style.height = 'auto';
+                    e.target.style.height = e.target.scrollHeight + 'px';
+                    setFormData({ ...formData, title: e.target.value });
+                  }}
+                  placeholder="Titolo dell'articolo..."
+                  className="w-full text-5xl md:text-6xl font-serif bg-transparent border-none outline-none resize-none placeholder:text-stone-700 leading-tight"
+                  rows={1}
+                />
 
-                  <div className="space-y-2">
-                    <Label>Categoria</Label>
-                    <select
-                      value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2"
-                    >
-                      {categories.map(cat => (
-                        <option key={cat.id} value={cat.id}>{cat.label}</option>
-                      ))}
-                    </select>
-                  </div>
+                {/* Blocks */}
+                <div className="space-y-6">
+                  {formData.blocks.map((block, index) => (
+                    <div key={index} className="relative group">
+                      {/* Block Controls (Hover) */}
+                      <div className="absolute -left-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1">
+                        <button onClick={() => moveBlock(index, "up")} className="p-1 text-stone-500 hover:text-white"><ChevronUp className="w-4 h-4" /></button>
+                        <button onClick={() => removeBlock(index)} className="p-1 text-stone-500 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                        <button onClick={() => moveBlock(index, "down")} className="p-1 text-stone-500 hover:text-white"><ChevronDown className="w-4 h-4" /></button>
+                      </div>
 
-                  <div className="space-y-2">
-                    <Label>URL Immagine di Copertina</Label>
-                    <Input
-                      value={formData.cover_image}
-                      onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
-                      className="bg-white/5 border-white/10"
-                      placeholder="https://..."
-                    />
-                  </div>
+                      {/* Paragraph Block */}
+                      {block.type === "paragraph" && (
+                        <textarea
+                          value={block.content || ""}
+                          onChange={(e) => {
+                            e.target.style.height = 'auto';
+                            e.target.style.height = e.target.scrollHeight + 'px';
+                            updateBlock(index, { content: e.target.value });
+                          }}
+                          placeholder="Inizia a scrivere o incolla il tuo testo qui..."
+                          className="w-full bg-transparent border-none outline-none resize-none text-xl leading-relaxed text-stone-300 font-light placeholder:text-stone-700 min-h-[100px]"
+                        />
+                      )}
 
-                  <div className="space-y-2">
-                    <Label>Estratto</Label>
-                    <Textarea
-                      value={formData.excerpt}
-                      onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                      className="bg-white/5 border-white/10 min-h-[80px]"
-                      placeholder="Breve descrizione dell'articolo..."
-                    />
-                  </div>
-
-                  {/* SEO Section */}
-                  <div className="border border-amber-500/30 bg-amber-500/5 rounded-lg p-4 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-medium text-amber-500 flex items-center gap-2">
-                        <Wand2 className="w-4 h-4" />
-                        Generazione AI / SEO
-                      </h3>
-                      <Button
-                        type="button"
-                        onClick={generateSEO}
-                        disabled={isGeneratingSEO}
-                        variant="outline"
-                        size="sm"
-                        className="border-amber-500/50 text-amber-500 hover:bg-amber-500/10"
-                      >
-                        {isGeneratingSEO ? (
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        ) : (
-                          <Wand2 className="w-4 h-4 mr-2" />
-                        )}
-                        {isGeneratingSEO ? "Generazione..." : "Auto-compila con AI"}
-                      </Button>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label>Meta Title (max 60 caratteri)</Label>
-                      <Input
-                        value={formData.meta_title}
-                        onChange={(e) => setFormData({ ...formData, meta_title: e.target.value })}
-                        className="bg-white/5 border-white/10"
-                        placeholder="Titolo per i motori di ricerca"
-                      />
-                      <p className="text-xs text-stone-500">
-                        {formData.meta_title.length}/60 caratteri
-                      </p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Meta Description (max 160 caratteri)</Label>
-                      <Textarea
-                        value={formData.meta_description}
-                        onChange={(e) => setFormData({ ...formData, meta_description: e.target.value })}
-                        className="bg-white/5 border-white/10 min-h-[80px]"
-                        placeholder="Descrizione per i motori di ricerca..."
-                      />
-                      <p className="text-xs text-stone-500">
-                        {formData.meta_description.length}/160 caratteri
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Content Blocks */}
-                  <div className="border border-white/10 rounded-lg p-4">
-                    <h3 className="font-medium mb-4 flex items-center gap-2">
-                      <LayoutGrid className="w-4 h-4" />
-                      Contenuto
-                    </h3>
-
-                    <div className="space-y-4">
-                      {formData.blocks.map((block, index) => (
-                        <motion.div
-                          key={index}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className="bg-white/5 rounded-lg p-4 border border-white/10"
-                        >
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                              <GripVertical className="w-4 h-4 text-stone-500" />
-                              <span className="text-sm text-stone-400 capitalize">
-                                {block.type === "paragraph" && <Type className="w-4 h-4 inline mr-1" />}
-                                {block.type === "heading" && <Heading className="w-4 h-4 inline mr-1" />}
-                                {block.type === "image" && <ImageIcon className="w-4 h-4 inline mr-1" />}
-                                {block.type === "quote" && <Quote className="w-4 h-4 inline mr-1" />}
-                                {block.type === "gallery" && <LayoutGrid className="w-4 h-4 inline mr-1" />}
-                                {block.type === "video" && <Video className="w-4 h-4 inline mr-1" />}
-                                {block.type}
-                              </span>
+                      {/* Image Block */}
+                      {block.type === "image" && (
+                        <div className="my-8 relative rounded-xl overflow-hidden bg-white/5 border border-white/10 group/img">
+                          {block.url ? (
+                            <div className="relative">
+                              <img src={block.url} alt="Post media" className="w-full h-auto" />
+                              <button 
+                                onClick={() => updateBlock(index, { url: "" })} 
+                                className="absolute top-4 right-4 bg-black/50 backdrop-blur p-2 rounded-full opacity-0 group-hover/img:opacity-100 transition-opacity hover:bg-red-500"
+                              >
+                                <X className="w-5 h-5" />
+                              </button>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => moveBlock(index, "up")}
-                                disabled={index === 0}
-                              >
-                                ↑
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => moveBlock(index, "down")}
-                                disabled={index === formData.blocks.length - 1}
-                              >
-                                ↓
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => removeBlock(index)}
-                                className="text-red-500"
-                              >
-                                <X className="w-4 h-4" />
-                              </Button>
+                          ) : (
+                            <div className="p-8">
+                              <ImageUploader 
+                                folder="blog" 
+                                onUpload={(url) => updateBlock(index, { url })} 
+                              />
                             </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Gallery Block (Simplistic implementation: Multiple Images) */}
+                      {block.type === "gallery" && (
+                        <div className="my-8 p-6 rounded-xl bg-white/5 border border-white/10 border-dashed">
+                          <p className="text-stone-400 mb-4 flex items-center gap-2">
+                            <LayoutGrid className="w-4 h-4" /> Aggiungi immagini alla galleria
+                          </p>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                            {block.images?.map((imgUrl, imgIndex) => (
+                              <div key={imgIndex} className="relative aspect-square rounded-lg overflow-hidden group/thumb">
+                                <img src={imgUrl} className="w-full h-full object-cover" />
+                                <button 
+                                  onClick={() => {
+                                    const newImages = [...(block.images || [])];
+                                    newImages.splice(imgIndex, 1);
+                                    updateBlock(index, { images: newImages });
+                                  }}
+                                  className="absolute top-2 right-2 bg-red-500 p-1.5 rounded-full opacity-0 group-hover/thumb:opacity-100 transition-opacity"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
+                            ))}
                           </div>
-
-                          {/* Block Content */}
-                          {block.type === "paragraph" && (
-                            <Textarea
-                              value={block.content || ""}
-                              onChange={(e) => updateBlock(index, { content: e.target.value })}
-                              className="bg-white/5 border-white/10 min-h-[100px]"
-                              placeholder="Scrivi il paragrafo..."
-                            />
-                          )}
-
-                          {block.type === "heading" && (
-                            <div className="space-y-2">
-                              <select
-                                value={block.level || 2}
-                                onChange={(e) => updateBlock(index, { level: parseInt(e.target.value) })}
-                                className="bg-white/5 border border-white/10 rounded px-2 py-1"
-                              >
-                                <option value={2}>H2 - Titolo sezione</option>
-                                <option value={3}>H3 - Sottotitolo</option>
-                                <option value={4}>H4 - Titolo piccolo</option>
-                              </select>
-                              <Input
-                                value={block.content || ""}
-                                onChange={(e) => updateBlock(index, { content: e.target.value })}
-                                className="bg-white/5 border-white/10"
-                                placeholder="Titolo..."
-                              />
-                            </div>
-                          )}
-
-                          {block.type === "image" && (
-                            <div className="space-y-2">
-                              <Input
-                                value={block.url || ""}
-                                onChange={(e) => updateBlock(index, { url: e.target.value })}
-                                className="bg-white/5 border-white/10"
-                                placeholder="URL immagine..."
-                              />
-                              <Input
-                                value={block.caption || ""}
-                                onChange={(e) => updateBlock(index, { caption: e.target.value })}
-                                className="bg-white/5 border-white/10"
-                                placeholder="Didascalia (opzionale)..."
-                              />
-                            </div>
-                          )}
-
-                          {block.type === "quote" && (
-                            <div className="space-y-2">
-                              <Textarea
-                                value={block.content || ""}
-                                onChange={(e) => updateBlock(index, { content: e.target.value })}
-                                className="bg-white/5 border-white/10 min-h-[80px]"
-                                placeholder="Citazione..."
-                              />
-                              <Input
-                                value={block.author || ""}
-                                onChange={(e) => updateBlock(index, { author: e.target.value })}
-                                className="bg-white/5 border-white/10"
-                                placeholder="Autore (opzionale)..."
-                              />
-                            </div>
-                          )}
-
-                          {block.type === "gallery" && (
-                            <div className="space-y-2">
-                              <Textarea
-                                value={block.images?.join("\n") || ""}
-                                onChange={(e) => updateBlock(index, { images: e.target.value.split("\n").filter(Boolean) })}
-                                className="bg-white/5 border-white/10 min-h-[100px]"
-                                placeholder="URL immagini (una per riga)..."
-                              />
-                              <p className="text-xs text-stone-500">
-                                {block.images?.length || 0} immagini
-                              </p>
-                            </div>
-                          )}
-
-                          {block.type === "video" && (
-                            <div className="space-y-2">
-                              <Input
-                                value={block.url || ""}
-                                onChange={(e) => updateBlock(index, { url: e.target.value })}
-                                className="bg-white/5 border-white/10"
-                                placeholder="URL video..."
-                              />
-                              <Input
-                                value={block.poster || ""}
-                                onChange={(e) => updateBlock(index, { poster: e.target.value })}
-                                className="bg-white/5 border-white/10"
-                                placeholder="URL thumbnail (opzionale)..."
-                              />
-                            </div>
-                          )}
-                        </motion.div>
-                      ))}
+                          <ImageUploader 
+                            folder="blog" 
+                            onUpload={(url) => {
+                              const newImages = [...(block.images || []), url];
+                              updateBlock(index, { images: newImages });
+                            }} 
+                          />
+                        </div>
+                      )}
                     </div>
-
-                    {/* Add Block Buttons */}
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => addBlock("paragraph")}
-                      >
-                        <Type className="w-4 h-4 mr-1" />
-                        Paragrafo
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => addBlock("heading")}
-                      >
-                        <Heading className="w-4 h-4 mr-1" />
-                        Titolo
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => addBlock("image")}
-                      >
-                        <ImageIcon className="w-4 h-4 mr-1" />
-                        Immagine
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => addBlock("quote")}
-                      >
-                        <Quote className="w-4 h-4 mr-1" />
-                        Citazione
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => addBlock("gallery")}
-                      >
-                        <LayoutGrid className="w-4 h-4 mr-1" />
-                        Galleria
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => addBlock("video")}
-                      >
-                        <Video className="w-4 h-4 mr-1" />
-                        Video
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Publish Toggle */}
-                  <div className="flex items-center gap-4">
-                    <Switch
-                      checked={formData.published}
-                      onCheckedChange={(checked) => setFormData({ ...formData, published: checked })}
-                    />
-                    <Label>Pubblica articolo</Label>
-                  </div>
+                  ))}
                 </div>
-              </motion.div>
+
+                {/* Add Block Floating Actions */}
+                <div className="pt-12 flex items-center gap-4 border-t border-white/5">
+                  <span className="text-stone-500 text-sm">Aggiungi:</span>
+                  <Button
+                    variant="outline"
+                    className="border-white/10 hover:bg-white/5 rounded-full"
+                    onClick={() => addBlock("paragraph")}
+                  >
+                    <Type className="w-4 h-4 mr-2" />
+                    Testo
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="border-white/10 hover:bg-white/5 rounded-full"
+                    onClick={() => addBlock("image")}
+                  >
+                    <ImageIcon className="w-4 h-4 mr-2" />
+                    Foto Singola
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="border-white/10 hover:bg-white/5 rounded-full"
+                    onClick={() => addBlock("gallery")}
+                  >
+                    <LayoutGrid className="w-4 h-4 mr-2" />
+                    Galleria
+                  </Button>
+                </div>
+
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <Footer />
     </div>
   );
 }
