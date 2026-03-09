@@ -135,7 +135,7 @@ export default function GuidaAlbum() {
             transition={{ duration: 1.5 }}
             className="absolute inset-0"
           >
-            <div className="absolute inset-0 bg-[url('http://federqua.it/wp-content/uploads/2025/10/XS207699-scaled.jpg')] bg-cover bg-center opacity-40" />
+            <div className="absolute inset-0 bg-[url('http://federqua.it/wp-content/uploads/2025/10/IMG_4004-1024x747.jpg')] bg-cover bg-center opacity-40" />
           </motion.div>
           
           <div className="relative z-20 text-center px-4 max-w-5xl mx-auto">
@@ -441,7 +441,7 @@ export default function GuidaAlbum() {
 
             <motion.div {...fadeInUp} className="mt-12 text-center">
               <a 
-                href="https://wa.me/393383270874?text=Ciao Federico, ho scelto la configurazione del mio album..."
+                href="https://wa.me/393755906426?text=Ciao Federico, ho scelto la configurazione del mio album..."
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -524,7 +524,7 @@ export default function GuidaAlbum() {
                 Configuralo ora e trasforma i tuoi ricordi in un capolavoro da conservare per sempre.
               </p>
               <a 
-                href="https://wa.me/393383270874?text=Ciao Federico, vorrei configurare il mio album..."
+                href="https://wa.me/393755906426?text=Ciao Federico, vorrei configurare il mio album..."
                 target="_blank"
                 rel="noopener noreferrer"
               >
