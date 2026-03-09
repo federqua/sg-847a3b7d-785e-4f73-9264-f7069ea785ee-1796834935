@@ -1,8 +1,40 @@
 import { useState, useEffect } from "react";
 import Head from "next/head";
 import { motion, AnimatePresence } from "framer-motion";
-...
- (
+import { useRouter } from "next/router";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { MessageCircle } from "lucide-react";
+import { getAllPosts, type Post } from "@/services/blogService";
+
+const categories = [
+  { id: "all", label: "Tutti" },
+  { id: "consigli", label: "Consigli del Professionista" },
+  { id: "esperienze", label: "Esperienze e Awards" },
+  { id: "recensioni", label: "Recensioni" }
+];
+
+export default function Journal() {
+  const router = useRouter();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+
+  useEffect(() => {
+    loadPosts();
+  }, []);
+
+  const loadPosts = async () => {
+    const data = await getAllPosts();
+    setPosts(data);
+    setLoading(false);
+  };
+
+  const filteredPosts = selectedCategory === "all" 
+    ? posts 
+    : posts.filter(post => post.category === selectedCategory);
+
+  return (
     <>
       <Head>
         <title>Journal | Federico Quagliuolo</title>
