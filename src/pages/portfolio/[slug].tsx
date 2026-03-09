@@ -198,8 +198,7 @@ export default function PortfolioDetailPage() {
         currentIndex={currentImageIndex}
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        onNext={() => setCurrentImageIndex(prev => (prev + 1) % images.length)}
-        onPrev={() => setCurrentImageIndex(prev => (prev - 1 + images.length) % images.length)}
+        onNavigate={setCurrentImageIndex}
       />
 
       {/* Footer */}

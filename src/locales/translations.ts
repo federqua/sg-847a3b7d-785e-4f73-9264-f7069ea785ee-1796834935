@@ -36,7 +36,7 @@ export const translations = {
       contactTitle: "Iniziamo a scrivere la vostra storia insieme",
       contactDesc: "Disponibilità limitata: solo 20 matrimoni all'anno per garantire la massima qualità. Prenota una consulenza gratuita per conoscerci e raccontarmi il vostro sogno.",
       studio: "Studio",
-      studioAddress: "Avellino. Disponibile a Napoli su appuntamento",
+      studioAddress: "Avellino. Napoli (su appuntamento)",
       formTitle: "Richiedi una consulenza"
     },
     chiSono: {
@@ -307,10 +307,12 @@ export const translations = {
       description: "Fotografia di matrimonio con gli standard dell'istituzionale. Zero improvvisazione, massima affidabilità.",
       menu: "Menu",
       legal: "Legal",
-      privacy: "Privacy & Cookie Policy",
+      privacy: "Privacy Policy",
+      cookie: "Cookie Policy",
       reserved: "Area Riservata",
-      address: "Vicolo I Conservatorio 18, 83100 Avellino",
-      copyrightOwner: "Frontpage Studio di Federico Quagliuolo"
+      address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy",
+      copyrightOwner: "Frontpage Studio di Federico Quagliuolo",
+      albumGuide: "Guida alla scelta dell'album contemporaneo"
     }
   },
   en: {
@@ -428,7 +430,7 @@ export const translations = {
         ingresso: {
           title: "The beginning and entrance",
           subtitle: "Your moment",
-          desc: "Here too it depends on the venues and the celebrated one: some want it with fireworks and scenic entrances, others prefer to start the party right away, without being announced. Let's look at some entrances together."
+          desc: "Here too it depends on the venues and the birthday boy/girl: some want it with fireworks and scenic entrances, others prefer to start the party immediately, without being announced. Let's see some entrances together."
         },
         ballo: {
           title: "Let's dance!",
@@ -621,10 +623,12 @@ export const translations = {
       description: "Wedding photography with institutional standards. Zero improvisation, maximum reliability.",
       menu: "Menu",
       legal: "Legal",
-      privacy: "Privacy & Cookie Policy",
+      privacy: "Privacy Policy",
+      cookie: "Cookie Policy",
       reserved: "Reserved Area",
       address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy",
-      copyrightOwner: "Frontpage Studio by Federico Quagliuolo"
+      copyrightOwner: "Frontpage Studio by Federico Quagliuolo",
+      albumGuide: "Contemporary Album Selection Guide"
     }
   }
 };
