@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { translations } from "@/locales/translations";
 import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import { ArrowDown, ArrowLeft, X, Camera, Music, Sparkles, Utensils, Users, Image as ImageIcon, Palette, Flame, BookOpen, ChevronDown } from "lucide-react";
+import { ArrowDown, ArrowLeft, X, Camera, Music, Sparkles, Utensils, Users, Image as ImageIcon, Palette, Flame, BookOpen, ChevronDown, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
 import { supabase } from "@/integrations/supabase/client";
@@ -468,12 +468,15 @@ export default function Party() {
             </AnimatedText>
             
             <AnimatedText delay={0.3}>
-              <Link 
-                href={getLocalizedHref("/contatti")}
-                className="inline-block bg-white text-stone-900 px-10 py-5 text-sm uppercase tracking-[0.2em] hover:bg-stone-100 transition-colors duration-300"
+              <a 
+                href="https://wa.me/393755906426?text=Ciao Federico, vorrei informazioni per un evento!"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white px-10 py-5 text-sm uppercase tracking-[0.2em] rounded-full transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/20"
               >
-                {t.party.cta.button}
-              </Link>
+                <MessageCircle className="w-5 h-5" />
+                Scrivimi su WhatsApp
+              </a>
             </AnimatedText>
           </div>
         </section>
