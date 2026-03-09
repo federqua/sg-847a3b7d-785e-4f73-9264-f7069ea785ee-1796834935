@@ -23,7 +23,9 @@ import {
   Heading,
   Save,
   X,
-  Check
+  Check,
+  Wand2,
+  Loader2
 } from "lucide-react";
 import { 
   getAllPosts, 
@@ -35,6 +37,7 @@ import {
   type Block 
 } from "@/services/blogService";
 import { useRouter } from "next/router";
+import { supabase } from "@/integrations/supabase/client";
 
 const categories = [
   { id: "consigli", label: "Consigli del Professionista" },
@@ -49,6 +52,7 @@ export default function BlogAdmin() {
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isGeneratingSEO, setIsGeneratingSEO] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -109,7 +113,7 @@ export default function BlogAdmin() {
   const handleSave = async () => {
     const postData = {
       ...formData,
-      content: { blocks: formData.blocks },
+      content: { blocks: formData.blocks } as any,
       published_at: formData.published ? new Date().toISOString() : null
     };
 
@@ -121,6 +125,42 @@ export default function BlogAdmin() {
 
     setShowEditor(false);
     loadPosts();
+  };
+
+  const generateSEO = async () => {
+    if (!formData.title && (!formData.blocks || formData.blocks.length === 0)) {
+      alert("Inserisci un titolo e del contenuto prima di generare la SEO.");
+      return;
+    }
+
+    setIsGeneratingSEO(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      const response = await supabase.functions.invoke("generate-post-seo", {
+        body: {
+          title: formData.title,
+          blocks: formData.blocks
+        }
+      });
+
+      if (response.error) throw new Error(response.error.message);
+
+      const generated = response.data;
+      setFormData(prev => ({
+        ...prev,
+        meta_title: generated.meta_title || prev.meta_title,
+        meta_description: generated.meta_description || prev.meta_description,
+        excerpt: generated.excerpt || prev.excerpt,
+        slug: generated.slug || prev.slug
+      }));
+
+    } catch (error) {
+      console.error("Error generating SEO:", error);
+      alert("Si è verificato un errore durante la generazione SEO.");
+    } finally {
+      setIsGeneratingSEO(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -402,11 +442,28 @@ export default function BlogAdmin() {
                   </div>
 
                   {/* SEO Section */}
-                  <div className="border border-white/10 rounded-lg p-4 space-y-4">
-                    <h3 className="font-medium text-amber-500 flex items-center gap-2">
-                      <Search className="w-4 h-4" />
-                      Ottimizzazione SEO
-                    </h3>
+                  <div className="border border-amber-500/30 bg-amber-500/5 rounded-lg p-4 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-medium text-amber-500 flex items-center gap-2">
+                        <Wand2 className="w-4 h-4" />
+                        Generazione AI / SEO
+                      </h3>
+                      <Button
+                        type="button"
+                        onClick={generateSEO}
+                        disabled={isGeneratingSEO}
+                        variant="outline"
+                        size="sm"
+                        className="border-amber-500/50 text-amber-500 hover:bg-amber-500/10"
+                      >
+                        {isGeneratingSEO ? (
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        ) : (
+                          <Wand2 className="w-4 h-4 mr-2" />
+                        )}
+                        {isGeneratingSEO ? "Generazione..." : "Auto-compila con AI"}
+                      </Button>
+                    </div>
                     
                     <div className="space-y-2">
                       <Label>Meta Title (max 60 caratteri)</Label>

@@ -6,7 +6,7 @@ export const translations = {
       film: "Film",
       party: "Eventi",
       journal: "Journal",
-      contatti: "Contatti",
+      contatti: "Contatti"
     },
     common: {
       loading: "Caricamento...",
@@ -317,12 +317,12 @@ export const translations = {
   },
   en: {
     nav: {
-      chiSono: "About",
+      about: "About",
       portfolio: "Portfolio",
-      film: "Films",
+      film: "Film",
       party: "Events",
       journal: "Journal",
-      contatti: "Contact",
+      contact: "Contact"
     },
     common: {
       loading: "Loading...",

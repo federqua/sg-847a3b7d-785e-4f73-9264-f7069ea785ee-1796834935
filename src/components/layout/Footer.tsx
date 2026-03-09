@@ -18,13 +18,12 @@ export function Footer() {
           <div>
             <p className="text-xs tracking-widest uppercase text-stone-500 mb-6">{t.footer.menu}</p>
             <ul className="space-y-3">
-              <li><Link href={getLocalizedHref("/chi-sono")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.chiSono}</Link></li>
+              <li><Link href={getLocalizedHref("/chi-sono")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.about}</Link></li>
               <li><Link href={getLocalizedHref("/portfolio")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.portfolio}</Link></li>
               <li><Link href={getLocalizedHref("/film")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.film}</Link></li>
               <li><Link href={getLocalizedHref("/party")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.party}</Link></li>
-              <li><Link href={getLocalizedHref("/guida-album")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.footer.albumGuide}</Link></li>
-              <li><Link href={getLocalizedHref("/contatti")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.contatti}</Link></li>
-              <li><Link href={getLocalizedHref("/cookie-policy")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.footer.cookie}</Link></li>
+              <li><Link href={getLocalizedHref("/journal")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.journal}</Link></li>
+              <li><Link href={getLocalizedHref("/contatti")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.contact}</Link></li>
             </ul>
           </div>
           <div>

@@ -1,4 +1,4 @@
- 
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 export type Json =
   | string
   | number
@@ -24,6 +24,8 @@ export type Database = {
           created_at: string | null
           excerpt: string | null
           id: string
+          meta_description: string | null
+          meta_title: string | null
           published: boolean | null
           published_at: string | null
           seo_description: string | null
@@ -32,6 +34,7 @@ export type Database = {
           slug: string
           title: string
           updated_at: string | null
+          views: number | null
         }
         Insert: {
           author_id?: string | null
@@ -41,6 +44,8 @@ export type Database = {
           created_at?: string | null
           excerpt?: string | null
           id?: string
+          meta_description?: string | null
+          meta_title?: string | null
           published?: boolean | null
           published_at?: string | null
           seo_description?: string | null
@@ -49,6 +54,7 @@ export type Database = {
           slug: string
           title: string
           updated_at?: string | null
+          views?: number | null
         }
         Update: {
           author_id?: string | null
@@ -58,6 +64,8 @@ export type Database = {
           created_at?: string | null
           excerpt?: string | null
           id?: string
+          meta_description?: string | null
+          meta_title?: string | null
           published?: boolean | null
           published_at?: string | null
           seo_description?: string | null
@@ -66,6 +74,7 @@ export type Database = {
           slug?: string
           title?: string
           updated_at?: string | null
+          views?: number | null
         }
         Relationships: []
       }
@@ -362,7 +371,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      increment_post_views: { Args: { post_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
