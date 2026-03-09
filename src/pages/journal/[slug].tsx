@@ -6,7 +6,6 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MessageCircle, ArrowLeft, Calendar, Tag, Share2 } from "lucide-react";
 import { getPostBySlug, incrementPostViews, type Post } from "@/services/blogService";
-import { useLocale } from "@/hooks/useLocale";
 
 const categories: Record<string, string> = {
   consigli: "Consigli del Professionista",
@@ -76,7 +75,6 @@ export default function BlogPost() {
   const { slug } = router.query;
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
-  const { t } = useLocale();
 
   useEffect(() => {
     if (slug && typeof slug === "string") {
@@ -271,7 +269,7 @@ export default function BlogPost() {
                   Scrivimi su WhatsApp per qualsiasi domanda o per parlare del tuo progetto
                 </p>
                 <a 
-                  href="https://wa.me/393755906426?text=Ciao Federico, ho letto il tuo articolo '${post.title}' e vorrei avere più informazioni."
+                  href={`https://wa.me/393755906426?text=Ciao Federico, ho letto il tuo articolo "${post.title}" e vorrei avere più informazioni.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-3 bg-[#25D366] hover:bg-[#128C7E] text-white px-8 py-4 rounded-full transition-all transform hover:scale-105 shadow-lg shadow-[#25D366]/20"
