@@ -462,7 +462,11 @@ export default function BlogAdmin() {
                             <div className="p-8">
                               <ImageUploader 
                                 folder="blog" 
-                                onUploadComplete={(url) => updateBlock(index, { url })} 
+                                onUploadComplete={(results) => {
+                                  if (results && results.length > 0) {
+                                    updateBlock(index, { url: results[0].url });
+                                  }
+                                }} 
                               />
                             </div>
                           )}
@@ -494,9 +498,12 @@ export default function BlogAdmin() {
                           </div>
                           <ImageUploader 
                             folder="blog" 
-                            onUploadComplete={(url) => {
-                              const newImages = [...(block.images || []), url];
-                              updateBlock(index, { images: newImages });
+                            onUploadComplete={(results) => {
+                              if (results && results.length > 0) {
+                                const newUrls = results.map(r => r.url);
+                                const newImages = [...(block.images || []), ...newUrls];
+                                updateBlock(index, { images: newImages });
+                              }
                             }} 
                           />
                         </div>
