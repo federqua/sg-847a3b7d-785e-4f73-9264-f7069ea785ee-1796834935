@@ -462,7 +462,7 @@ export default function BlogAdmin() {
                             <div className="p-8">
                               <ImageUploader 
                                 folder="blog" 
-                                onUpload={(url) => updateBlock(index, { url })} 
+                                onUploadComplete={(url) => updateBlock(index, { url })} 
                               />
                             </div>
                           )}
@@ -494,7 +494,7 @@ export default function BlogAdmin() {
                           </div>
                           <ImageUploader 
                             folder="blog" 
-                            onUpload={(url) => {
+                            onUploadComplete={(url) => {
                               const newImages = [...(block.images || []), url];
                               updateBlock(index, { images: newImages });
                             }} 
