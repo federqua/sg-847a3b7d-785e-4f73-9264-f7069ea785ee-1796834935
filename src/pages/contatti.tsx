@@ -74,18 +74,19 @@ export default function Contatti() {
       newErrors.email = t.contatti.errors.emailInvalid;
     }
 
-    if (!formData.weddingDate) {
-      newErrors.weddingDate = t.contatti.errors.date;
-    }
+    // Data e Location resi opzionali per non bloccare i contatti iniziali
+    // if (!formData.weddingDate) {
+    //   newErrors.weddingDate = t.contatti.errors.date;
+    // }
 
-    if (!formData.location.trim()) {
-      newErrors.location = t.contatti.errors.location;
-    }
+    // if (!formData.location.trim()) {
+    //   newErrors.location = t.contatti.errors.location;
+    // }
 
     if (!formData.message.trim()) {
       newErrors.message = t.contatti.errors.messageRequired;
-    } else if (formData.message.length < 20) {
-      newErrors.message = t.contatti.errors.messageLength;
+    } else if (formData.message.length < 10) {
+      newErrors.message = "Il messaggio deve essere di almeno 10 caratteri";
     }
 
     setErrors(newErrors);
@@ -95,7 +96,14 @@ export default function Contatti() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      toast({
+        title: "Dati incompleti",
+        description: "Controlla i campi evidenziati in rosso prima di inviare.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -113,16 +121,18 @@ export default function Contatti() {
         }),
       });
 
-      if (!response.ok) throw new Error("Errore nell'invio");
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(data.message || "Errore nell'invio");
 
       setIsSubmitting(false);
       setIsSubmitted(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error submitting form:", error);
       setIsSubmitting(false);
       toast({
         title: t.common.error,
-        description: "Impossibile inviare il messaggio. Riprova più tardi.",
+        description: error.message || "Impossibile inviare il messaggio. Riprova più tardi.",
         variant: "destructive",
       });
     }
@@ -296,7 +306,7 @@ export default function Contatti() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label htmlFor="weddingDate" className="text-stone-700 text-sm font-medium">
-                        {t.contatti.labels.date} <span className="text-red-500">*</span>
+                        {t.contatti.labels.date}
                       </Label>
                       <Input
                         id="weddingDate"
@@ -316,7 +326,7 @@ export default function Contatti() {
 
                     <div className="space-y-2">
                       <Label htmlFor="location" className="text-stone-700 text-sm font-medium">
-                        {t.contatti.labels.location} <span className="text-red-500">*</span>
+                        {t.contatti.labels.location}
                       </Label>
                       <Input
                         id="location"
