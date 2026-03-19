@@ -73,9 +73,11 @@ export default function ChiSono() {
 
             {/* Main Bio Text */}
             <div className="prose prose-lg prose-stone mx-auto">
-              <p className="text-xl md:text-2xl text-stone-700 leading-relaxed font-light mb-10 text-center italic">
-                {t.chiSono.bio}
-              </p>
+              <div className="text-xl md:text-2xl text-stone-700 leading-relaxed font-light mb-10 text-center italic space-y-6">
+                {Array.isArray(t.chiSono.bio) ? t.chiSono.bio.map((paragraph: string, i: number) => (
+                  <p key={i}>{paragraph}</p>
+                )) : <p>{t.chiSono.bio}</p>}
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-12 my-16">
                 <div className="flex gap-4">
@@ -226,7 +228,7 @@ export default function ChiSono() {
               <a href="#" className="hover:text-stone-900 transition-colors duration-300">Youtube</a>
               <a href="#" className="hover:text-stone-900 transition-colors duration-300">Email</a>
             </div>
-            <p className="text-stone-400 text-xs">Copyright: Frontpage Studio di Federico Quaranta, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.</p>
+            <p className="text-stone-400 text-xs">Copyright: Frontpage Studio di Federico Quagliuolo, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.</p>
           </div>
         </footer>
       </main>

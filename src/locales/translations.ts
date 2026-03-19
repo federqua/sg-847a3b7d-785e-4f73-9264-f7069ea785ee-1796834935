@@ -19,7 +19,7 @@ export const translations = {
       aboutLabel: "Chi Siamo",
       aboutTitle: "Quindici anni di esperienza istituzionale",
       aboutP1: "Ho lavorato con le spalle al muro: eventi istituzionali dove non puoi sbagliare, deadline da agenzia stampa, protocolli di sicurezza nazionale. Ho girato l'Italia e l'Europa al fianco di top manager e istituzioni, dal Quirinale ai summit internazionali.",
-      aboutP2: "Oggi porto quella stessa ossessione per l'affidabilità nel mondo dei matrimoni. Ogni scatto è pianificato, ogni momento è anticipato, ogni consegna è garantita. Questo è il Metodo Frontpage: zero improvvisazione, backup triplo, consegna in 60 giorni.",
+      aboutP2: "Oggi porto quella stessa ossessione per l'affidabilità nel mondo dei matrimoni. Ogni scatto è pianificato, ogni momento è anticipato, ogni consegna è garantita. Questo è il Metodo Frontpage: zero improvvisazione, consegna in 60 giorni.",
       aboutP3: "Non do istruzioni imbarazzanti, non interrompo momenti spontanei. Catturo l'autenticità con la tecnica di chi ha fotografato presidenti e capi di stato. Stessi standard, zero compromessi.",
       reviewsLabel: "Recensioni Verificate",
       readReviews: "Leggi",
@@ -37,7 +37,37 @@ export const translations = {
       contactDesc: "Disponibilità limitata: solo 20 matrimoni all'anno per garantire la massima qualità. Prenota una consulenza gratuita per conoscerci e raccontarmi il vostro sogno.",
       studio: "Studio",
       studioAddress: "Avellino. Napoli (su appuntamento)",
-      formTitle: "Richiedi una consulenza"
+      formTitle: "Richiedi una consulenza",
+      reviews: [
+        {
+          quote: "Federico and Valerio were exceptional photographers. With great discretion and professionalism, they captured every special moment without ever being intrusive. They perfectly understood our needs, creating beautiful, natural, and spontaneous photos just as we wanted. In addition to the quality of the images, which arrived in less than a month, they were incredibly polite, attentive, and always ready to fulfill our requests. I would choose Federico and Valerio a thousand times over!",
+          author: "Carmen and Mike"
+        },
+        {
+          quote: "Federico è, ancora prima che un ottimo professionista, una persona meravigliosa. Sa metterti a tuo agio e raccontare ogni dettaglio con i suoi occhi. Sceglietelo e lo scoprirete anche voi. Grazie di cuore.",
+          author: "Alessandra e Giovanni"
+        },
+        {
+          quote: "Avevamo aspettative alte ma sono riuscite a superarle tutte. Le foto sono incredibili, roba da cinema! Sin dall'inizio ci ha dato spunti su come muoversi e a cosa pensare per il giorno. È stato flessibile con le nostre richieste, mai invasivo nelle foto... Consigliatissimo!",
+          author: "Stefano e Laura"
+        },
+        {
+          quote: "Non è stato solo un fotografo, ma una presenza rassicurante che ha saputo farmi sorridere anche nei momenti di maggiore ansia e agitazione. Ha catturato ogni istante con discrezione e sensibilità... Naturali, spontanee e autentiche: esattamente come le volevamo. Grazie di cuore!",
+          author: "Rosa e David"
+        },
+        {
+          quote: "Cercavamo un fotografo che sapesse catturare l'essenza del nostro giorno più bello e con Federico abbiamo fatto centro a colpo sicuro. Le foto sono semplicemente stupende e trasmettono emozioni autentiche. Un ragazzo d'oro, e un grande Professionista.",
+          author: "Raffaele e Cristina"
+        },
+        {
+          quote: "Ha centrato quello che volevamo... la luce, i colori, la spontaneità degli scatti... soddisfazione e gratitudine davvero! Abbiamo ripercorso tutta la giornata e ci è venuta voglia di rifarla.",
+          author: "Daniele e Rosa"
+        },
+        {
+          quote: "Federico con il suo team ha esaudito tutte le richieste che gli abbiamo fatto... Mi ha stupito rivedere me stessa in quelle foto rappresentata esattamente come mi sono sentita quel giorno, felice, una felicità che ha catturato in tutte le sue sfumature, con una discrezione che è forse lo strumento segreto di questo fotografo.",
+          author: "Gretha e Andrea"
+        }
+      ]
     },
     chiSono: {
       heroLabel: "La Mia Storia",
@@ -45,7 +75,12 @@ export const translations = {
       heroSubtitle: "La mia vita attraverso l'obiettivo",
       introTitle: "Non ho scelto la strada",
       introTitleItalic: "più facile, ma quella giusta",
-      bio: "Mia madre mi voleva giornalista, mio padre avvocato. Dopo la laurea, ho capito che la mia strada non era fra i codici e nemmeno nelle redazioni: il mio sogno era assistere ai giorni più belli delle vite altrui.",
+      bio: [
+        "Mia madre mi voleva giornalista, mio padre avvocato. Io ho scelto di fare il fotografo.",
+        "In 15 anni di lavoro in ogni provincia d'Italia ho imparato una cosa che nessun corso insegna: anticipare il momento.",
+        "Quando seguivo Giuseppe Conte e Sergio Mattarella, dovevo sgomitare fra migliaia di persone per ottenere la foto perfetta e consegnarla all'istante: non ho mai conosciuto seconde chance. Quell'istinto, ovvero capire cosa sta per accadere prima che accada, l'ho portato nei matrimoni.",
+        "Non troverai un artista stravagante e tantomeno le solite foto di chi dice di fare reportage e poi ti mette in posa. Troverai qualcuno che sa stare in una stanza senza farsi notare, capace di catturare il momento prima che finisca."
+      ],
       cards: {
         global: {
           title: "Esperienza Globale",
@@ -350,10 +385,40 @@ export const translations = {
       filmsCta: "View all films",
       contactLabel: "Contact",
       contactTitle: "Let's start writing your story together",
-      contactDesc: "Limited availability: only 20 weddings per year to ensure maximum quality. Book a free consultation to get to know each other and tell me about your dream.",
+      contactDesc: "Limited availability: only 20 weddings per year to ensure maximum quality. Contact me to get to know each other and tell me about your dream.",
       studio: "Studio",
       studioAddress: "Avellino. Available in Naples by appointment",
-      formTitle: "Request a consultation"
+      formTitle: "Request a consultation",
+      reviews: [
+        {
+          quote: "Federico and Valerio were exceptional photographers. With great discretion and professionalism, they captured every special moment without ever being intrusive. They perfectly understood our needs, creating beautiful, natural, and spontaneous photos just as we wanted. In addition to the quality of the images, which arrived in less than a month, they were incredibly polite, attentive, and always ready to fulfill our requests. I would choose Federico and Valerio a thousand times over!",
+          author: "Carmen and Mike"
+        },
+        {
+          quote: "Federico is, even before being an excellent professional, a wonderful person. He knows how to put you at ease and tell every detail through his eyes. Choose him and you will discover it too. Heartfelt thanks.",
+          author: "Alessandra and Giovanni"
+        },
+        {
+          quote: "We had high expectations but they managed to exceed them all. The photos are incredible, cinematic stuff! From the beginning he gave us ideas on how to move and what to think about for the day. He was flexible with our requests, never invasive... Highly recommended!",
+          author: "Stefano and Laura"
+        },
+        {
+          quote: "He wasn't just a photographer, but a reassuring presence who knew how to make me smile even in moments of greatest anxiety. He captured every moment with discretion and sensitivity... Natural, spontaneous and authentic: exactly as we wanted them.",
+          author: "Rosa and David"
+        },
+        {
+          quote: "We were looking for a photographer who knew how to capture the essence of our most beautiful day and with Federico we hit the mark. The photos are simply gorgeous and convey authentic emotions. A golden boy, and a great Professional.",
+          author: "Raffaele and Cristina"
+        },
+        {
+          quote: "He hit exactly what we wanted... the light, the colors, the spontaneity of the shots... real satisfaction and gratitude! We went through the whole day again and we wanted to do it all over.",
+          author: "Daniele and Rosa"
+        },
+        {
+          quote: "Federico and his team fulfilled all the requests we made... I was amazed to see myself in those photos represented exactly as I felt that day, happy, a happiness that he captured in all its nuances, with a discretion that is perhaps the secret tool of this photographer.",
+          author: "Gretha and Andrea"
+        }
+      ]
     },
     chiSono: {
       heroLabel: "My Story",
@@ -361,7 +426,12 @@ export const translations = {
       heroSubtitle: "My life through the lens",
       introTitle: "I didn't choose the",
       introTitleItalic: "easiest path, but the right one",
-      bio: "My mother wanted me to be a journalist, my father a lawyer. After graduating, I realized my path wasn't in law codes or newsrooms: my dream was to witness the most beautiful days of other people's lives.",
+      bio: [
+        "My mother wanted me to be a journalist, my father a lawyer. I chose to be a photographer.",
+        "In 15 years of work in every province of Italy, I learned something no course teaches: anticipating the moment.",
+        "When I followed Giuseppe Conte and Sergio Mattarella, I had to elbow my way through thousands of people to get the perfect photo and deliver it instantly: I never knew second chances. That instinct, understanding what is about to happen before it does, I brought to weddings.",
+        "You won't find an extravagant artist, nor the usual photos of someone who claims to do reportage and then poses you. You will find someone who knows how to stay in a room unnoticed, capable of capturing the moment before it fades."
+      ],
       cards: {
         global: {
           title: "Global Experience",

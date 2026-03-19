@@ -12,6 +12,7 @@ import { getSiteImages, type SiteImage } from "@/services/siteImagesService";
 import { videoService, type Video } from "@/services/videoService";
 import type { Tables } from "@/integrations/supabase/types";
 import { Footer } from "@/components/layout/Footer";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 // Tipo per le card del portfolio (solo campi necessari)
 type ProjectCard = {
@@ -354,6 +355,55 @@ function ContactForm() {
   );
 }
 
+function TestimonialsSlider() {
+  const { t } = useLocale();
+  const reviews = t.home.reviews || [];
+
+  if (!reviews.length) return null;
+
+  return (
+    <section className="py-24 px-6 bg-stone-50 overflow-hidden">
+      <div className="container mx-auto max-w-4xl">
+        <div className="text-center mb-16">
+          <span className="text-stone-400 text-xs tracking-widest uppercase block mb-4">
+            Testimonials
+          </span>
+          <h2 className="text-3xl md:text-4xl font-serif text-stone-900">
+            Dicono di me
+          </h2>
+        </div>
+        
+        <Carousel
+          opts={{
+            align: "center",
+            loop: true,
+          }}
+          className="w-full relative px-4 md:px-12"
+        >
+          <CarouselContent>
+            {reviews.map((review: any, index: number) => (
+              <CarouselItem key={index}>
+                <div className="flex flex-col items-center justify-center text-center px-4 md:px-12 py-6 cursor-grab active:cursor-grabbing">
+                  <p className="text-stone-600 font-light text-lg md:text-xl leading-relaxed italic mb-8">
+                    "{review.quote}"
+                  </p>
+                  <p className="text-stone-900 font-medium tracking-widest text-xs uppercase">
+                    — {review.author}
+                  </p>
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <div className="hidden md:flex justify-center mt-12 gap-4 relative left-0 right-0 items-center h-12">
+            <CarouselPrevious className="static translate-y-0 translate-x-0 w-12 h-12 bg-white hover:bg-stone-900 hover:text-white border-stone-200 transition-colors" />
+            <CarouselNext className="static translate-y-0 translate-x-0 w-12 h-12 bg-white hover:bg-stone-900 hover:text-white border-stone-200 transition-colors" />
+          </div>
+        </Carousel>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const router = useRouter();
   const { t, locale } = useLocale();
@@ -511,8 +561,11 @@ export default function Home() {
           </div>
         </section>
 
+        {/* TESTIMONIALS SLIDER */}
+        <TestimonialsSlider />
+
         {/* SOCIAL PROOF - MATRIMONIO.COM */}
-        <section className="py-16 px-6 bg-stone-50 border-y border-stone-100">
+        <section className="py-16 px-6 bg-stone-50 border-t border-stone-200">
           <div className="container mx-auto max-w-4xl text-center">
             <span className="text-stone-400 text-xs tracking-widest uppercase block mb-8">
               {t.home.reviewsLabel}
