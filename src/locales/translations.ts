@@ -44,7 +44,7 @@ export const translations = {
           author: "Carmen and Mike"
         },
         {
-          quote: "Federico è, ancora prima che un ottimo professionista, una persona meravigliosa. Sa metterti a tuo agio e raccontare ogni dettaglio con i suoi occhi. Sceglietelo e lo scoprirete anche voi. Grazie di cuore.",
+          quote: "Federico è, ancora prima che un ottimo professionista, una persona meravigliosa. Sa metterti a tuo agio e raccontare ogni dettaglio con i suoi occhi. Sceglietelo e lo scoprirete anche voi. Heartfelt thanks.",
           author: "Alessandra e Giovanni"
         },
         {
@@ -52,7 +52,7 @@ export const translations = {
           author: "Stefano e Laura"
         },
         {
-          quote: "Non è stato solo un fotografo, ma una presenza rassicurante che ha saputo farmi sorridere anche nei momenti di maggiore ansia e agitazione. Ha catturato ogni istante con discrezione e sensibilità... Naturali, spontanee e autentiche: esattamente come le volevamo. Grazie di cuore!",
+          quote: "Non è stato solo un fotografo, ma una presenza rassicurante che ha saputo farmi sorridere anche nei momenti di maggiore ansia e agitazione. Ha catturato ogni istante con discrezione e sensibilità... Naturali, spontanee e autentiche: esattamente come le volevamo. Heartfelt thanks.",
           author: "Rosa e David"
         },
         {
@@ -71,35 +71,30 @@ export const translations = {
     },
     chiSono: {
       heroLabel: "La Mia Storia",
-      heroTitle: "Chi Sono",
-      heroSubtitle: "La mia vita attraverso l'obiettivo",
-      introTitle: "Non ho scelto la strada",
-      introTitleItalic: "più facile, ma quella giusta",
-      bio: [
-        "Mia madre mi voleva giornalista, mio padre avvocato. Io ho scelto di fare il fotografo.",
-        "In 15 anni di lavoro in ogni provincia d'Italia ho imparato una cosa che nessun corso insegna: anticipare il momento.",
-        "Quando seguivo Giuseppe Conte e Sergio Mattarella, dovevo sgomitare fra migliaia di persone per ottenere la foto perfetta e consegnarla all'istante: non ho mai conosciuto seconde chance. Quell'istinto, ovvero capire cosa sta per accadere prima che accada, l'ho portato nei matrimoni.",
-        "Non troverai un artista stravagante e tantomeno le solite foto di chi dice di fare reportage e poi ti mette in posa. Troverai qualcuno che sa stare in una stanza senza farsi notare, capace di catturare il momento prima che finisca."
-      ],
-      cards: {
-        global: {
-          title: "Esperienza Globale",
-          desc: "Ho viaggiato in tutto il mondo, con più di 2000 eventi documentati in ogni ambito, fotografando anche il Presidente della Repubblica."
+      heroTitle: "Federico Quagliuolo",
+      incipit: "Mia madre mi voleva giornalista, mio padre avvocato. Io ho scelto di fare il fotografo.",
+      experienceTitle: "Anticipare il momento",
+      experienceText1: "In 15 anni di lavoro in ogni provincia d'Italia ho imparato una cosa che nessun corso insegna: anticipare il momento.",
+      experienceText2: "Quando seguivo Giuseppe Conte e Sergio Mattarella, dovevo sgomitare fra migliaia di persone per ottenere la foto perfetta e consegnarla all'istante. Non ho mai conosciuto seconde chance.",
+      bridgeQuote: "Quell'istinto — capire cosa sta per accadere prima che accada — l'ho portato nei matrimoni.",
+      philosophyTitle: "La Mia Promessa",
+      philosophyText1: "Non troverai un artista stravagante e tantomeno le solite foto di chi dice di fare reportage e poi ti mette in posa.",
+      philosophyText2: "Troverai qualcuno che sa stare in una stanza senza farsi notare, capace di catturare il momento prima che finisca.",
+      stats: {
+        events: {
+          number: "2.000+",
+          label: "Eventi in Italia e all'estero, dal Quirinale ai matrimoni privati."
         },
         napoli: {
-          title: "Storie di Napoli",
-          desc: "Raccontare storie è anche la mia passione culturale: sono il fondatore del fenomeno social \"Storie di Napoli\", con più di 400.000 follower."
+          number: "400K",
+          label: "Follower per 'Storie di Napoli', di cui sono il fondatore."
         },
-        philosophy: {
-          title: "La Mia Filosofia",
-          desc: "Ai miei sposi non \"vendo\" un servizio fotografico: scrivo la prima pagina della memoria di una famiglia. E, come ogni storia che merita di essere tramandata, la tratterò con il massimo rispetto."
-        },
-        studio: {
-          title: "Frontpage Studio",
-          desc: "Ogni matrimonio è la prima pagina di una nuova storia. Il mio obiettivo è catturarla con eleganza, discrezione e quella magia che solo un giorno così speciale può regalare."
+        mission: {
+          number: "Raccontare",
+          label: "è quello che faccio, non solo il sabato."
         }
       },
-      accreditations: "Scegliendomi, farete parte di una community di sposi che vogliono solo il meglio: sono accreditato dalle associazioni di categoria più autorevoli in Italia e nel mondo"
+      accreditations: "Scegliendomi, farete parte di una community di sposi che vogliono solo il meglio: sono accreditato dalle associazioni di categoria più autorevoli in Italia e nel mondo."
     },
     portfolio: {
       label: "Selected Works",
@@ -422,35 +417,30 @@ export const translations = {
     },
     chiSono: {
       heroLabel: "My Story",
-      heroTitle: "About Me",
-      heroSubtitle: "My life through the lens",
-      introTitle: "I didn't choose the",
-      introTitleItalic: "easiest path, but the right one",
-      bio: [
-        "My mother wanted me to be a journalist, my father a lawyer. I chose to be a photographer.",
-        "In 15 years of work in every province of Italy, I learned something no course teaches: anticipating the moment.",
-        "When I followed Giuseppe Conte and Sergio Mattarella, I had to elbow my way through thousands of people to get the perfect photo and deliver it instantly: I never knew second chances. That instinct, understanding what is about to happen before it does, I brought to weddings.",
-        "You won't find an extravagant artist, nor the usual photos of someone who claims to do reportage and then poses you. You will find someone who knows how to stay in a room unnoticed, capable of capturing the moment before it fades."
-      ],
-      cards: {
-        global: {
-          title: "Global Experience",
-          desc: "I have traveled all over the world, documenting more than 2000 events in every field, even photographing the President of the Republic."
+      heroTitle: "Federico Quagliuolo",
+      incipit: "My mother wanted me to be a journalist, my father a lawyer. I chose to be a photographer.",
+      experienceTitle: "Anticipating the moment",
+      experienceText1: "In 15 years of work in every province of Italy, I learned something no course teaches: anticipating the moment.",
+      experienceText2: "When I followed Giuseppe Conte and Sergio Mattarella, I had to elbow my way through thousands of people to get the perfect photo and deliver it instantly. I never knew second chances.",
+      bridgeQuote: "That instinct — understanding what is about to happen before it does — I brought to weddings.",
+      philosophyTitle: "My Promise",
+      philosophyText1: "You won't find an extravagant artist, nor the usual photos of someone who claims to do reportage and then poses you.",
+      philosophyText2: "You will find someone who knows how to stay in a room unnoticed, capable of capturing the moment before it fades.",
+      stats: {
+        events: {
+          number: "2,000+",
+          label: "Events in Italy and abroad, from the Quirinale to private weddings."
         },
         napoli: {
-          title: "Stories of Naples",
-          desc: "Telling stories is also my cultural passion: I am the founder of the social phenomenon \"Storie di Napoli\", with more than 400,000 follower."
+          number: "400K",
+          label: "Followers of 'Storie di Napoli', of which I am the founder."
         },
-        philosophy: {
-          title: "My Philosophy",
-          desc: "I don't \"sell\" a photo service to my couples: I write the first page of a family's memory. And, like any story worth passing down, I will treat it with the utmost respect."
-        },
-        studio: {
-          title: "Frontpage Studio",
-          desc: "Every wedding is the first page of a new story. My goal is to capture it with elegance, discretion, and that magic that only such a special day can give."
+        mission: {
+          number: "Storytelling",
+          label: "is what I do, not just on Saturdays."
         }
       },
-      accreditations: "By choosing me, you will be part of a community of couples who want only the best: I am accredited by the most authoritative trade associations in Italy and the world"
+      accreditations: "By choosing me, you will be part of a community of couples who want only the best: I am accredited by the most authoritative trade associations in Italy and the world."
     },
     portfolio: {
       label: "Selected Works",
@@ -500,7 +490,7 @@ export const translations = {
         ingresso: {
           title: "The beginning and entrance",
           subtitle: "Your moment",
-          desc: "Here too it depends on the venues and the birthday boy/girl: some want it with fireworks and scenic entrances, others prefer to start the party immediately, without being announced. Let's see some entrances together."
+          desc: "Here too it depends on the venues and the birthday boy/girl: some want it with fireworks and scenic entrances, while others prefer to start the party immediately, without being announced. Let's see some entrances together."
         },
         ballo: {
           title: "Let's dance!",
