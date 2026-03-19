@@ -8,7 +8,7 @@ export default async function handler(
     return res.status(405).json({ message: "Method not allowed" });
   }
 
-  const { name, email, phone, date, message } = req.body;
+  const { name, email, phone, date, location, message } = req.body;
 
   // Validazione
   if (!name || !email || !message) {
@@ -70,6 +70,7 @@ export default async function handler(
           <p><strong>Email:</strong> ${email}</p>
           <p><strong>Telefono:</strong> ${phone || "Non fornito"}</p>
           <p><strong>Data matrimonio:</strong> ${date || "Non specificata"}</p>
+          <p><strong>Location:</strong> ${location || "Non specificata"}</p>
           <hr/>
           <p><strong>Messaggio:</strong></p>
           <p>${message.replace(/\n/g, "<br/>")}</p>
@@ -81,6 +82,7 @@ Nome: ${name}
 Email: ${email}
 Telefono: ${phone || "Non fornito"}
 Data matrimonio: ${date || "Non specificata"}
+Location: ${location || "Non specificata"}
 
 Messaggio:
 ${message}
