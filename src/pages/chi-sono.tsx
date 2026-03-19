@@ -109,23 +109,12 @@ export default function ChiSono() {
           </div>
         </section>
 
-        {/* Stats & Numbers */}
+        {/* Closing Note */}
         <section className="py-24 md:py-32 px-6 bg-white">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-16 md:gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-stone-100">
-              <div className="pt-8 md:pt-0 px-4">
-                <div className="text-6xl md:text-7xl font-serif text-stone-900 mb-6">{t.chiSono.stats.events.number}</div>
-                <p className="text-stone-500 leading-relaxed text-lg max-w-xs mx-auto">{t.chiSono.stats.events.label}</p>
-              </div>
-              <div className="pt-8 md:pt-0 px-4">
-                <div className="text-6xl md:text-7xl font-serif text-stone-900 mb-6">{t.chiSono.stats.napoli.number}</div>
-                <p className="text-stone-500 leading-relaxed text-lg max-w-xs mx-auto">{t.chiSono.stats.napoli.label}</p>
-              </div>
-              <div className="pt-8 md:pt-0 px-4">
-                <div className="text-6xl md:text-7xl font-serif text-stone-900 mb-6">{t.chiSono.stats.mission.number}</div>
-                <p className="text-stone-500 leading-relaxed text-lg max-w-xs mx-auto">{t.chiSono.stats.mission.label}</p>
-              </div>
-            </div>
+          <div className="max-w-4xl mx-auto text-center">
+            <p className="text-xl md:text-3xl text-stone-600 leading-relaxed font-light">
+              {t.chiSono.closingText}
+            </p>
           </div>
         </section>
 

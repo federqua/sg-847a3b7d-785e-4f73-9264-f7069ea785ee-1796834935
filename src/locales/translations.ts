@@ -80,20 +80,7 @@ export const translations = {
       philosophyTitle: "La Mia Promessa",
       philosophyText1: "Non troverai un artista stravagante e tantomeno le solite foto di chi dice di fare reportage e poi ti mette in posa.",
       philosophyText2: "Troverai qualcuno che sa stare in una stanza senza farsi notare, capace di catturare il momento prima che finisca.",
-      stats: {
-        events: {
-          number: "2.000+",
-          label: "Eventi in Italia e all'estero, dal Quirinale ai matrimoni privati."
-        },
-        napoli: {
-          number: "400K",
-          label: "Follower per 'Storie di Napoli', di cui sono il fondatore."
-        },
-        mission: {
-          number: "Raccontare",
-          label: "è quello che faccio, non solo il sabato."
-        }
-      },
+      closingText: "Ho documentato oltre 2.000 eventi in Italia e all'estero, dal Quirinale ai matrimoni privati. Sono il fondatore di Storie di Napoli, 400.000 follower — perché raccontare è quello che faccio, non solo il sabato.",
       accreditations: "Scegliendomi, farete parte di una community di sposi che vogliono solo il meglio: sono accreditato dalle associazioni di categoria più autorevoli in Italia e nel mondo."
     },
     portfolio: {
@@ -426,20 +413,7 @@ export const translations = {
       philosophyTitle: "My Promise",
       philosophyText1: "You won't find an extravagant artist, nor the usual photos of someone who claims to do reportage and then poses you.",
       philosophyText2: "You will find someone who knows how to stay in a room unnoticed, capable of capturing the moment before it fades.",
-      stats: {
-        events: {
-          number: "2,000+",
-          label: "Events in Italy and abroad, from the Quirinale to private weddings."
-        },
-        napoli: {
-          number: "400K",
-          label: "Followers of 'Storie di Napoli', of which I am the founder."
-        },
-        mission: {
-          number: "Storytelling",
-          label: "is what I do, not just on Saturdays."
-        }
-      },
+      closingText: "I have documented over 2,000 events in Italy and abroad, from the Quirinale to private weddings. I am the founder of Storie di Napoli, with 400,000 followers — because storytelling is what I do, not just on Saturdays.",
       accreditations: "By choosing me, you will be part of a community of couples who want only the best: I am accredited by the most authoritative trade associations in Italy and the world."
     },
     portfolio: {
