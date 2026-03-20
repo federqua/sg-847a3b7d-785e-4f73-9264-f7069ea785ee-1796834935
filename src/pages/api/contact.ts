@@ -60,7 +60,7 @@ export default async function handler(
         "Authorization": `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "Frontpage Studio <noreply@frontpagestudio.it>",
+        from: "Frontpage Studio Contatti <onboarding@resend.dev>",
         to: ["federico@frontpagestudio.it"],
         reply_to: email,
         subject: `Nuova richiesta da ${name}`,

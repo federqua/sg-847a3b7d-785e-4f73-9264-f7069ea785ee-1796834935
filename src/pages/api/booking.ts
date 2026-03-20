@@ -69,7 +69,7 @@ ${billingInfo}
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Prenotazioni <noreply@frontpagestudio.it>",
+        from: "Prenotazioni <onboarding@resend.dev>",
         to: ["federico@frontpagestudio.it"],
         subject: `Nuova Prenotazione Matrimonio: ${names} - ${date}`,
         text: emailBody,
