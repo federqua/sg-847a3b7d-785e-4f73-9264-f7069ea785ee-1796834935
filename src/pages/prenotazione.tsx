@@ -10,10 +10,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { CreditCard, Landmark, Send, Wallet } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function BookingPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [services, setServices] = useState({
     "Reportage fotografico": false,
     "Album": false,
@@ -30,8 +32,34 @@ export default function BookingPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setErrors({});
 
     const formData = new FormData(e.currentTarget);
+    
+    // Validazione personalizzata
+    const requiredFields = ["names", "date", "time", "partyLocation", "totalPrice", "billingInfo"];
+    const newErrors: Record<string, boolean> = {};
+    let hasErrors = false;
+
+    requiredFields.forEach(field => {
+      const value = formData.get(field);
+      if (!value || value.toString().trim() === "") {
+        newErrors[field] = true;
+        hasErrors = true;
+      }
+    });
+
+    if (hasErrors) {
+      setErrors(newErrors);
+      toast({
+        title: "Dati incompleti",
+        description: "Per favore, compila tutti i campi obbligatori evidenziati in rosso.",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
     const data = {
       names: formData.get("names"),
       date: formData.get("date"),
@@ -98,23 +126,23 @@ export default function BookingPage() {
             </div>
 
             <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-8 md:p-12">
-              <form onSubmit={handleSubmit} className="space-y-12">
+              <form onSubmit={handleSubmit} noValidate className="space-y-12">
                 
                 {/* 1. Gli Sposi */}
                 <section>
                   <h2 className="text-2xl font-serif text-stone-900 mb-6 border-b border-stone-100 pb-2">1. Gli Sposi</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="names">Nome e Cognome Sposo e Sposa *</Label>
-                      <Input id="names" name="names" required placeholder="Es: Marco Rossi e Giulia Bianchi" className="bg-stone-50" />
+                      <Label htmlFor="names" className={cn(errors.names && "text-red-500")}>Nome e Cognome Sposo e Sposa *</Label>
+                      <Input id="names" name="names" placeholder="Es: Marco Rossi e Giulia Bianchi" className={cn("bg-stone-50", errors.names && "border-red-500 focus-visible:ring-red-500")} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="date">Data del Matrimonio *</Label>
-                      <Input id="date" name="date" type="date" required className="bg-stone-50" />
+                      <Label htmlFor="date" className={cn(errors.date && "text-red-500")}>Data del Matrimonio *</Label>
+                      <Input id="date" name="date" type="date" className={cn("bg-stone-50", errors.date && "border-red-500 focus-visible:ring-red-500")} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="time">Orario Previsto Cerimonia *</Label>
-                      <Input id="time" name="time" type="time" required className="bg-stone-50" />
+                      <Label htmlFor="time" className={cn(errors.time && "text-red-500")}>Orario Previsto Cerimonia *</Label>
+                      <Input id="time" name="time" type="time" className={cn("bg-stone-50", errors.time && "border-red-500 focus-visible:ring-red-500")} />
                     </div>
                   </div>
                 </section>
@@ -136,8 +164,8 @@ export default function BookingPage() {
                       <Input id="church" name="church" placeholder="Nome e indirizzo" className="bg-stone-50" />
                     </div>
                     <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="partyLocation">Location della Festa *</Label>
-                      <Input id="partyLocation" name="partyLocation" required placeholder="Nome location e indirizzo" className="bg-stone-50" />
+                      <Label htmlFor="partyLocation" className={cn(errors.partyLocation && "text-red-500")}>Location della Festa *</Label>
+                      <Input id="partyLocation" name="partyLocation" placeholder="Nome location e indirizzo" className={cn("bg-stone-50", errors.partyLocation && "border-red-500 focus-visible:ring-red-500")} />
                     </div>
                   </div>
                 </section>
@@ -161,8 +189,8 @@ export default function BookingPage() {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="totalPrice">Totale Preventivo Concordato (€) *</Label>
-                    <Input id="totalPrice" name="totalPrice" required placeholder="Es: 2500" className="bg-stone-50 max-w-xs" />
+                    <Label htmlFor="totalPrice" className={cn(errors.totalPrice && "text-red-500")}>Totale Preventivo Concordato (€) *</Label>
+                    <Input id="totalPrice" name="totalPrice" placeholder="Es: 2500" className={cn("bg-stone-50 max-w-xs", errors.totalPrice && "border-red-500 focus-visible:ring-red-500")} />
                   </div>
                 </section>
 
@@ -170,14 +198,13 @@ export default function BookingPage() {
                 <section>
                   <h2 className="text-2xl font-serif text-stone-900 mb-6 border-b border-stone-100 pb-2">4. Amministrazione</h2>
                   <div className="space-y-2">
-                    <Label htmlFor="billingInfo">Dati completi per la fatturazione dell'anticipo *</Label>
+                    <Label htmlFor="billingInfo" className={cn(errors.billingInfo && "text-red-500")}>Dati completi per la fatturazione dell'anticipo *</Label>
                     <p className="text-xs text-stone-500 mb-2">Inserire Nome, Cognome, Residenza, Codice Fiscale ed eventuale P.IVA</p>
                     <Textarea 
                       id="billingInfo" 
                       name="billingInfo" 
-                      required 
                       rows={4} 
-                      className="bg-stone-50 resize-none" 
+                      className={cn("bg-stone-50 resize-none", errors.billingInfo && "border-red-500 focus-visible:ring-red-500")} 
                       placeholder="I vostri dati fiscali..."
                     />
                   </div>

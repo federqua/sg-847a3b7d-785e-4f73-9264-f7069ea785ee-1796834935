@@ -30,6 +30,7 @@ export function Footer() {
             <p className="text-xs tracking-widest uppercase text-stone-500 mb-6">{t.footer.legal}</p>
             <ul className="space-y-3">
               <li><Link href={getLocalizedHref("/cookie-policy")} className="text-stone-400 hover:text-white transition-colors">{t.footer.privacy}</Link></li>
+              <li><Link href={getLocalizedHref("/prenotazione")} className="text-stone-400 hover:text-white transition-colors">{t.footer.booking}</Link></li>
               <li><Link href={getLocalizedHref("/login")} className="text-stone-400 hover:text-white transition-colors">{t.footer.reserved}</Link></li>
             </ul>
           </div>
