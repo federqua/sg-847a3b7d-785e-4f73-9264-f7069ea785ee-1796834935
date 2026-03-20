@@ -69,8 +69,8 @@ ${billingInfo}
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Prenotazioni Sito <onboarding@resend.dev>",
-        to: "federico@frontpagestudio.it",
+        from: "Prenotazioni <noreply@frontpagestudio.it>",
+        to: ["federico@frontpagestudio.it"],
         subject: `Nuova Prenotazione Matrimonio: ${names} - ${date}`,
         text: emailBody,
       }),
@@ -79,7 +79,7 @@ ${billingInfo}
     if (!response.ok) {
       const errorData = await response.json();
       console.error("Resend API error:", errorData);
-      throw new Error("Errore durante l'invio dell'email tramite Resend.");
+      return res.status(400).json({ message: "Errore nell'invio email: " + (errorData.message || "Errore sconosciuto") });
     }
 
     return res.status(200).json({ success: true });
