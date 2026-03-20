@@ -234,14 +234,14 @@ export default function BookingPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* PayPal */}
                 <a 
-                  href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=f12qua@gmail.com" 
+                  href="https://paypal.me/federqua" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="flex flex-col items-center justify-center bg-stone-800/50 hover:bg-stone-800 p-8 rounded-xl border border-stone-700 transition-colors group"
                 >
                   <Wallet className="w-10 h-10 mb-4 text-[#00457C] group-hover:scale-110 transition-transform" />
                   <span className="font-medium text-lg">PayPal</span>
-                  <span className="text-xs text-stone-400 mt-2 text-center">Invio sicuro a f12qua@gmail.com</span>
+                  <span className="text-xs text-stone-400 mt-2 text-center">Pagamento rapido via link</span>
                 </a>
 
                 {/* Revolut */}
