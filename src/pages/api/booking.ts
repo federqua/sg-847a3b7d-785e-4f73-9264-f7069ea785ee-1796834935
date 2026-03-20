@@ -70,7 +70,7 @@ ${billingInfo}
       },
       body: JSON.stringify({
         from: "Prenotazioni <onboarding@resend.dev>",
-        to: ["federico@frontpagestudio.it"],
+        to: ["f12qua@gmail.com"],
         subject: `Nuova Prenotazione Matrimonio: ${names} - ${date}`,
         text: emailBody,
       }),

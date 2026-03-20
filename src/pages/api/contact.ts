@@ -61,7 +61,7 @@ export default async function handler(
       },
       body: JSON.stringify({
         from: "Frontpage Studio Contatti <onboarding@resend.dev>",
-        to: ["federico@frontpagestudio.it"],
+        to: ["f12qua@gmail.com"],
         reply_to: email,
         subject: `Nuova richiesta da ${name}`,
         html: `
