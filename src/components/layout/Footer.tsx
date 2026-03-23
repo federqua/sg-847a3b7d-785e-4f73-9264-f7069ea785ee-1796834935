@@ -22,7 +22,7 @@ export function Footer() {
               <li><Link href={getLocalizedHref("/portfolio")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.portfolio}</Link></li>
               <li><Link href={getLocalizedHref("/film")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.film}</Link></li>
               <li><Link href={getLocalizedHref("/party")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.party}</Link></li>
-              {/* <li><Link href={getLocalizedHref("/journal")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.journal}</Link></li> */}
+              <li><Link href={getLocalizedHref("/guida-album")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.footer.albumGuide}</Link></li>
               <li><Link href={getLocalizedHref("/contatti")} className="text-stone-400 hover:text-amber-500 transition-colors">{t.nav.contact}</Link></li>
             </ul>
           </div>

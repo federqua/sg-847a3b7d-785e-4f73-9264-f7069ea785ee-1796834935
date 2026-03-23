@@ -330,7 +330,7 @@ export const translations = {
       booking: "Conferma Prenotazione",
       address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy",
       copyrightOwner: "Frontpage Studio di Federico Quagliuolo",
-      albumGuide: "Guida alla scelta dell'album contemporaneo"
+      albumGuide: "Guida agli Album"
     }
   },
   en: {
@@ -664,7 +664,7 @@ export const translations = {
       booking: "Booking Confirmation",
       address: "Vicolo I Conservatorio 18, 83100 Avellino, Italy",
       copyrightOwner: "Frontpage Studio by Federico Quagliuolo",
-      albumGuide: "Contemporary Album Selection Guide"
+      albumGuide: "Albums Guide"
     }
   }
 };
