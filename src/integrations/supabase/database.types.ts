@@ -16,7 +16,7 @@ export interface Database {
         Relationships: []
       }
       site_images: {
-        Row: { id: string; title: string | null; url: string; section: string; created_at: string; updated_at: string; order_index: number; }
+        Row: { id: string; title: string | null; image_url: string; key: string; section: string; created_at: string; updated_at: string; order_index: number; }
         Insert: Partial<Database['public']['Tables']['site_images']['Row']>
         Update: Partial<Database['public']['Tables']['site_images']['Row']>
         Relationships: []
@@ -28,7 +28,7 @@ export interface Database {
         Relationships: []
       }
       videos: {
-        Row: { id: string; title: string | null; description: string | null; youtube_url: string | null; youtube_id: string | null; category: string | null; is_featured: boolean | null; order_index: number | null; created_at: string; updated_at: string; }
+        Row: { id: string; title: string | null; description: string | null; youtube_url: string | null; youtube_id: string | null; category: string | null; is_featured: boolean; order_index: number; created_at: string; updated_at: string; published: boolean; duration: string | null; thumbnail_url: string | null; }
         Insert: Partial<Database['public']['Tables']['videos']['Row']>
         Update: Partial<Database['public']['Tables']['videos']['Row']>
         Relationships: []
