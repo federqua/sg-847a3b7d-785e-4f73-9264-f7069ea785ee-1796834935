@@ -1,6 +1,6 @@
 ---
 title: Journal UI and Navigation Updates
-status: todo
+status: done
 priority: high
 type: feature
 tags: [journal, navigation, admin]
