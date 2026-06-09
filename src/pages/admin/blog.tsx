@@ -37,9 +37,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 
 const categories = [
-  { id: "consigli", label: "Consigli del Professionista" },
-  { id: "esperienze", label: "Esperienze e Awards" },
-  { id: "recensioni", label: "Recensioni" }
+  { id: "reportage", label: "Reportage" },
+  { id: "consigli", label: "Consigli" },
+  { id: "experience", label: "Experience" },
+  { id: "extra", label: "Extra (Invisibile SEO)" }
 ];
 
 export default function BlogAdmin() {

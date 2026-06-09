@@ -16,7 +16,7 @@ position: 5
 - Update public Journal index to show filter buttons and hide the Extra category.
 
 ## Checklist:
-- [ ] Add category selector to `src/pages/admin/blog.tsx`.
-- [ ] Implement filter UI in `src/pages/journal/index.tsx`.
-- [ ] Filter out "extra" category from the public listing.
-- [ ] Implement filtering logic for the visible categories.
+- [x] Add category selector to `src/pages/admin/blog.tsx`.
+- [x] Implement filter UI in `src/pages/journal/index.tsx`.
+- [x] Filter out "extra" category from the public listing.
+- [x] Implement filtering logic for the visible categories.

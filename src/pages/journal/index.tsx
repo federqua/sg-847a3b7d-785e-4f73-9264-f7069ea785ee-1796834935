@@ -9,9 +9,9 @@ import { getAllPosts, type Post } from "@/services/blogService";
 
 const categories = [
   { id: "all", label: "Tutti" },
-  { id: "consigli", label: "Consigli del Professionista" },
-  { id: "esperienze", label: "Esperienze e Awards" },
-  { id: "recensioni", label: "Recensioni" }
+  { id: "reportage", label: "Reportage" },
+  { id: "consigli", label: "Consigli" },
+  { id: "experience", label: "Experience" }
 ];
 
 export default function Journal() {
@@ -26,7 +26,8 @@ export default function Journal() {
 
   const loadPosts = async () => {
     const data = await getAllPosts();
-    setPosts(data);
+    // Nascondiamo gli articoli extra (solo per scopi SEO) dal feed pubblico
+    setPosts(data.filter(post => post.category !== "extra"));
     setLoading(false);
   };
 
