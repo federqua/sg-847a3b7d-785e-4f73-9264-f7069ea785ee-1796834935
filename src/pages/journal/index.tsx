@@ -76,7 +76,8 @@ export default function Journal() {
             </div>
           </section>
 
-          {/* Filter Tabs */}
+          {/* Filter Tabs - Temporaneamente nascosti finché non ci sono abbastanza articoli */}
+          {/* 
           <section className="py-12 px-4 md:px-8 lg:px-16 border-b border-white/10">
             <div className="max-w-6xl mx-auto flex flex-wrap justify-center gap-4">
               {categories.map((cat) => (
@@ -94,6 +95,7 @@ export default function Journal() {
               ))}
             </div>
           </section>
+          */}
 
           {/* Posts Grid - Instagram Style */}
           <section className="py-16 px-4 md:px-8 lg:px-16">
