@@ -48,6 +48,8 @@ export default function BlogAdmin() {
   const [showEditor, setShowEditor] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isGeneratingSEO, setIsGeneratingSEO] = useState(false);
+  const [isGeneratingArticle, setIsGeneratingArticle] = useState(false);
+  const [generationKeyword, setGenerationKeyword] = useState("");
 
   // Form state semplificato al massimo
   const [formData, setFormData] = useState({
@@ -74,6 +76,7 @@ export default function BlogAdmin() {
 
   const handleCreateNew = () => {
     setEditingPost(null);
+    setGenerationKeyword("");
     setFormData({
       title: "",
       slug: "",
@@ -90,6 +93,7 @@ export default function BlogAdmin() {
 
   const handleEdit = (post: Post) => {
     setEditingPost(post);
+    setGenerationKeyword("");
     const content = typeof post.content === "string" ? JSON.parse(post.content) : post.content;
     setFormData({
       title: post.title,
@@ -132,6 +136,45 @@ export default function BlogAdmin() {
 
     setShowEditor(false);
     loadPosts();
+  };
+
+  const handleGenerateArticleAI = async () => {
+    if (!formData.title) {
+      alert("Inserisci almeno un titolo per generare l'articolo.");
+      return;
+    }
+
+    setIsGeneratingArticle(true);
+    try {
+      const res = await fetch("/api/generate-article", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: formData.title,
+          keyword: generationKeyword
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Errore nella generazione");
+
+      // Trasforma il testo generato in singoli blocchi "Paragrafo" indipendenti
+      const newBlocks: Block[] = data.paragraphs.map((p: string) => ({
+        type: "paragraph",
+        content: p
+      }));
+
+      setFormData({
+        ...formData,
+        blocks: newBlocks
+      });
+      
+    } catch (error: any) {
+      console.error(error);
+      alert("Errore durante la generazione AI: " + error.message);
+    } finally {
+      setIsGeneratingArticle(false);
+    }
   };
 
   const handlePublishWithAI = async () => {
@@ -416,12 +459,37 @@ export default function BlogAdmin() {
                     setFormData({ ...formData, title: e.target.value });
                   }}
                   placeholder="Titolo dell'articolo..."
-                  className="w-full text-5xl md:text-6xl font-serif bg-transparent border-none outline-none resize-none placeholder:text-stone-700 leading-tight"
+                  className="w-full text-5xl md:text-6xl font-serif bg-transparent border-none outline-none resize-none placeholder:text-stone-700 leading-tight mb-8"
                   rows={1}
                 />
 
+                {/* AI Generator Controls */}
+                <div className="bg-stone-900/40 p-6 rounded-2xl border border-amber-900/20 flex flex-col md:flex-row gap-4 items-center">
+                  <div className="flex-1 w-full relative">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-500" />
+                    <Input 
+                      placeholder="Keyword SEO (es. fotografo costiera amalfitana)..."
+                      value={generationKeyword}
+                      onChange={(e) => setGenerationKeyword(e.target.value)}
+                      className="pl-11 bg-black/50 border-white/10 h-12 rounded-xl text-stone-300 placeholder:text-stone-600 focus:border-amber-500/50"
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleGenerateArticleAI}
+                    disabled={isGeneratingArticle || !formData.title}
+                    className="w-full md:w-auto h-12 px-8 bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-lg shadow-amber-900/20 whitespace-nowrap transition-all"
+                  >
+                    {isGeneratingArticle ? (
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-5 h-5 mr-2" />
+                    )}
+                    {isGeneratingArticle ? "Scrittura in corso..." : "Genera Bozza con AI"}
+                  </Button>
+                </div>
+
                 {/* Blocks */}
-                <div className="space-y-6">
+                <div className="space-y-6 pt-4">
                   {formData.blocks.map((block, index) => (
                     <div key={index} className="relative group">
                       {/* Block Controls (Hover) */}
