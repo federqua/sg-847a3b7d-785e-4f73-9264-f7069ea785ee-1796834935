@@ -65,14 +65,6 @@ export default function Journal() {
               >
                 Journal
               </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="text-stone-400 text-lg max-w-xl mx-auto"
-              >
-                Consigli, esperienze e storie dal mondo del wedding photography
-              </motion.p>
             </div>
           </section>
 
