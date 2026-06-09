@@ -432,6 +432,10 @@ export default function AdminPage() {
             <div className="flex items-center justify-between h-16">
               <h1 className="font-serif text-xl">Federqua Admin</h1>
               <div className="flex items-center gap-4">
+                <Button variant="outline" size="sm" onClick={() => router.push("/admin/blog")}>
+                  <Edit3 className="w-4 h-4 mr-2" />
+                  Journal (Blog)
+                </Button>
                 <span className="text-sm text-stone-500 hidden sm:block">{user?.email}</span>
                 <Button variant="ghost" size="sm" onClick={handleLogout}>
                   <LogOut className="w-4 h-4 mr-2" />

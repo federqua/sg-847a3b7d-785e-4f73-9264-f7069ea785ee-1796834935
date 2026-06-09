@@ -134,9 +134,9 @@ export default function Journal() {
                         onClick={() => router.push(`/journal/${post.slug}`)}
                       >
                         {/* Cover Image */}
-                        <div className="relative aspect-[4/5] overflow-hidden bg-stone-900 mb-4">
+                        <div className="relative aspect-square overflow-hidden bg-stone-900 mb-4">
                           <motion.img
-                            src={post.cover_image || "https://via.placeholder.com/600x750/1a1a1a/666"}
+                            src={post.cover_image || "https://via.placeholder.com/600x600/1a1a1a/666"}
                             alt={post.title}
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />

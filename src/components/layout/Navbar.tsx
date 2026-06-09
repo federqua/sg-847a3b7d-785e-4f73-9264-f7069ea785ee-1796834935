@@ -27,7 +27,7 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
     { name: t.nav.portfolio, href: getLocalizedHref("/portfolio") },
     { name: t.nav.film, href: getLocalizedHref("/film") },
     { name: t.nav.party, href: getLocalizedHref("/party") },
-    // { name: t.nav.journal, href: getLocalizedHref("/blog") },
+    { name: "Journal", href: getLocalizedHref("/journal") },
     { name: t.nav.contact, href: getLocalizedHref("/contatti") },
   ];
 
