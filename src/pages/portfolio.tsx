@@ -100,19 +100,9 @@ export default function Portfolio() {
             </div>
           </section>
         )}
-
-        <footer className="bg-white pt-24 pb-12 border-t border-stone-100 mt-24">
-          <div className="container mx-auto text-center">
-            <p className="font-serif text-stone-900 text-xl mb-4">Federqua</p>
-            <div className="flex justify-center gap-6 mb-8 text-xs tracking-widest uppercase text-stone-500">
-              <a href="#" className="hover:text-black transition-colors">Instagram</a>
-              <a href="#" className="hover:text-black transition-colors">Vimeo</a>
-              <a href="#" className="hover:text-black transition-colors">Email</a>
-            </div>
-            <p className="text-stone-400 text-xs font-light">Copyright: Frontpage Studio di Federico, è fatto divieto assoluto di riproduzione, anche parziale, di qualsiasi contenuto sul sito.</p>
-          </div>
-        </footer>
       </main>
+
+      <Footer />
     </>
   );
 }

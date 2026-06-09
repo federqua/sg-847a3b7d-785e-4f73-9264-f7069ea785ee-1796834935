@@ -104,6 +104,7 @@ export default function AdminPage() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
   const [showVideoForm, setShowVideoForm] = useState(false);
+  const [isReorderingVideos, setIsReorderingVideos] = useState(false);
   const [videoForm, setVideoForm] = useState({
     title: "",
     description: "",
@@ -356,6 +357,25 @@ export default function AdminPage() {
   }
 
   // ========== VIDEOS ==========
+  async function handleMoveVideo(index: number, direction: "up" | "down") {
+    if (direction === "up" && index === 0) return;
+    if (direction === "down" && index === videos.length - 1) return;
+    const newVideos = [...videos];
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    [newVideos[index], newVideos[targetIndex]] = [newVideos[targetIndex], newVideos[index]];
+    
+    const updates = newVideos.map((v, idx) => ({ id: v.id, order_index: idx }));
+    await videoService.updateOrder(updates);
+    setVideos(newVideos);
+  }
+
+  async function handleSaveVideoOrder() {
+    const updates = videos.map((v, idx) => ({ id: v.id, order_index: idx }));
+    await videoService.updateOrder(updates);
+    setIsReorderingVideos(false);
+    loadData();
+  }
+
   function openVideoForm(video?: Video) {
     if (video) {
       setVideoForm({
@@ -734,21 +754,53 @@ export default function AdminPage() {
                   <h2 className="font-serif text-2xl">Video</h2>
                   <p className="text-stone-500 text-sm mt-1">Gestisci i video del portfolio</p>
                 </div>
-                <Button onClick={() => openVideoForm()}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Nuovo Video
-                </Button>
+                <div className="flex gap-2">
+                  {videos.length > 1 && (
+                    <Button variant="outline" onClick={() => setIsReorderingVideos(!isReorderingVideos)}>
+                      {isReorderingVideos ? <X className="w-4 h-4 mr-2" /> : <GripVertical className="w-4 h-4 mr-2" />}
+                      {isReorderingVideos ? "Annulla" : "Riordina"}
+                    </Button>
+                  )}
+                  <Button onClick={() => openVideoForm()}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Nuovo Video
+                  </Button>
+                </div>
               </div>
 
+              {isReorderingVideos && (
+                <Card className="bg-amber-50 border-amber-200">
+                  <CardContent className="py-4 flex items-center justify-between">
+                    <p className="text-amber-800 text-sm">Usa le frecce per riordinare i video</p>
+                    <Button onClick={handleSaveVideoOrder} size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">
+                      <Save className="w-4 h-4 mr-2" />
+                      Salva Ordine
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {videos.map((video) => (
-                  <Card key={video.id}>
+                {videos.map((video, index) => (
+                  <Card key={video.id} className="overflow-hidden group">
                     <div className="aspect-video bg-stone-100 relative">
                       <img src={video.thumbnail_url || `https://img.youtube.com/vi/${video.youtube_id}/maxresdefault.jpg`} alt={video.title} className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                         <div className="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center">
                           <div className="w-0 h-0 border-t-[10px] border-t-transparent border-l-[20px] border-l-stone-900 border-b-[10px] border-b-transparent ml-1"></div>
                         </div>
+                      </div>
+                      
+                      <div className="absolute top-2 left-2">
+                        <Badge className="bg-black/70 text-white">{index + 1}</Badge>
+                      </div>
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <Button size="sm" variant="secondary" disabled={index === 0 || !isReorderingVideos} onClick={() => handleMoveVideo(index, "up")}>
+                          <ArrowUp className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="secondary" disabled={index === videos.length - 1 || !isReorderingVideos} onClick={() => handleMoveVideo(index, "down")}>
+                          <ArrowDown className="w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
                     <CardContent className="p-4">

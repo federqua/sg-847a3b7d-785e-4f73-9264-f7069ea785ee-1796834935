@@ -76,6 +76,19 @@ export const videoService = {
     return data as Video;
   },
 
+  async updateOrder(updates: { id: string; order_index: number }[]): Promise<void> {
+    for (const update of updates) {
+      const { error } = await supabase
+        .from("videos")
+        .update({ order_index: update.order_index })
+        .eq("id", update.id);
+      
+      if (error) {
+        console.error("Error updating video order:", error);
+      }
+    }
+  },
+
   async delete(id: string): Promise<void> {
     const { error } = await supabase
       .from("videos")
