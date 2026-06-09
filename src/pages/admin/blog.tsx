@@ -19,7 +19,9 @@ import {
   Loader2,
   MoreVertical,
   ChevronUp,
-  ChevronDown
+  ChevronDown,
+  Languages,
+  Library
 } from "lucide-react";
 import { 
   getAllPosts, 
@@ -49,11 +51,17 @@ export default function BlogAdmin() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isGeneratingSEO, setIsGeneratingSEO] = useState(false);
   const [isGeneratingArticle, setIsGeneratingArticle] = useState(false);
+  const [isTranslating, setIsTranslating] = useState(false);
   const [generationKeyword, setGenerationKeyword] = useState("");
+
+  const [showMediaLibrary, setShowMediaLibrary] = useState(false);
+  const [libraryImages, setLibraryImages] = useState<string[]>([]);
+  const [activeImageSelector, setActiveImageSelector] = useState<"cover" | number | null>(null);
 
   // Form state semplificato al massimo
   const [formData, setFormData] = useState({
     title: "",
+    title_en: "",
     slug: "",
     excerpt: "",
     cover_image: "",
@@ -61,12 +69,36 @@ export default function BlogAdmin() {
     meta_title: "",
     meta_description: "",
     published: false,
-    blocks: [] as Block[]
+    blocks: [] as Block[],
+    blocks_en: [] as Block[]
   });
 
   useEffect(() => {
     loadPosts();
   }, []);
+
+  const loadMediaLibrary = async (target: "cover" | number) => {
+    setActiveImageSelector(target);
+    const { data: siteImgs } = await supabase.from("site_images").select("image_url");
+    const { data: projImgs } = await supabase.from("project_images").select("image_url");
+    
+    const urls = [
+      ...(siteImgs?.map(i => i.image_url) || []),
+      ...(projImgs?.map(i => i.image_url) || [])
+    ].filter(url => url && typeof url === 'string');
+    
+    setLibraryImages(Array.from(new Set(urls)));
+    setShowMediaLibrary(true);
+  };
+
+  const selectLibraryImage = (url: string) => {
+    if (activeImageSelector === "cover") {
+      setFormData({ ...formData, cover_image: url });
+    } else if (typeof activeImageSelector === "number") {
+      updateBlock(activeImageSelector, { url });
+    }
+    setShowMediaLibrary(false);
+  };
 
   const loadPosts = async () => {
     const data = await getAllPosts();
@@ -79,6 +111,7 @@ export default function BlogAdmin() {
     setGenerationKeyword("");
     setFormData({
       title: "",
+      title_en: "",
       slug: "",
       excerpt: "",
       cover_image: "",
@@ -86,7 +119,8 @@ export default function BlogAdmin() {
       meta_title: "",
       meta_description: "",
       published: false,
-      blocks: [{ type: "paragraph", content: "" }]
+      blocks: [{ type: "paragraph", content: "" }],
+      blocks_en: []
     });
     setShowEditor(true);
   };
@@ -95,8 +129,10 @@ export default function BlogAdmin() {
     setEditingPost(post);
     setGenerationKeyword("");
     const content = typeof post.content === "string" ? JSON.parse(post.content) : post.content;
+    const contentEn = typeof post.content_en === "string" ? JSON.parse(post.content_en) : post.content_en;
     setFormData({
       title: post.title,
+      title_en: post.title_en || "",
       slug: post.slug,
       excerpt: post.excerpt || "",
       cover_image: post.cover_image || "",
@@ -104,7 +140,8 @@ export default function BlogAdmin() {
       meta_title: post.meta_title || "",
       meta_description: post.meta_description || "",
       published: post.published,
-      blocks: content.blocks || [{ type: "paragraph", content: "" }]
+      blocks: content?.blocks || [{ type: "paragraph", content: "" }],
+      blocks_en: contentEn?.blocks || []
     });
     setShowEditor(true);
   };
@@ -125,6 +162,7 @@ export default function BlogAdmin() {
       cover_image: getAutoCoverImage(),
       slug: formData.slug || generateSlug(formData.title || "bozza"),
       content: { blocks: formData.blocks } as any,
+      content_en: formData.blocks_en.length > 0 ? { blocks: formData.blocks_en } as any : null,
       published: false
     };
 
@@ -177,6 +215,41 @@ export default function BlogAdmin() {
     }
   };
 
+  const handleTranslateAI = async () => {
+    if (!formData.title || formData.blocks.length === 0) {
+      alert("Genera o scrivi l'articolo in italiano prima di tradurlo.");
+      return;
+    }
+
+    setIsTranslating(true);
+    try {
+      const res = await fetch("/api/translate-article", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: formData.title,
+          blocks: formData.blocks
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Errore nella traduzione");
+
+      setFormData({
+        ...formData,
+        title_en: data.title_en,
+        blocks_en: data.blocks_en
+      });
+      
+      alert("Traduzione in inglese completata con successo!");
+    } catch (error: any) {
+      console.error(error);
+      alert("Errore durante la traduzione AI: " + error.message);
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
   const handlePublishWithAI = async () => {
     if (!formData.title) {
       alert("Inserisci almeno un titolo per l'articolo.");
@@ -218,6 +291,7 @@ export default function BlogAdmin() {
         slug: generated?.slug || formData.slug || generateSlug(formData.title),
         published: true,
         content: { blocks: formData.blocks } as any,
+        content_en: formData.blocks_en.length > 0 ? { blocks: formData.blocks_en } as any : null,
         published_at: new Date().toISOString()
       };
 
@@ -450,6 +524,42 @@ export default function BlogAdmin() {
 
               {/* Distraction Free Content Area */}
               <div className="space-y-8">
+
+                {/* Copertina Articolo */}
+                <div className="bg-stone-900/40 p-6 rounded-2xl border border-white/5">
+                  <h3 className="text-sm font-semibold text-stone-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4" /> Copertina Articolo
+                  </h3>
+                  {formData.cover_image ? (
+                    <div className="relative rounded-xl overflow-hidden aspect-video max-w-2xl group">
+                      <img src={formData.cover_image} className="w-full h-full object-cover" />
+                      <button 
+                        onClick={() => setFormData({ ...formData, cover_image: "" })} 
+                        className="absolute top-4 right-4 bg-black/50 backdrop-blur p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-4 items-center">
+                      <div className="flex-1 max-w-sm">
+                        <ImageUploader 
+                          folder="blog" 
+                          onUploadComplete={(results) => {
+                            if (results && results.length > 0) {
+                              setFormData({ ...formData, cover_image: results[0].url });
+                            }
+                          }} 
+                        />
+                      </div>
+                      <span className="text-stone-500">oppure</span>
+                      <Button variant="outline" onClick={() => loadMediaLibrary("cover")} className="border-amber-600/30 text-amber-500 hover:bg-amber-600/10">
+                        <Library className="w-4 h-4 mr-2" /> Scegli dal Database
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
                 {/* Title */}
                 <textarea
                   value={formData.title}
@@ -485,6 +595,19 @@ export default function BlogAdmin() {
                       <Sparkles className="w-5 h-5 mr-2" />
                     )}
                     {isGeneratingArticle ? "Scrittura in corso..." : "Genera Bozza con AI"}
+                  </Button>
+                  <Button 
+                    onClick={handleTranslateAI}
+                    disabled={isTranslating || formData.blocks.length === 0}
+                    variant="outline"
+                    className="w-full md:w-auto h-12 px-6 border-white/20 hover:bg-white/10 rounded-xl whitespace-nowrap"
+                  >
+                    {isTranslating ? (
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    ) : (
+                      <Languages className="w-5 h-5 mr-2" />
+                    )}
+                    Traduci in EN
                   </Button>
                 </div>
 
@@ -527,15 +650,21 @@ export default function BlogAdmin() {
                               </button>
                             </div>
                           ) : (
-                            <div className="p-8">
-                              <ImageUploader 
-                                folder="blog" 
-                                onUploadComplete={(results) => {
-                                  if (results && results.length > 0) {
-                                    updateBlock(index, { url: results[0].url });
-                                  }
-                                }} 
-                              />
+                            <div className="p-8 flex flex-col md:flex-row gap-6 items-center">
+                              <div className="flex-1 w-full max-w-sm">
+                                <ImageUploader 
+                                  folder="blog" 
+                                  onUploadComplete={(results) => {
+                                    if (results && results.length > 0) {
+                                      updateBlock(index, { url: results[0].url });
+                                    }
+                                  }} 
+                                />
+                              </div>
+                              <span className="text-stone-500">oppure</span>
+                              <Button variant="outline" onClick={() => loadMediaLibrary(index)} className="border-amber-600/30 text-amber-500 hover:bg-amber-600/10">
+                                <Library className="w-4 h-4 mr-2" /> Scegli dal Database
+                              </Button>
                             </div>
                           )}
                         </div>
@@ -609,6 +738,52 @@ export default function BlogAdmin() {
                   </Button>
                 </div>
 
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Media Library Modal */}
+      <AnimatePresence>
+        {showMediaLibrary && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4 backdrop-blur-sm"
+          >
+            <div className="bg-stone-900 border border-white/10 rounded-2xl w-full max-w-5xl h-[80vh] flex flex-col overflow-hidden shadow-2xl">
+              <div className="p-6 border-b border-white/5 flex justify-between items-center bg-black/20">
+                <h3 className="text-xl font-serif text-white flex items-center gap-2">
+                  <Library className="w-5 h-5 text-amber-500" /> Il tuo Database Immagini
+                </h3>
+                <Button variant="ghost" size="icon" onClick={() => setShowMediaLibrary(false)}>
+                  <X className="w-5 h-5 text-stone-400" />
+                </Button>
+              </div>
+              
+              <div className="p-6 overflow-y-auto flex-1 custom-scrollbar">
+                {libraryImages.length === 0 ? (
+                  <div className="text-center text-stone-500 py-12">
+                    Nessuna immagine trovata nel database.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    {libraryImages.map((url, i) => (
+                      <div 
+                        key={i} 
+                        onClick={() => selectLibraryImage(url)}
+                        className="aspect-square bg-black rounded-xl overflow-hidden cursor-pointer border-2 border-transparent hover:border-amber-500 transition-all group relative"
+                      >
+                        <img src={url} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <div className="absolute inset-0 bg-amber-500/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                          <span className="bg-amber-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">Seleziona</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>
