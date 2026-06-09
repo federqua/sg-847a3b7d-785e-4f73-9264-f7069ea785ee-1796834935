@@ -16,7 +16,7 @@ export interface Database {
         Relationships: []
       }
       site_images: {
-        Row: { id: string; title: string | null; image_url: string; key: string; section: string; created_at: string; updated_at: string; order_index: number; }
+        Row: { id: string; title: string | null; image_url: string; key: string; section: string; created_at: string; updated_at: string; order_index: number; description: string | null; }
         Insert: Partial<Database['public']['Tables']['site_images']['Row']>
         Update: Partial<Database['public']['Tables']['site_images']['Row']>
         Relationships: []
