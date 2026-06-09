@@ -270,6 +270,28 @@ export default function BlogAdmin() {
 
     setIsGeneratingSEO(true);
     try {
+      // 1. TRADUZIONE AUTOMATICA SE MANCANTE
+      let finalTitleEn = formData.title_en;
+      let finalBlocksEn = formData.blocks_en;
+
+      if (!finalTitleEn || finalBlocksEn.length === 0) {
+        console.log("Esecuzione traduzione automatica pre-pubblicazione...");
+        const res = await fetch("/api/translate-article", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: formData.title,
+            blocks: formData.blocks
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          finalTitleEn = data.title_en;
+          finalBlocksEn = data.blocks_en;
+        }
+      }
+
+      // 2. GENERAZIONE SEO AI
       const { data: { session } } = await supabase.auth.getSession();
       
       const response = await supabase.functions.invoke("generate-post-seo", {
@@ -283,8 +305,10 @@ export default function BlogAdmin() {
 
       const generated = response.data;
       
+      // 3. SALVATAGGIO FINALE E PUBBLICAZIONE
       const postData = {
         ...formData,
+        title_en: finalTitleEn,
         cover_image: getAutoCoverImage(),
         meta_title: generated?.meta_title || formData.meta_title,
         meta_description: generated?.meta_description || formData.meta_description,
@@ -292,7 +316,7 @@ export default function BlogAdmin() {
         slug: generated?.slug || formData.slug || generateSlug(formData.title),
         published: true,
         content: { blocks: formData.blocks } as any,
-        content_en: formData.blocks_en.length > 0 ? { blocks: formData.blocks_en } as any : null,
+        content_en: finalBlocksEn.length > 0 ? { blocks: finalBlocksEn } as any : null,
         published_at: new Date().toISOString()
       };
 
@@ -306,7 +330,7 @@ export default function BlogAdmin() {
       loadPosts();
     } catch (error) {
       console.error("Error generating SEO:", error);
-      alert("Si è verificato un errore durante l'ottimizzazione AI. L'articolo è stato salvato come bozza.");
+      alert("Si è verificato un errore durante l'ottimizzazione AI o la traduzione. L'articolo è stato salvato come bozza in italiano.");
       await handleSaveDraft();
     } finally {
       setIsGeneratingSEO(false);
@@ -518,7 +542,7 @@ export default function BlogAdmin() {
                     ) : (
                       <Sparkles className="w-4 h-4 mr-2" />
                     )}
-                    {isGeneratingSEO ? "Ottimizzazione AI..." : (formData.published ? "Aggiorna & SEO" : "Pubblica con AI")}
+                    {isGeneratingSEO ? "Pubblicazione (Traduzione & SEO in corso)..." : (formData.published ? "Aggiorna & SEO" : "Pubblica con AI")}
                   </Button>
                 </div>
               </div>
