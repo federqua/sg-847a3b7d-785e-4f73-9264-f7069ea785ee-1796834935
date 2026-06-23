@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MessageCircle, ArrowLeft, Calendar, Tag, Share2 } from "lucide-react";
 import { getPostBySlug, incrementPostViews, type Post } from "@/services/blogService";
+import { SchemaOrg } from "@/components/SchemaOrg";
 
 const categories: Record<string, string> = {
   consigli: "Consigli del Professionista",
@@ -133,13 +134,18 @@ export default function BlogPost() {
       <Head>
         <title>{post.meta_title || post.title} | Federico Quagliuolo</title>
         <meta name="description" content={post.meta_description || post.excerpt} />
+        <link rel="canonical" href={`https://www.frontpagestudio.it/journal/${post.slug}`} />
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.excerpt} />
         <meta property="og:image" content={post.cover_image} />
         <meta property="og:type" content="article" />
+        <meta property="og:url" content={`https://www.frontpagestudio.it/journal/${post.slug}`} />
         <meta property="article:published_time" content={post.published_at || post.created_at} />
         <meta property="article:section" content={categories[post.category]} />
+        <link rel="alternate" hreflang="it" href={`https://www.frontpagestudio.it/journal/${post.slug}`} />
+        <link rel="alternate" hreflang="en" href={`https://www.frontpagestudio.it/en/blog/${post.slug}`} />
       </Head>
+      <SchemaOrg type="article" data={post} />
 
       <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">
         <Navbar />

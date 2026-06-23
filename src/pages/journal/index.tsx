@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MessageCircle } from "lucide-react";
 import { getAllPosts, type Post } from "@/services/blogService";
+import { SchemaOrg } from "@/components/SchemaOrg";
 
 const categories = [
   { id: "all", label: "Tutti" },
@@ -39,8 +40,16 @@ export default function Journal() {
     <>
       <Head>
         <title>Journal | Federico Quagliuolo</title>
-        <meta name="description" content="Consigli del professionista, esperienze e recensioni dal mondo del wedding photography." />
+        <meta name="description" content="Consigli del professionista, esperienze e recensioni dal mondo del wedding photography. Storie di matrimoni in Irpinia e Campania." />
+        <link rel="canonical" href="https://www.frontpagestudio.it/journal" />
+        <meta property="og:title" content="Journal | Frontpage Studio" />
+        <meta property="og:description" content="Storie, consigli e recensioni dal mondo del wedding photography in Irpinia e Campania." />
+        <meta property="og:url" content="https://www.frontpagestudio.it/journal" />
+        <meta property="og:type" content="website" />
+        <link rel="alternate" hreflang="it" href="https://www.frontpagestudio.it/journal" />
+        <link rel="alternate" hreflang="en" href="https://www.frontpagestudio.it/en/blog" />
       </Head>
+      <SchemaOrg type="webpage" data={{ title: "Journal | Frontpage Studio", description: "Storie, consigli e recensioni dal mondo del wedding photography in Irpinia e Campania.", url: "https://www.frontpagestudio.it/journal" }} />
       <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">
         <Navbar />
         <main className="pt-20">

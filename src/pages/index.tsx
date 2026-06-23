@@ -13,6 +13,8 @@ import { videoService, type Video } from "@/services/videoService";
 import type { Tables } from "@/integrations/supabase/types";
 import { Footer } from "@/components/layout/Footer";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { SchemaOrg } from "@/components/SchemaOrg";
+import { Head } from "next/head";
 
 // Tipo per le card del portfolio (solo campi necessari)
 type ProjectCard = {
@@ -466,6 +468,14 @@ export default function Home() {
 
   return (
     <>
+      <Head>
+        <title>Frontpage Studio | Federico Quagliuolo - Fotografo di Matrimonio</title>
+        <meta name="description" content="Fotografo di matrimonio in Irpinia e Campania. Wedding photojournalism, film e eventi. Consegna in 60 giorni." />
+        <link rel="canonical" href="https://www.frontpagestudio.it/" />
+        <link rel="alternate" hreflang="it" href="https://www.frontpagestudio.it/" />
+        <link rel="alternate" hreflang="en" href="https://www.frontpagestudio.it/en" />
+      </Head>
+      <SchemaOrg type="localbusiness" />
       <Navbar variant="transparent" />
 
       <main className="bg-white">

@@ -1,67 +1,110 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
-export interface Database {
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
   public: {
     Tables: {
       posts: {
         Row: {
-          id: string; title: string; slug: string; content: Json; excerpt: string | null; cover_image: string | null;
-          published: boolean; published_at: string | null; created_at: string; updated_at: string; category: string;
-          meta_title: string | null; meta_description: string | null; views: number; status: string | null;
-          target_keyword: string | null; title_en: string | null; content_en: Json | null; excerpt_en: string | null;
-          meta_title_en: string | null; meta_description_en: string | null; slug_en: string | null; locale: string | null;
+          category: string
+          content: Json | null
+          content_en: Json | null
+          cover_image: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          published: boolean
+          published_at: string | null
+          slug: string
+          title: string
+          title_en: string | null
+          updated_at: string
+          views: number
         }
-        Insert: Partial<Database['public']['Tables']['posts']['Row']>
-        Update: Partial<Database['public']['Tables']['posts']['Row']>
+        Insert: {
+          category?: string
+          content?: Json | null
+          content_en?: Json | null
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published?: boolean
+          published_at?: string | null
+          slug: string
+          title?: string
+          title_en?: string | null
+          updated_at?: string
+          views?: number
+        }
+        Update: {
+          category?: string
+          content?: Json | null
+          content_en?: Json | null
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published?: boolean
+          published_at?: string | null
+          slug?: string
+          title?: string
+          title_en?: string | null
+          updated_at?: string
+          views?: number
+        }
         Relationships: []
       }
-      site_images: {
-        Row: { id: string; title: string | null; image_url: string; key: string; section: string; created_at: string; updated_at: string; order_index: number; description: string | null; }
-        Insert: Partial<Database['public']['Tables']['site_images']['Row']>
-        Update: Partial<Database['public']['Tables']['site_images']['Row']>
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          id: string
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string | null
+        }
         Relationships: []
-      }
-      site_settings: {
-        Row: { id: string; key: string; value: string; created_at: string; updated_at: string; }
-        Insert: Partial<Database['public']['Tables']['site_settings']['Row']>
-        Update: Partial<Database['public']['Tables']['site_settings']['Row']>
-        Relationships: []
-      }
-      videos: {
-        Row: { id: string; title: string | null; description: string | null; youtube_url: string | null; youtube_id: string | null; category: string | null; is_featured: boolean; order_index: number; created_at: string; updated_at: string; published: boolean; duration: string | null; thumbnail_url: string | null; }
-        Insert: Partial<Database['public']['Tables']['videos']['Row']>
-        Update: Partial<Database['public']['Tables']['videos']['Row']>
-        Relationships: []
-      }
-      projects: {
-        Row: { id: string; title: string; slug: string; couple_names: string | null; location: string | null; date: string | null; story_text: string | null; cover_image: string | null; header_image: string | null; featured: boolean; published: boolean; created_at: string; updated_at: string; }
-        Insert: Partial<Database['public']['Tables']['projects']['Row']>
-        Update: Partial<Database['public']['Tables']['projects']['Row']>
-        Relationships: []
-      }
-      project_images: {
-        Row: { id: string; project_id: string; image_url: string; order_index: number; created_at: string; updated_at: string; }
-        Insert: Partial<Database['public']['Tables']['project_images']['Row']>
-        Update: Partial<Database['public']['Tables']['project_images']['Row']>
-        Relationships: [
-          {
-            foreignKeyName: "project_images_project_id_fkey",
-            columns: ["project_id"],
-            isOneToOne: false,
-            referencedRelation: "projects",
-            referencedColumns: ["id"]
-          }
-        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      increment_post_views: {
-        Args: { post_id: string }
-        Returns: undefined
-      }
+      increment_post_views: { Args: { post_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
@@ -71,3 +114,126 @@ export interface Database {
     }
   }
 }
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

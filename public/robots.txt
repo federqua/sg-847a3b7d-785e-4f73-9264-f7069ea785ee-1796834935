@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /api/
+
+Sitemap: https://www.frontpagestudio.it/api/sitemap

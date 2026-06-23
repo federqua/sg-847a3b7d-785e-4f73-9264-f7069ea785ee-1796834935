@@ -1,16 +1,48 @@
 import { Html, Head, Main, NextScript } from "next/document";
-
 import { SEOElements } from "@/components/SEO";
+
 export default function Document() {
   return (
-    <Html className="scroll-smooth">
+    <Html>
       <Head>
         <SEOElements />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+        <link rel="manifest" href="/manifest.json" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              "name": "Frontpage Studio",
+              "alternateName": "Federico Quagliuolo",
+              "url": "https://www.frontpagestudio.it",
+              "logo": "https://www.frontpagestudio.it/og-image.png",
+              "description": "Fotografo di matrimonio in Irpinia e Campania. Wedding photojournalism nelle masserie e nei borghi più belli della provincia di Avellino.",
+              "founder": {
+                "@type": "Person",
+                "name": "Federico Quagliuolo",
+                "jobTitle": "Fotografo di Matrimonio"
+              },
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Avellino",
+                "addressRegion": "Campania",
+                "addressCountry": "IT"
+              },
+              "areaServed": [
+                { "@type": "Place", "name": "Avellino" },
+                { "@type": "Place", "name": "Napoli" },
+                { "@type": "Place", "name": "Caserta" },
+                { "@type": "Place", "name": "Salerno" },
+                { "@type": "Place", "name": "Benevento" },
+                { "@type": "Place", "name": "Costiera Amalfitana" },
+                { "@type": "Place", "name": "Capri" }
+              ]
+            })
+          }}
+        />
       </Head>
-      <body className="antialiased bg-white text-stone-900 selection:bg-stone-100 selection:text-black">
+      <body>
         <Main />
         <NextScript />
       </body>
