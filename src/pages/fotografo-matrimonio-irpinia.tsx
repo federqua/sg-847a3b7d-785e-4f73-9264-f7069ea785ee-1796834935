@@ -19,7 +19,7 @@ export default function FotografoMatrimonioIrpinia() {
         <meta property="og:url" content="https://www.frontpagestudio.it/fotografo-matrimonio-irpinia" />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="https://hcmjdepyqmnncjyzbgwr.supabase.co/storage/v1/object/public/wedding-photos/projects-temp-gallery/1774650754209-lq4ool.webp" />
-        <link rel="alternate" hreflang="it" href="https://www.frontpagestudio.it/fotografo-matrimonio-irpinia" />
+        <link rel="alternate" hrefLang="it" href="https://www.frontpagestudio.it/fotografo-matrimonio-irpinia" />
       </Head>
       <SchemaOrg type="localbusiness" />
 

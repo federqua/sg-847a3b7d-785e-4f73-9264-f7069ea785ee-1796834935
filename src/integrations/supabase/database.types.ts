@@ -99,6 +99,197 @@ export type Database = {
         }
         Relationships: []
       }
+      project_images: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          key: string | null
+          order_index: number | null
+          project_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          key?: string | null
+          order_index?: number | null
+          project_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          key?: string | null
+          order_index?: number | null
+          project_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_images_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          couple_names: string | null
+          cover_image: string | null
+          created_at: string
+          date: string | null
+          featured: boolean | null
+          header_image: string | null
+          id: string
+          location: string | null
+          published: boolean | null
+          slug: string
+          story_text: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          couple_names?: string | null
+          cover_image?: string | null
+          created_at?: string
+          date?: string | null
+          featured?: boolean | null
+          header_image?: string | null
+          id?: string
+          location?: string | null
+          published?: boolean | null
+          slug: string
+          story_text?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          couple_names?: string | null
+          cover_image?: string | null
+          created_at?: string
+          date?: string | null
+          featured?: boolean | null
+          header_image?: string | null
+          id?: string
+          location?: string | null
+          published?: boolean | null
+          slug?: string
+          story_text?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_images: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          key: string | null
+          order_index: number | null
+          section: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          key?: string | null
+          order_index?: number | null
+          section?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          key?: string | null
+          order_index?: number | null
+          section?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          updated_at?: string
+          value?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      videos: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          duration: string | null
+          id: string
+          is_featured: boolean | null
+          order_index: number | null
+          published: boolean | null
+          slug: string | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          youtube_id: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_featured?: boolean | null
+          order_index?: number | null
+          published?: boolean | null
+          slug?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          youtube_id?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          id?: string
+          is_featured?: boolean | null
+          order_index?: number | null
+          published?: boolean | null
+          slug?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          youtube_id?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
