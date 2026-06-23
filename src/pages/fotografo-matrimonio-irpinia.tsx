@@ -76,13 +76,13 @@ export default function FotografoMatrimonioIrpinia() {
               className="space-y-6 text-stone-600 font-light leading-relaxed text-base md:text-lg text-center"
             >
               <p>
-                L'Irpinia è una delle terre più fotogeniche e meno raccontate della Campania. Masserie storiche immerse nei vigneti dell'Aglianico, borghi medievali arroccati sulle colline, luci dorate che cambiano stagione per stagione: ogni matrimonio in provincia di Avellino porta con sé un'identità visiva che non si trova altrove.
+                L'Irpinia è una delle terre più fotogeniche e meno raccontate della Campania. <Link href="/portfolio" className="text-stone-900 underline hover:no-underline">Masserie storiche</Link> immerse nei vigneti dell'Aglianico, <Link href="/portfolio" className="text-stone-900 underline hover:no-underline">borghi medievali</Link> arroccati sulle colline, luci dorate che cambiano stagione per stagione: ogni matrimonio in provincia di Avellino porta con sé un'identità visiva che non si trova altrove.
               </p>
               <p>
-                Fotografo di matrimonio in Irpinia da oltre dieci anni, ho documentato cerimonie nelle location più belle della provincia — da Grottaminarda a Nusco, da Montella a Gesualdo — con lo stesso approccio che mi ha formato come fotoreporter: nessuna posa forzata, solo il racconto autentico del giorno più importante della vostra vita.
+                Fotografo di matrimonio in Irpinia da oltre dieci anni, ho documentato cerimonie nelle location più belle della provincia — da Grottaminarda a Nusco, da Montella a Gesualdo — con lo stesso approccio che mi ha formato come <Link href="/chi-sono" className="text-stone-900 underline hover:no-underline">fotoreporter</Link>: nessuna posa forzata, solo il racconto autentico del giorno più importante della vostra vita.
               </p>
               <p>
-                Il <Link href="/chi-sono" className="text-stone-900 underline hover:no-underline font-medium">Metodo Frontpage</Link> — zero improvvisazione, consegna garantita in 60 giorni — nasce proprio qui, in questa terra che conosco centimetro per centimetro.
+                Il <Link href="/chi-sono" className="text-stone-900 underline hover:no-underline font-medium">Metodo Frontpage</Link> — zero improvvisazione, <Link href="/contatti" className="text-stone-900 underline hover:no-underline">consegna garantita in 60 giorni</Link> — nasce proprio qui, in questa terra che conosco centimetro per centimetro.
               </p>
             </motion.div>
           </div>
