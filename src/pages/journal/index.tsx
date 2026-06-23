@@ -46,8 +46,8 @@ export default function Journal() {
         <meta property="og:description" content="Storie, consigli e recensioni dal mondo del wedding photography in Irpinia e Campania." />
         <meta property="og:url" content="https://www.frontpagestudio.it/journal" />
         <meta property="og:type" content="website" />
-        <link rel="alternate" hreflang="it" href="https://www.frontpagestudio.it/journal" />
-        <link rel="alternate" hreflang="en" href="https://www.frontpagestudio.it/en/blog" />
+        <link rel="alternate" hrefLang="it" href="https://www.frontpagestudio.it/journal" />
+        <link rel="alternate" hrefLang="en" href="https://www.frontpagestudio.it/en/blog" />
       </Head>
       <SchemaOrg type="webpage" data={{ title: "Journal | Frontpage Studio", description: "Storie, consigli e recensioni dal mondo del wedding photography in Irpinia e Campania.", url: "https://www.frontpagestudio.it/journal" }} />
       <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">

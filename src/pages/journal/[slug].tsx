@@ -142,8 +142,8 @@ export default function BlogPost() {
         <meta property="og:url" content={`https://www.frontpagestudio.it/journal/${post.slug}`} />
         <meta property="article:published_time" content={post.published_at || post.created_at} />
         <meta property="article:section" content={categories[post.category]} />
-        <link rel="alternate" hreflang="it" href={`https://www.frontpagestudio.it/journal/${post.slug}`} />
-        <link rel="alternate" hreflang="en" href={`https://www.frontpagestudio.it/en/blog/${post.slug}`} />
+        <link rel="alternate" hrefLang="it" href={`https://www.frontpagestudio.it/journal/${post.slug}`} />
+        <link rel="alternate" hrefLang="en" href={`https://www.frontpagestudio.it/en/blog/${post.slug}`} />
       </Head>
       <SchemaOrg type="article" data={post} />
 
