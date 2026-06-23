@@ -6,47 +6,47 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   const { title, blocks } = req.body;
-  const apiKey = process.env.MAMMOUTH_API_KEY;
+  const apiKey = process.env.ANTHROPIC_API_KEY;
 
   if (!apiKey) {
-    return res.status(500).json({ error: "API Key di Mammouth non configurata." });
+    return res.status(500).json({ error: "ANTHROPIC_API_KEY non configurata. Inseriscila in Settings > Environment." });
   }
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01"
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini", // Sostituibile con il modello specifico Mammouth se richiesto
-        messages: [
-          {
-            role: "system",
-            content: `Sei un traduttore madrelingua inglese specializzato in wedding photography. 
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 4096,
+        system: `Sei un traduttore madrelingua inglese specializzato in wedding photography. 
 Devi tradurre un articolo dall'italiano all'inglese.
 Il testo in input è in formato JSON (titolo + blocchi). 
 Traduci solo i testi dentro i campi "content" dei blocchi di testo, mantenendo inalterati eventuali URL di immagini. 
 Restituisci ESCLUSIVAMENTE un JSON valido con questa struttura: 
-{ "title_en": "...", "blocks_en": [ { "type": "...", "content": "..." } ] }`
-          },
+{ "title_en": "...", "blocks_en": [ { "type": "...", "content": "..." } ] }
+Non aggiungere MAI testo fuori dal JSON.`,
+        messages: [
           {
             role: "user",
             content: JSON.stringify({ title, blocks })
           }
-        ],
-        temperature: 0.3,
-        response_format: { type: "json_object" }
+        ]
       })
     });
 
-    const data = await response.json();
-    if (data.error) {
-      throw new Error(data.error.message);
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Anthropic API Error:", errorText);
+      throw new Error(`Errore API: ${response.status} - ${errorText}`);
     }
 
-    const content = data.choices[0].message.content;
+    const data = await response.json();
+    const content = data.content[0].text;
     const parsed = JSON.parse(content);
 
     res.status(200).json(parsed);
