@@ -4,25 +4,123 @@ import { useRouter } from "next/router";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { MessageCircle, ArrowLeft, Calendar, Tag, Share2 } from "lucide-react";
+import { MessageCircle, ArrowLeft, Calendar, Tag, Share2, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { getPostBySlug, incrementPostViews, type Post } from "@/services/blogService";
 import { SchemaOrg } from "@/components/SchemaOrg";
+import { getWhatsAppNumber } from "@/services/siteSettingsService";
 
 const categories: Record<string, string> = {
-  consigli: "Consigli del Professionista",
-  esperienze: "Esperienze e Awards",
-  recensioni: "Recensioni"
+  storie: "Storie",
+  guide: "Guide"
+};
+
+const LightboxGallery = ({ images }: { images: string[] }) => {
+  const [currentIndex, setCurrentIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (currentIndex === null) return;
+      if (e.key === 'Escape') setCurrentIndex(null);
+      if (e.key === 'ArrowLeft') setCurrentIndex(prev => (prev! > 0 ? prev! - 1 : images.length - 1));
+      if (e.key === 'ArrowRight') setCurrentIndex(prev => (prev! < images.length - 1 ? prev! + 1 : 0));
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentIndex, images?.length]);
+
+  if (!images || images.length === 0) return null;
+
+  return (
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 my-8">
+        {images.map((img: string, idx: number) => (
+          <img 
+            key={idx} 
+            src={img} 
+            alt="" 
+            className="w-full aspect-square object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity" 
+            onClick={() => setCurrentIndex(idx)}
+          />
+        ))}
+      </div>
+      
+      {currentIndex !== null && (
+        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center">
+          <button 
+            className="absolute top-6 right-6 text-white hover:text-gray-300 p-2 z-[110]"
+            onClick={() => setCurrentIndex(null)}
+          >
+            <X className="w-8 h-8" />
+          </button>
+          
+          <button 
+            className="absolute left-6 text-white hover:text-gray-300 p-2 z-[110]"
+            onClick={() => setCurrentIndex(prev => (prev! > 0 ? prev! - 1 : images.length - 1))}
+          >
+            <ChevronLeft className="w-10 h-10" />
+          </button>
+          
+          <img 
+            src={images[currentIndex]} 
+            className="max-h-[90vh] max-w-[90vw] object-contain relative z-[105]"
+            alt=""
+          />
+          
+          <button 
+            className="absolute right-6 text-white hover:text-gray-300 p-2 z-[110]"
+            onClick={() => setCurrentIndex(prev => (prev! < images.length - 1 ? prev! + 1 : 0))}
+          >
+            <ChevronRight className="w-10 h-10" />
+          </button>
+        </div>
+      )}
+    </>
+  );
+};
+
+const renderMarkdown = (text: string) => {
+  if (!text) return null;
+  return text.split('\n').map((line, i) => {
+    if (line.startsWith('## ')) {
+      return <h2 key={i} className="font-serif text-3xl text-stone-100 mb-6 mt-8">{line.replace('## ', '')}</h2>;
+    } else if (line.startsWith('### ')) {
+      return <h3 key={i} className="font-serif text-2xl text-stone-100 mb-4 mt-6">{line.replace('### ', '')}</h3>;
+    } else if (line.trim() !== '') {
+      return <p key={i} className="text-lg md:text-xl leading-relaxed text-stone-300 font-light mb-8 whitespace-pre-wrap">{line}</p>;
+    }
+    return null;
+  });
+};
+
+const renderParagraphContent = (text: string) => {
+  if (!text) return null;
+
+  if (/<\/?[a-z][\s\S]*>/i.test(text)) {
+    return (
+      <div
+        className="space-y-6 text-lg md:text-xl leading-relaxed text-stone-300 font-light"
+        dangerouslySetInnerHTML={{ __html: text.replace(/\n/g, "<br />") }}
+      />
+    );
+  }
+
+  return text.split('\n').map((line, i) => {
+    if (line.startsWith('## ')) {
+      return <h2 key={i} className="font-serif text-3xl text-stone-100 mb-6 mt-8">{line.replace('## ', '')}</h2>;
+    } else if (line.startsWith('### ')) {
+      return <h3 key={i} className="font-serif text-2xl text-stone-100 mb-4 mt-6">{line.replace('### ', '')}</h3>;
+    } else if (line.trim() !== '') {
+      return <p key={i} className="text-lg md:text-xl leading-relaxed text-stone-300 font-light mb-8 whitespace-pre-wrap">{line}</p>;
+    }
+    return null;
+  });
 };
 
 // Block renderer component
-const BlockRenderer = ({ block }: { block: any }) => {
+const BlockRenderer = ({ block, whatsappNumber }: { block: any; whatsappNumber: string }) => {
   switch (block.type) {
     case "paragraph":
-      return (
-        <p className="text-lg md:text-xl leading-relaxed text-stone-300 font-light mb-8 whitespace-pre-wrap">
-          {block.content}
-        </p>
-      );
+      return <>{renderParagraphContent(block.content)}</>;
     case "heading":
       const HeadingTag = `h${block.level}` as keyof JSX.IntrinsicElements;
       return (
@@ -31,6 +129,12 @@ const BlockRenderer = ({ block }: { block: any }) => {
         }`}>
           {block.content}
         </HeadingTag>
+      );
+    case "title":
+      return (
+        <h2 className="mt-16 font-serif text-[2rem] leading-tight text-white">
+          {block.content}
+        </h2>
       );
     case "image":
       return (
@@ -55,17 +159,25 @@ const BlockRenderer = ({ block }: { block: any }) => {
         </blockquote>
       );
     case "gallery":
-      return (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 my-8">
-          {block.images?.map((img: string, idx: number) => (
-            <img key={idx} src={img} alt="" className="w-full aspect-square object-cover rounded-lg" />
-          ))}
-        </div>
-      );
+      return <LightboxGallery images={block.images} />;
     case "video":
       return (
         <div className="my-8 aspect-video rounded-lg overflow-hidden bg-stone-900">
           <video src={block.url} controls className="w-full h-full" poster={block.poster} />
+        </div>
+      );
+    case "cta":
+      return (
+        <div className="w-full bg-[#1a1a1a] border border-[#4a4a4a] py-16 px-4 my-12 text-center rounded-lg">
+          <h2 className="font-serif text-3xl md:text-4xl text-white mb-8">Vuoi sapere se sono disponibile per la tua data?</h2>
+          <a 
+            href={`https://wa.me/${whatsappNumber}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block bg-white hover:bg-gray-200 text-black px-8 py-4 rounded-full font-medium transition-colors"
+          >
+            Scrivimi su WhatsApp
+          </a>
         </div>
       );
     default:
@@ -78,12 +190,22 @@ export default function BlogPost() {
   const { slug } = router.query;
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
+  const [whatsappNumber, setWhatsappNumber] = useState("393755906426");
 
   useEffect(() => {
     if (slug && typeof slug === "string") {
       loadPost(slug);
     }
   }, [slug]);
+
+  useEffect(() => {
+    const loadWhatsAppNumber = async () => {
+      const number = await getWhatsAppNumber();
+      setWhatsappNumber(number);
+    };
+
+    void loadWhatsAppNumber();
+  }, []);
 
   const loadPost = async (postSlug: string) => {
     try {
@@ -128,27 +250,31 @@ export default function BlogPost() {
   }
 
   const content = typeof post.content === "string" ? JSON.parse(post.content) : post.content;
+  const contentEn = typeof post.content_en === "string" ? JSON.parse(post.content_en) : post.content_en;
+  const hasEnglishVersion = Boolean(post.title_en || contentEn?.blocks?.length);
+  const customToggleLink = hasEnglishVersion ? `/en/journal/${post.slug}` : `/en/journal`;
 
   return (
     <>
       <Head>
         <title>{post.meta_title || post.title} | Federico Quagliuolo</title>
-        <meta name="description" content={post.meta_description || post.excerpt} />
+        <meta name="description" content={post.meta_description || post.excerpt || ""} />
         <link rel="canonical" href={`https://www.frontpagestudio.it/journal/${post.slug}`} />
         <meta property="og:title" content={post.title} />
-        <meta property="og:description" content={post.excerpt} />
+        <meta property="og:description" content={post.excerpt || ""} />
         <meta property="og:image" content={post.cover_image} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={`https://www.frontpagestudio.it/journal/${post.slug}`} />
         <meta property="article:published_time" content={post.published_at || post.created_at} />
         <meta property="article:section" content={categories[post.category]} />
         <link rel="alternate" hrefLang="it" href={`https://www.frontpagestudio.it/journal/${post.slug}`} />
-        <link rel="alternate" hrefLang="en" href={`https://www.frontpagestudio.it/en/blog/${post.slug}`} />
+        {hasEnglishVersion && <link rel="alternate" hrefLang="en" href={`https://www.frontpagestudio.it/en/journal/${post.slug}`} />}
+        <link rel="alternate" hrefLang="x-default" href={`https://www.frontpagestudio.it/journal/${post.slug}`} />
       </Head>
       <SchemaOrg type="article" data={post} />
 
       <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">
-        <Navbar />
+        <Navbar customToggleLink={customToggleLink} />
         
         <article className="pt-20">
           {/* Hero Cover */}
@@ -228,7 +354,7 @@ export default function BlogPost() {
                   transition={{ duration: 0.5, delay: index * 0.05 }}
                   viewport={{ once: true }}
                 >
-                  <BlockRenderer block={block} />
+                  <BlockRenderer block={block} whatsappNumber={whatsappNumber} />
                 </motion.div>
               ))}
             </div>
@@ -271,19 +397,19 @@ export default function BlogPost() {
                 className="bg-gradient-to-r from-amber-900/30 to-stone-900/30 border border-amber-500/20 rounded-2xl p-6 md:p-8 text-center"
               >
                 <h3 className="font-serif text-2xl md:text-3xl mb-3">
-                  Ti è piaciuto questo articolo?
+                  Parliamo di voi
                 </h3>
                 <p className="text-stone-400 mb-6">
-                  Scrivimi su WhatsApp per qualsiasi domanda o per parlare del tuo progetto
+                  Conosciamoci, mandami un messaggio per prenotare una call riservata.
                 </p>
                 <a 
-                  href={`https://wa.me/393755906426?text=Ciao Federico, ho letto il tuo articolo "${post.title}" e vorrei avere più informazioni.`}
+                  href={`https://wa.me/${whatsappNumber}?text=Ciao Federico, ho letto il tuo articolo "${post.title}" e vorrei prenotare una call riservata.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-3 bg-[#25D366] hover:bg-[#128C7E] text-white px-8 py-4 rounded-full transition-all transform hover:scale-105 shadow-lg shadow-[#25D366]/20"
                 >
                   <MessageCircle className="w-5 h-5" />
-                  Scrivimi su WhatsApp
+                  Mandami un messaggio
                 </a>
               </motion.div>
             </div>

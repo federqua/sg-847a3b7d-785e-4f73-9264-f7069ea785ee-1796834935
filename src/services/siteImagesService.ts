@@ -82,6 +82,36 @@ export async function upsertSiteImage(image: {
   return data;
 }
 
+// Insert new site image (for galleries where multiple images share the same key)
+export async function insertSiteImage(image: {
+  key: string;
+  section: string;
+  title: string;
+  image_url: string;
+  description?: string;
+  order_index?: number;
+}): Promise<SiteImage | null> {
+  const { data, error } = await supabase
+    .from("site_images")
+    .insert([{
+      key: image.key,
+      section: image.section,
+      title: image.title,
+      image_url: image.image_url,
+      description: image.description || null,
+      order_index: image.order_index || 0,
+    }])
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Error inserting site image:", error);
+    return null;
+  }
+
+  return data;
+}
+
 // Delete site image
 export async function deleteSiteImage(id: string): Promise<boolean> {
   const { error } = await supabase

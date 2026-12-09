@@ -32,7 +32,8 @@ import {
   Film,
   Database,
   FileImage,
-  Video as VideoIcon
+  Video as VideoIcon,
+  BookOpen
 } from "lucide-react";
 import { getCurrentUser, signOut } from "@/services/authService";
 import { 
@@ -48,6 +49,7 @@ import { getStorageStats, type UploadResult } from "@/services/storageService";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
+import { getAllSettings, updateSettings } from "@/services/siteSettingsService";
 
 type TabValue = "matrimoni" | "party" | "hero" | "immagini" | "video" | "impostazioni";
 
@@ -99,6 +101,8 @@ export default function AdminPage() {
     max: number;
     percentage: number;
   } | null>(null);
+  const [siteSettings, setSiteSettings] = useState<Record<string, string>>({});
+  const [settingsStatus, setSettingsStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Videos
   const [videos, setVideos] = useState<Video[]>([]);
@@ -111,7 +115,7 @@ export default function AdminPage() {
     youtube_url: "",
     thumbnail_url: "",
     published: true,
-    category: "Seaside" as "Seaside" | "Countryside" | "Urban" | "Mountain",
+    category: "Seaside",
     is_featured: false,
     order_index: 0,
   });
@@ -132,14 +136,16 @@ export default function AdminPage() {
   }
 
   async function loadData() {
-    const [projectsData, imagesData, stats, videosData] = await Promise.all([
+    const [projectsData, imagesData, stats, videosData, settingsData] = await Promise.all([
       getAllProjects(),
       getSiteImages(),
       getStorageStats(),
       videoService.getAll(),
+      getAllSettings(),
     ]);
     setProjects(projectsData);
     setVideos(videosData);
+    setSiteSettings(settingsData);
     
     const hero = imagesData.filter(img => img.section === "hero").sort((a, b) => a.order_index - b.order_index);
     const party = imagesData.filter(img => img.section === "party").sort((a, b) => a.order_index - b.order_index);
@@ -425,6 +431,25 @@ export default function AdminPage() {
     loadData();
   }
 
+  async function handleSaveSiteSettings() {
+    setSettingsStatus(null);
+
+    const whatsappNumber = (siteSettings.whatsapp_number || "").replace(/[^\d+]/g, "");
+    const saved = await updateSettings({
+      whatsapp_number: whatsappNumber,
+    });
+
+    if (saved) {
+      setSiteSettings((prev) => ({
+        ...prev,
+        whatsapp_number: whatsappNumber,
+      }));
+      setSettingsStatus({ type: "success", text: "Impostazioni contatto salvate." });
+    } else {
+      setSettingsStatus({ type: "error", text: "Errore durante il salvataggio delle impostazioni." });
+    }
+  }
+
   async function handleDeleteVideo(id: string) {
     if (!confirm("Sei sicuro di voler eliminare questo video?")) return;
     await videoService.delete(id);
@@ -452,9 +477,21 @@ export default function AdminPage() {
             <div className="flex items-center justify-between h-16">
               <h1 className="font-serif text-xl">Federqua Admin</h1>
               <div className="flex items-center gap-4">
-                <Button variant="outline" size="sm" onClick={() => router.push("/admin/blog")}>
+                <Button variant="outline" size="sm" onClick={() => router.push("/admin/journal")}>
                   <Edit3 className="w-4 h-4 mr-2" />
                   Journal (Blog)
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => router.push("/admin/party-upload")}>
+                  <FileImage className="w-4 h-4 mr-2" />
+                  Galleria Event
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => router.push("/admin/album-upload")}>
+                  <BookOpen className="w-4 h-4 mr-2" />
+                  Guida Album
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => router.push("/admin/album-upload-2027")}>
+                  <BookOpen className="w-4 h-4 mr-2" />
+                  Guida Album 2027
                 </Button>
                 <span className="text-sm text-stone-500 hidden sm:block">{user?.email}</span>
                 <Button variant="ghost" size="sm" onClick={handleLogout}>
@@ -555,7 +592,7 @@ export default function AdminPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-serif text-2xl">Party Homepage</h2>
-                  <p className="text-stone-500 text-sm mt-1">Gestisci le immagini della sezione Party ({partyImages.length})</p>
+                  <p className="text-stone-500 text-sm mt-1">Gestisci le immagini della sezione Party in homepage ({partyImages.length})</p>
                 </div>
                 <div className="flex gap-2">
                   {partyImages.length > 1 && (
@@ -564,12 +601,31 @@ export default function AdminPage() {
                       {isReordering ? "Annulla" : "Riordina"}
                     </Button>
                   )}
+                  <Button variant="outline" onClick={() => router.push("/admin/party-upload")}>
+                    <FileImage className="w-4 h-4 mr-2" />
+                    Foto sezioni Event
+                  </Button>
                   <Button onClick={() => setShowPartyUpload(true)}>
                     <Plus className="w-4 h-4 mr-2" />
                     Aggiungi
                   </Button>
                 </div>
               </div>
+
+              <Card className="border-stone-200 bg-stone-50">
+                <CardContent className="flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-stone-900">Qui stai modificando solo le immagini della sezione Party in homepage.</p>
+                    <p className="text-sm text-stone-500">
+                      Le fotografie delle varie sezioni della pagina Eventi — buffet, set fotografico, ingresso, ballo, polaroid e album — si gestiscono nella Galleria Event dedicata.
+                    </p>
+                  </div>
+                  <Button onClick={() => router.push("/admin/party-upload")}>
+                    <FileImage className="w-4 h-4 mr-2" />
+                    Apri Galleria Event
+                  </Button>
+                </CardContent>
+              </Card>
 
               {isReordering && (
                 <Card className="bg-amber-50 border-amber-200">
@@ -842,6 +898,53 @@ export default function AdminPage() {
                   <div>
                     <Label>Email</Label>
                     <Input value={user?.email || ""} disabled />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Impostazioni contatto</CardTitle>
+                  <CardDescription>
+                    Numero WhatsApp globale usato dalle call to action del Journal e dei blocchi contatto.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="whatsapp_number">Numero WhatsApp</Label>
+                    <Input
+                      id="whatsapp_number"
+                      value={siteSettings.whatsapp_number || ""}
+                      onChange={(e) =>
+                        setSiteSettings((prev) => ({
+                          ...prev,
+                          whatsapp_number: e.target.value,
+                        }))
+                      }
+                      placeholder="393755906426"
+                    />
+                    <p className="text-sm text-stone-500">
+                      Inserisci il numero in formato internazionale, senza spazi o simboli non necessari.
+                    </p>
+                  </div>
+
+                  {settingsStatus && (
+                    <div
+                      className={`rounded-lg border px-4 py-3 text-sm ${
+                        settingsStatus.type === "success"
+                          ? "border-green-200 bg-green-50 text-green-700"
+                          : "border-red-200 bg-red-50 text-red-700"
+                      }`}
+                    >
+                      {settingsStatus.text}
+                    </div>
+                  )}
+
+                  <div className="flex justify-end">
+                    <Button onClick={handleSaveSiteSettings}>
+                      <Save className="w-4 h-4 mr-2" />
+                      Salva impostazioni
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

@@ -1,57 +1,41 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
-  const { title, blocks } = req.body;
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-
-  if (!apiKey) {
-    return res.status(500).json({ error: "ANTHROPIC_API_KEY non configurata. Inseriscila in Settings > Environment." });
-  }
-
+  if (req.method !== "POST") return res.status(405).end();
+  const { title, excerpt, blocks } = req.body;
+  
   try {
+    const prompt = `You are a professional translator specializing in wedding photography content for an Italian photographer targeting international couples planning destination weddings in Italy. Translate the following JSON article from Italian to English. Rules: keep a warm, professional, editorial tone; keep Italian geographic proper nouns in Italian (Irpinia, Campania, Costiera Amalfitana, Napoli, Avellino, and all town names); translate everything else naturally; generate an SEO-optimized English slug from the title (lowercase, hyphens only, max 7 words, no articles); generate an English excerpt of max 155 characters. Return ONLY a valid JSON object with no markdown, no backticks, no preamble, with these exact fields: {"title_en": "...", "slug_en": "...", "excerpt_en": "...", "blocks_en": [array of blocks with same structure as input, each block having type and content translated]}.`;
+    
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": apiKey,
+        "x-api-key": process.env.ANTHROPIC_API_KEY || "",
         "anthropic-version": "2023-06-01"
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 4096,
-        system: `Sei un traduttore madrelingua inglese specializzato in wedding photography. 
-Devi tradurre un articolo dall'italiano all'inglese.
-Il testo in input è in formato JSON (titolo + blocchi). 
-Traduci solo i testi dentro i campi "content" dei blocchi di testo, mantenendo inalterati eventuali URL di immagini. 
-Restituisci ESCLUSIVAMENTE un JSON valido con questa struttura: 
-{ "title_en": "...", "blocks_en": [ { "type": "...", "content": "..." } ] }
-Non aggiungere MAI testo fuori dal JSON.`,
+        model: "claude-sonnet-4-6",
+        max_tokens: 4000,
         messages: [
-          {
-            role: "user",
-            content: JSON.stringify({ title, blocks })
-          }
+          { role: "user", content: prompt + "\n\n" + JSON.stringify({title, excerpt, blocks}) }
         ]
       })
     });
-
+    
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Anthropic API Error:", errorText);
-      throw new Error(`Errore API: ${response.status} - ${errorText}`);
+      throw new Error(`Anthropic API Error: ${errorText}`);
     }
-
+    
     const data = await response.json();
-    const content = data.content[0].text;
-    const parsed = JSON.parse(content);
-
+    const textResp = data.content[0].text;
+    
+    const jsonStr = textResp.replace(/```json/g, "").replace(/```/g, "").trim();
+    const parsed = JSON.parse(jsonStr);
+    
     res.status(200).json(parsed);
-  } catch (error: any) {
-    console.error("Errore traduzione AI:", error);
-    res.status(500).json({ error: error.message || "Si è verificato un errore durante la traduzione." });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 }

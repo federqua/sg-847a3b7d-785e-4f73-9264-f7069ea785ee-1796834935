@@ -1,0 +1,86 @@
+import { useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import type { QuoteLang } from "@/services/quoteService";
+import { quoteCopy } from "@/components/quote/quoteCopy";
+
+interface QuoteHeaderProps {
+  lang: QuoteLang;
+  onLangChange: (lang: QuoteLang) => void;
+  audioUrl: string | null;
+  enableMusic: boolean;
+}
+
+function fadeVolume(audio: HTMLAudioElement, target: number, done?: () => void) {
+  const step = () => {
+    const diff = target - audio.volume;
+    if (Math.abs(diff) < 0.02) {
+      audio.volume = target;
+      done?.();
+      return;
+    }
+    audio.volume = Math.max(0, Math.min(1, audio.volume + diff * 0.12));
+    requestAnimationFrame(step);
+  };
+  step();
+}
+
+export function QuoteHeader({ lang, onLangChange, audioUrl, enableMusic }: QuoteHeaderProps) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const t = quoteCopy[lang];
+  const showMusic = enableMusic && Boolean(audioUrl);
+
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) {
+      fadeVolume(audio, 0, () => audio.pause());
+      setPlaying(false);
+      return;
+    }
+    audio.volume = 0;
+    try {
+      await audio.play();
+      fadeVolume(audio, 0.6);
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
+  };
+
+  return (
+    <header className="fixed top-0 inset-x-0 z-50 bg-[#0a0a0a]/70 backdrop-blur-md border-b border-white/5">
+      <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+        <span className="font-serif text-sm sm:text-base tracking-[0.3em] uppercase text-white">
+          Frontpage Studio
+        </span>
+        <div className="flex items-center gap-3">
+          {showMusic && (
+            <button
+              onClick={toggleMusic}
+              aria-label={playing ? t.musicOff : t.musicOn}
+              className="flex items-center gap-2 h-9 px-3 rounded-full border border-white/15 text-xs uppercase tracking-[0.2em] text-stone-300 hover:border-amber-500/60 hover:text-amber-400 transition-colors"
+            >
+              {playing ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <span className="hidden sm:inline">{playing ? t.musicOn : t.musicOff}</span>
+            </button>
+          )}
+          <div className="flex h-9 rounded-full border border-white/15 p-0.5">
+            {(["it", "en"] as QuoteLang[]).map((l) => (
+              <button
+                key={l}
+                onClick={() => onLangChange(l)}
+                className={`px-3 rounded-full text-xs uppercase tracking-[0.2em] transition-colors ${
+                  lang === l ? "bg-amber-500 text-black" : "text-stone-400 hover:text-white"
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <audio ref={audioRef} src={audioUrl ?? undefined} loop preload="none" className="hidden" />
+    </header>
+  );
+}

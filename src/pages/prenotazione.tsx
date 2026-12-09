@@ -190,7 +190,7 @@ export default function BookingPage() {
                   
                   <div className="space-y-2">
                     <Label htmlFor="totalPrice" className={cn(errors.totalPrice && "text-red-500")}>Totale Preventivo Concordato (€) *</Label>
-                    <Input id="totalPrice" name="totalPrice" placeholder="Es: 2500" className={cn("bg-stone-50 max-w-xs", errors.totalPrice && "border-red-500 focus-visible:ring-red-500")} />
+                    <Input id="totalPrice" name="totalPrice" placeholder="Es: 3800" className={cn("bg-stone-50 max-w-xs", errors.totalPrice && "border-red-500 focus-visible:ring-red-500")} />
                   </div>
                 </section>
 

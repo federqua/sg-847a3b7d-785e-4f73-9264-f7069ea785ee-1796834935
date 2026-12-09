@@ -7,9 +7,10 @@ import { useLocale } from "@/hooks/useLocale";
 
 interface NavbarProps {
   variant?: "transparent" | "solid";
+  customToggleLink?: string;
 }
 
-export function Navbar({ variant = "solid" }: NavbarProps) {
+export function Navbar({ variant = "solid", customToggleLink }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const router = useRouter();
@@ -78,7 +79,7 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
             </nav>
 
             <Link
-              href={getToggleLink()}
+              href={customToggleLink || getToggleLink()}
               className={cn(
                 "text-xs tracking-widest uppercase font-medium border px-2 py-1 transition-all duration-300 hover:bg-white/10",
                 isDarkText ? "border-stone-300 text-stone-800" : "border-white/30 text-white"
@@ -90,7 +91,7 @@ export function Navbar({ variant = "solid" }: NavbarProps) {
 
           <div className="md:hidden z-50 flex items-center gap-4">
             <Link
-              href={getToggleLink()}
+              href={customToggleLink || getToggleLink()}
               className={cn(
                 "text-xs tracking-widest uppercase font-bold",
                 isDarkText ? "text-stone-900" : "text-white"

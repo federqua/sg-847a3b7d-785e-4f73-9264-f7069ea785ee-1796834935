@@ -44,6 +44,12 @@ export async function getSetting(key: string): Promise<string> {
   return data?.value || "";
 }
 
+export async function getWhatsAppNumber(): Promise<string> {
+  const value = await getSetting("whatsapp_number");
+  const sanitized = value.replace(/\D/g, "");
+  return sanitized || "393755906426";
+}
+
 // Update setting
 export async function updateSetting(key: string, value: string): Promise<boolean> {
   const { error } = await supabase

@@ -377,7 +377,7 @@ export default function PartyUpload() {
   return (
     <>
       <Head>
-        <title>Party Upload | Admin</title>
+        <title>Galleria Event | Admin</title>
       </Head>
 
       <div className="min-h-screen bg-[#0a0a0a] text-white font-sans">
@@ -386,13 +386,13 @@ export default function PartyUpload() {
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Button variant="ghost" size="icon" asChild>
-                <Link href="/party">
+                <Link href="/admin">
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
               </Button>
               <div>
-                <h1 className="text-xl font-semibold">Party Upload</h1>
-                <p className="text-sm text-white/50">Gestione portfolio party</p>
+                <h1 className="text-xl font-semibold">Galleria Event</h1>
+                <p className="text-sm text-white/50">Gestione delle foto per le sezioni della pagina Eventi</p>
               </div>
             </div>
             <div className="text-sm text-white/50 bg-white/5 px-3 py-1 rounded-full border border-white/10">
@@ -430,6 +430,9 @@ export default function PartyUpload() {
                     <Upload className="w-5 h-5 text-amber-400" />
                     Carica Nuove
                   </h2>
+                  <p className="mb-6 text-sm leading-relaxed text-white/55">
+                    Qui aggiorni le fotografie usate nelle sezioni interne della pagina Eventi. Le immagini della homepage Party si gestiscono invece dal pannello admin principale.
+                  </p>
 
                   {/* Category Selection */}
                   <div className="mb-6">

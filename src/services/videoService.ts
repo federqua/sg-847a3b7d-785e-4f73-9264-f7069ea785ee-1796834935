@@ -5,12 +5,11 @@ export interface Video {
   youtube_url: string;
   youtube_id: string;
   title: string;
-  description?: string;
-  category: "Seaside" | "Countryside" | "Urban" | "Mountain";
+  description?: string | null;
+  category: string;
   is_featured: boolean;
   order_index: number;
-  duration?: string;
-  thumbnail_url?: string;
+  thumbnail_url?: string | null;
   published: boolean;
   created_at: string;
   updated_at: string;

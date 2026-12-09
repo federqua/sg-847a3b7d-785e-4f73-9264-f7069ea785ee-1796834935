@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -21,6 +21,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { getSiteImages, type SiteImage } from "@/services/siteImagesService";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 30 },
@@ -109,11 +110,35 @@ export default function GuidaAlbum() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImages, setCurrentImages] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [albumImages, setAlbumImages] = useState<SiteImage[]>([]);
+
+  useEffect(() => {
+    async function loadImages() {
+      try {
+        const data = await getSiteImages();
+        const sortedAlbumImages = data
+          .filter(img => img.section === "album_portfolio")
+          .sort((a, b) => a.order_index - b.order_index);
+        setAlbumImages(sortedAlbumImages);
+      } catch (error) {
+        console.error("Error loading album images:", error);
+      }
+    }
+    loadImages();
+  }, []);
 
   const openLightbox = (images: string[], index: number = 0) => {
     setCurrentImages(images);
     setCurrentIndex(index);
     setLightboxOpen(true);
+  };
+
+  const getDynamicImages = (typeId: string, defaultImages: string[]) => {
+    const dbImages = albumImages.filter(img => img.key === `album_${typeId}`);
+    if (dbImages.length > 0) {
+      return dbImages.map(img => img.image_url);
+    }
+    return defaultImages;
   };
 
   return (
@@ -250,7 +275,9 @@ export default function GuidaAlbum() {
               </div>
               
               <div className="space-y-8">
-                {coverTypes.map((cover) => (
+                {coverTypes.map((cover) => {
+                  const displayImages = getDynamicImages(cover.id, cover.images);
+                  return (
                   <div key={cover.id} className="bg-stone-900/20 border border-stone-800 rounded-2xl overflow-hidden">
                     <div className="grid lg:grid-cols-2 gap-0">
                       <div className="p-8 lg:p-10 flex flex-col justify-center">
@@ -259,13 +286,13 @@ export default function GuidaAlbum() {
                         <p className="text-stone-500 italic">{cover.ideal}</p>
                       </div>
                       <div className="bg-[#0a0a0a] p-6">
-                        <div className={`grid gap-3 ${cover.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                          {cover.images.map((img, idx) => (
+                        <div className={`grid gap-3 ${displayImages.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                          {displayImages.map((img, idx) => (
                             <motion.div
                               key={idx}
                               whileHover={{ scale: 1.02 }}
                               className="aspect-square rounded-lg overflow-hidden cursor-pointer relative group"
-                              onClick={() => openLightbox(cover.images, idx)}
+                              onClick={() => openLightbox(displayImages, idx)}
                             >
                               <img 
                                 src={img} 
@@ -282,14 +309,15 @@ export default function GuidaAlbum() {
                               src={cover.video} 
                               controls 
                               className="w-full"
-                              poster={cover.images[0]}
+                              poster={displayImages[0]}
                             />
                           </div>
                         )}
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </motion.div>
 

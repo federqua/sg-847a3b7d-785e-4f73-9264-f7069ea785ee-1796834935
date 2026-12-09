@@ -1,0 +1,4 @@
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS excerpt TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS lang TEXT DEFAULT 'it';
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS linked_article_id UUID REFERENCES posts(id);
+NOTIFY pgrst, 'reload schema';

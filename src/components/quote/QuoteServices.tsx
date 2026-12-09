@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
+import type { QuoteLang, QuoteServiceItem } from "@/services/quoteService";
+import { formatEuro, quoteCopy } from "@/components/quote/quoteCopy";
+
+function useAnimatedNumber(value: number): number {
+  const [display, setDisplay] = useState(value);
+  const current = useRef(value);
+  useEffect(() => {
+    const from = current.current;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / 700, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const v = from + (value - from) * eased;
+      current.current = v;
+      setDisplay(v);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return display;
+}
+
+interface QuoteServicesProps {
+  lang: QuoteLang;
+  services: QuoteServiceItem[];
+  selected: string[];
+  total: number;
+  editable: boolean;
+  onToggle: (id: string) => void;
+}
+
+export function QuoteServices({ lang, services, selected, total, editable, onToggle }: QuoteServicesProps) {
+  const t = quoteCopy[lang];
+  const animated = useAnimatedNumber(total);
+  const visible = services.filter((s) => s.optional || s.included);
+
+  return (
+    <section className="max-w-3xl mx-auto px-5 py-24 sm:py-32">
+      <h2 className="font-serif text-3xl sm:text-5xl text-white mb-4">{t.proposalTitle}</h2>
+      {editable && <p className="text-stone-400 text-sm mb-12">{t.customizeHint}</p>}
+      <ul className="divide-y divide-white/10 border-y border-white/10 mt-10">
+        {visible.map((s) => {
+          const active = s.optional ? selected.includes(s.id) : true;
+          const canToggle = editable && s.optional;
+          const name = lang === "en" && s.name_en ? s.name_en : s.name_it;
+          const desc = lang === "en" ? s.description_en || s.description_it : s.description_it;
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                disabled={!canToggle}
+                onClick={() => onToggle(s.id)}
+                className={`w-full flex items-start gap-4 py-6 text-left transition-opacity duration-500 ${
+                  active ? "opacity-100" : "opacity-40"
+                } ${canToggle ? "cursor-pointer" : "cursor-default"}`}
+              >
+                <span
+                  className={`mt-1 h-5 w-5 shrink-0 rounded-full border flex items-center justify-center transition-all duration-300 ${
+                    active ? "bg-amber-500 border-amber-500 scale-100" : "border-white/30 scale-90"
+                  }`}
+                >
+                  {active && <Check className="w-3 h-3 text-black" strokeWidth={3} />}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-white text-base sm:text-lg">{name}</span>
+                  {desc && <span className="block text-stone-400 text-sm mt-1 leading-relaxed">{desc}</span>}
+                  {canToggle && (
+                    <span className="block text-[10px] uppercase tracking-[0.3em] text-amber-500/80 mt-2">{t.optional}</span>
+                  )}
+                </span>
+                <span className="text-stone-300 tabular-nums text-sm sm:text-base whitespace-nowrap">
+                  {formatEuro(Number(s.price), lang)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex items-baseline justify-between pt-10">
+        <span className="text-xs uppercase tracking-[0.3em] text-stone-400">{t.total}</span>
+        <span className="font-serif text-4xl sm:text-6xl text-white tabular-nums">{formatEuro(Math.round(animated), lang)}</span>
+      </div>
+    </section>
+  );
+}
