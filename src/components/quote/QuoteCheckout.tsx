@@ -23,10 +23,10 @@ function CopyRow({ label, value, t }: { label: string; value: string; t: { copy:
   return (
     <div className="flex items-center justify-between gap-3 py-3 border-b border-white/10">
       <div className="min-w-0">
-        <div className="text-[10px] uppercase tracking-[0.3em] text-stone-500">{label}</div>
+        <div className="text-[10px] uppercase tracking-[0.3em] text-[#c7d9ea]/60">{label}</div>
         <div className="text-white text-sm break-all mt-1">{value}</div>
       </div>
-      <button onClick={copy} className="shrink-0 flex items-center gap-1.5 text-xs text-stone-300 hover:text-amber-400 transition-colors">
+      <button onClick={copy} className="shrink-0 flex items-center gap-1.5 text-xs text-[#dbe8f3] hover:text-[#9fc3e3] transition-colors">
         {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
         {copied ? t.copied : t.copy}
       </button>
@@ -46,7 +46,7 @@ export function QuoteCheckout({ quote, lang, total, expired, onExpire }: QuoteCh
     return (
       <section className="max-w-2xl mx-auto px-5 py-28 text-center">
         <h2 className="font-serif text-3xl sm:text-5xl text-white mb-6">{t.confirmedTitle}</h2>
-        <p className="text-stone-400 leading-relaxed">{t.confirmedBody}</p>
+        <p className="text-[#c7d9ea]/80 leading-relaxed">{t.confirmedBody}</p>
       </section>
     );
   }
@@ -55,7 +55,7 @@ export function QuoteCheckout({ quote, lang, total, expired, onExpire }: QuoteCh
     return (
       <section className="max-w-2xl mx-auto px-5 py-28 text-center">
         <h2 className="font-serif text-3xl sm:text-4xl text-white mb-6">{t.expiredTitle}</h2>
-        <p className="text-stone-400 leading-relaxed">{t.expiredBody}</p>
+        <p className="text-[#c7d9ea]/80 leading-relaxed">{t.expiredBody}</p>
       </section>
     );
   }
@@ -69,9 +69,9 @@ export function QuoteCheckout({ quote, lang, total, expired, onExpire }: QuoteCh
     <section className="max-w-2xl mx-auto px-5 py-24 sm:py-32 space-y-20">
       {quote.enable_deposit && (
         <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.3em] text-stone-400 mb-4">{t.depositTitle}</p>
-          <div className="font-serif text-5xl sm:text-7xl text-amber-500 tabular-nums">{formatEuro(deposit, lang)}</div>
-          <p className="text-stone-500 text-sm mt-4 tabular-nums">
+          <p className="text-xs uppercase tracking-[0.3em] text-[#c7d9ea]/80 mb-4">{t.depositTitle}</p>
+          <div className="font-serif text-5xl sm:text-7xl text-[#9fc3e3] tabular-nums">{formatEuro(deposit, lang)}</div>
+          <p className="text-[#c7d9ea]/60 text-sm mt-4 tabular-nums">
             {t.balance}: {formatEuro(Math.max(0, total - deposit), lang)}
           </p>
         </div>
@@ -83,7 +83,7 @@ export function QuoteCheckout({ quote, lang, total, expired, onExpire }: QuoteCh
         <h3 className="font-serif text-2xl sm:text-3xl text-white mb-8 text-center">{t.checkoutTitle}</h3>
         {quote.iban && (
           <div className="mb-8">
-            <p className="text-xs uppercase tracking-[0.3em] text-amber-500/80 mb-2">{t.bankTransfer}</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-[#9fc3e3] mb-2">{t.bankTransfer}</p>
             <CopyRow label="IBAN" value={quote.iban} t={t} />
             {quote.iban_holder && <CopyRow label={t.holder} value={quote.iban_holder} t={t} />}
             <CopyRow label={t.reason} value={reason} t={t} />
@@ -96,7 +96,7 @@ export function QuoteCheckout({ quote, lang, total, expired, onExpire }: QuoteCh
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => handleNotify("paypal")}
-              className="h-14 flex items-center justify-center bg-amber-500 text-black text-sm uppercase tracking-[0.2em] hover:bg-amber-400 active:scale-[0.99] transition-all"
+              className="h-14 flex items-center justify-center bg-[#9fc3e3] text-[#0c1e3a] text-sm uppercase tracking-[0.2em] hover:bg-[#b4d2ec] active:scale-[0.99] transition-all"
             >
               {t.paypal}
             </a>
@@ -107,18 +107,18 @@ export function QuoteCheckout({ quote, lang, total, expired, onExpire }: QuoteCh
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => handleNotify("klarna")}
-              className="h-14 flex items-center justify-center border border-white/20 text-white text-sm uppercase tracking-[0.2em] hover:border-amber-500 hover:text-amber-400 transition-colors"
+              className="h-14 flex items-center justify-center border border-white/20 text-white text-sm uppercase tracking-[0.2em] hover:border-[#9fc3e3] hover:text-[#9fc3e3] transition-colors"
             >
               {t.klarna}
             </a>
           )}
           {quote.iban && (
             notified ? (
-              <p className="text-center text-stone-400 text-sm py-4">{t.notified}</p>
+              <p className="text-center text-[#c7d9ea]/80 text-sm py-4">{t.notified}</p>
             ) : (
               <button
                 onClick={() => handleNotify("bonifico")}
-                className="h-14 border border-white/10 text-stone-300 text-sm uppercase tracking-[0.2em] hover:border-white/30 hover:text-white transition-colors"
+                className="h-14 border border-white/10 text-[#dbe8f3] text-sm uppercase tracking-[0.2em] hover:border-white/30 hover:text-white transition-colors"
               >
                 {t.notify}
               </button>

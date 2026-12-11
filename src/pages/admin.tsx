@@ -33,7 +33,8 @@ import {
   Database,
   FileImage,
   Video as VideoIcon,
-  BookOpen
+  BookOpen,
+  FileText
 } from "lucide-react";
 import { getCurrentUser, signOut } from "@/services/authService";
 import { 
@@ -477,6 +478,10 @@ export default function AdminPage() {
             <div className="flex items-center justify-between h-16">
               <h1 className="font-serif text-xl">Federqua Admin</h1>
               <div className="flex items-center gap-4">
+                <Button variant="outline" size="sm" onClick={() => router.push("/admin/preventivi")}>
+                  <FileText className="w-4 h-4 mr-2" />
+                  Preventivi
+                </Button>
                 <Button variant="outline" size="sm" onClick={() => router.push("/admin/journal")}>
                   <Edit3 className="w-4 h-4 mr-2" />
                   Journal (Blog)

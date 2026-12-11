@@ -33,12 +33,12 @@ export function QuoteCountdown({ expiresAt, t, onExpire }: QuoteCountdownProps) 
 
   return (
     <div className="text-center">
-      <p className="text-xs uppercase tracking-[0.3em] text-stone-400 mb-6">{t.countdownTitle}</p>
+      <p className="text-xs uppercase tracking-[0.3em] text-[#c7d9ea]/80 mb-6">{t.countdownTitle}</p>
       <div className="flex justify-center gap-4 sm:gap-8">
         {units.map((u) => (
           <div key={u.l} className="min-w-[56px]">
             <div className="font-serif text-4xl sm:text-5xl text-white tabular-nums">{String(u.v).padStart(2, "0")}</div>
-            <div className="text-[10px] uppercase tracking-[0.3em] text-amber-500/80 mt-2">{u.l}</div>
+            <div className="text-[10px] uppercase tracking-[0.3em] text-[#9fc3e3] mt-2">{u.l}</div>
           </div>
         ))}
       </div>

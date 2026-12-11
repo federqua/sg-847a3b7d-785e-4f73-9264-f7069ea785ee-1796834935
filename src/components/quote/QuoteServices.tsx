@@ -40,9 +40,10 @@ export function QuoteServices({ lang, services, selected, total, editable, onTog
 
   return (
     <section className="max-w-3xl mx-auto px-5 py-24 sm:py-32">
-      <h2 className="font-serif text-3xl sm:text-5xl text-white mb-4">{t.proposalTitle}</h2>
-      {editable && <p className="text-stone-400 text-sm mb-12">{t.customizeHint}</p>}
-      <ul className="divide-y divide-white/10 border-y border-white/10 mt-10">
+      <h2 className="font-serif text-3xl sm:text-5xl text-[#0c1e3a] mb-4">{t.proposalTitle}</h2>
+      <p className="text-[#0c1e3a]/60 text-sm sm:text-base leading-relaxed max-w-xl">{t.proposalIntro}</p>
+      {editable && <p className="text-[#2f5d8a] text-sm mt-3">{t.customizeHint}</p>}
+      <ul className="divide-y divide-[#0c1e3a]/10 border-y border-[#0c1e3a]/10 mt-10">
         {visible.map((s) => {
           const active = s.optional ? selected.includes(s.id) : true;
           const canToggle = editable && s.optional;
@@ -60,29 +61,33 @@ export function QuoteServices({ lang, services, selected, total, editable, onTog
               >
                 <span
                   className={`mt-1 h-5 w-5 shrink-0 rounded-full border flex items-center justify-center transition-all duration-300 ${
-                    active ? "bg-amber-500 border-amber-500 scale-100" : "border-white/30 scale-90"
+                    active ? "bg-[#0c1e3a] border-[#0c1e3a] scale-100" : "border-[#0c1e3a]/30 scale-90"
                   }`}
                 >
-                  {active && <Check className="w-3 h-3 text-black" strokeWidth={3} />}
+                  {active && <Check className="w-3 h-3 text-[#eef4fa]" strokeWidth={3} />}
                 </span>
                 <span className="flex-1 min-w-0">
-                  <span className="block text-white text-base sm:text-lg">{name}</span>
-                  {desc && <span className="block text-stone-400 text-sm mt-1 leading-relaxed">{desc}</span>}
+                  <span className="block text-[#0c1e3a] text-base sm:text-lg font-serif">{name}</span>
+                  {desc && <span className="block text-[#0c1e3a]/60 text-sm mt-1 leading-relaxed">{desc}</span>}
                   {canToggle && (
-                    <span className="block text-[10px] uppercase tracking-[0.3em] text-amber-500/80 mt-2">{t.optional}</span>
+                    <span className="block text-[10px] uppercase tracking-[0.3em] text-[#2f5d8a] mt-2">{t.optional}</span>
                   )}
                 </span>
-                <span className="text-stone-300 tabular-nums text-sm sm:text-base whitespace-nowrap">
-                  {formatEuro(Number(s.price), lang)}
-                </span>
+                {s.optional ? (
+                  <span className="text-[#0c1e3a]/80 tabular-nums text-sm sm:text-base whitespace-nowrap">
+                    + {formatEuro(Number(s.price), lang)}
+                  </span>
+                ) : (
+                  <span className="text-[10px] uppercase tracking-[0.3em] text-[#2f5d8a] whitespace-nowrap mt-1.5">{t.included}</span>
+                )}
               </button>
             </li>
           );
         })}
       </ul>
       <div className="flex items-baseline justify-between pt-10">
-        <span className="text-xs uppercase tracking-[0.3em] text-stone-400">{t.total}</span>
-        <span className="font-serif text-4xl sm:text-6xl text-white tabular-nums">{formatEuro(Math.round(animated), lang)}</span>
+        <span className="text-xs uppercase tracking-[0.3em] text-[#0c1e3a]/60">{t.total}</span>
+        <span className="font-serif text-4xl sm:text-6xl text-[#0c1e3a] tabular-nums">{formatEuro(Math.round(animated), lang)}</span>
       </div>
     </section>
   );
