@@ -47,8 +47,9 @@ export function QuoteReviews({ t, logos }: QuoteReviewsProps) {
             <p className="text-black/75 text-base sm:text-lg leading-[1.9] tracking-[0.01em]">
               “{current.quote}”
             </p>
-            <footer className="text-[11px] uppercase tracking-[0.32em] text-black/55">
-              — {current.author}
+            <footer className="space-y-2">
+              <div className="text-sm tracking-[0.15em]" aria-label="5 stelle su 5">⭐⭐⭐⭐⭐</div>
+              <div className="text-[11px] uppercase tracking-[0.32em] text-black/55">— {current.author}</div>
             </footer>
           </motion.blockquote>
         </AnimatePresence>

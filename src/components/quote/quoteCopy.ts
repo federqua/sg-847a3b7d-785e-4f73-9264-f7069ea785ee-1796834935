@@ -25,7 +25,7 @@ const it = {
   optional: "Facoltativo",
   total: "Investimento",
   reviewsEyebrow: "Testimonianze",
-  reviewsTitle: "Dicono di me",
+  reviewsTitle: "Raccomandato da oltre 300 sposi in tutta Europa",
   reviews: [
     {
       quote:
@@ -103,7 +103,7 @@ const en: QuoteCopy = {
   optional: "Optional",
   total: "Investment",
   reviewsEyebrow: "Testimonials",
-  reviewsTitle: "Kind words",
+  reviewsTitle: "Recommended by over 300 couples across Europe",
   reviews: [
     {
       quote:
