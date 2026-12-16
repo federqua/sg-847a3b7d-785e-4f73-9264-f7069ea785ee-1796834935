@@ -5,6 +5,7 @@ import { Cormorant_Garamond } from "next/font/google";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { QuoteSplash } from "@/components/quote/QuoteSplash";
 import { QuoteHeader } from "@/components/quote/QuoteHeader";
+import { QuoteAudioPlayer } from "@/components/quote/QuoteAudioPlayer";
 import { QuoteCompactCarousel, QuoteImagineGallery } from "@/components/quote/QuoteGalleries";
 import { QuoteServices } from "@/components/quote/QuoteServices";
 import { QuoteReviews } from "@/components/quote/QuoteReviews";
@@ -185,7 +186,9 @@ export default function QuotePage() {
       <div className={`${cormorant.variable} quote-editorial min-h-screen bg-white text-black`}>
         <QuoteSplash logos={logos} title={t.diary} />
 
-        <QuoteHeader lang={lang} onLangChange={setLang} audioUrl={quote.audio_url} enableMusic={quote.enable_music} />
+        <QuoteHeader lang={lang} onLangChange={setLang} />
+
+        <QuoteAudioPlayer lang={lang} audioUrl={quote.audio_url} enableMusic={quote.enable_music} />
 
         <HeroSection
           hero={hero}

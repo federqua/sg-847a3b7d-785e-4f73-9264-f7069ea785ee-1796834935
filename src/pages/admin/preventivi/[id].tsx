@@ -2,22 +2,27 @@ import { useCallback, useEffect, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { ArrowLeft, Copy, ExternalLink, MessageCircle, RotateCcw, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, ExternalLink, MessageCircle, Music, RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { getCurrentUser } from "@/services/authService";
 import { QuoteQuickServices } from "@/components/admin/QuoteQuickServices";
 import { QuoteTeamBudget } from "@/components/admin/QuoteTeamBudget";
 import { whatsappUrl } from "@/lib/quoteReminder";
 import {
+  addAudio,
   deleteQuote,
   effectiveStatus,
   getQuote,
+  getSettings,
+  listAudio,
   sendConfirmationEmails,
   setDealStatus,
   syncQuickServices,
   updateClient,
   updateQuote,
+  uploadQuoteMedia,
   type AddonDraft,
+  type AudioTrack,
   type QuoteClient,
   type QuoteStatus,
   type QuoteWithRelations,
@@ -40,6 +45,9 @@ export default function QuoteEditor() {
   const id = typeof router.query.id === "string" ? router.query.id : "";
   const [quote, setQuote] = useState<QuoteWithRelations | null>(null);
   const [client, setClient] = useState<QuoteClient | null>(null);
+  const [tracks, setTracks] = useState<AudioTrack[]>([]);
+  const [defaultTrackId, setDefaultTrackId] = useState<string | null>(null);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
   const [presetKeys, setPresetKeys] = useState<string[]>([]);
   const [addons, setAddons] = useState<AddonDraft[]>([]);
   const [saving, setSaving] = useState(false);
@@ -50,9 +58,11 @@ export default function QuoteEditor() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    const q = await getQuote(id);
+    const [q, audioList, settings] = await Promise.all([getQuote(id), listAudio(), getSettings()]);
     setQuote(q);
     setClient(q?.client ?? null);
+    setTracks(audioList);
+    setDefaultTrackId(settings?.default_audio_track_id ?? null);
     const services = q?.services ?? [];
     setPresetKeys(services.filter((s) => s.preset_key).map((s) => s.preset_key as string));
     setAddons(
@@ -93,6 +103,34 @@ export default function QuoteEditor() {
   const status = effectiveStatus(quote, client);
   const link = typeof window !== "undefined" ? window.location.origin + "/preventivo/" + quote.slug : "/preventivo/" + quote.slug;
 
+  const handleToggle = (key: "enable_music" | "enable_letter" | "enable_deposit" | "enable_customization", v: boolean) => {
+    if (key === "enable_music" && v && !quote.audio_track_id) {
+      const fallback = defaultTrackId ?? tracks[0]?.id ?? null;
+      q({ enable_music: true, audio_track_id: fallback });
+      return;
+    }
+    q({ [key]: v });
+  };
+
+  const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAudio(true);
+    setSaveError(null);
+    const res = await uploadQuoteMedia(file, "quotes/audio");
+    if (res.url) {
+      const created = await addAudio(file.name.replace(/\.[^.]+$/, ""), res.url);
+      const refreshed = await listAudio();
+      setTracks(refreshed);
+      const pickedId = created?.id ?? refreshed[0]?.id ?? null;
+      if (pickedId) q({ audio_track_id: pickedId, enable_music: true });
+    } else {
+      setSaveError(res.error ?? "Caricamento traccia audio non riuscito.");
+    }
+    setUploadingAudio(false);
+    e.target.value = "";
+  };
+
   const save = async () => {
     setSaving(true);
     setSaveError(null);
@@ -102,6 +140,7 @@ export default function QuoteEditor() {
       updateQuote(quote.id, {
         letter: quote.letter,
         enable_music: quote.enable_music,
+        audio_track_id: quote.audio_track_id,
         enable_letter: quote.enable_letter,
         enable_deposit: quote.enable_deposit,
         enable_customization: quote.enable_customization,
@@ -164,6 +203,8 @@ export default function QuoteEditor() {
   ];
 
   const total = Number(quote.package_price || 0);
+  const effectiveTrackId = quote.audio_track_id ?? defaultTrackId ?? null;
+  const activeTrack = tracks.find((tr) => tr.id === effectiveTrackId) ?? null;
 
   return (
     <>
@@ -227,10 +268,63 @@ export default function QuoteEditor() {
               {toggles.map((t) => (
                 <div key={t.key} className="bg-[#0a0a0a] p-4 flex items-center justify-between">
                   <span className="text-sm" id={"tg-" + t.key}>{t.label}</span>
-                  <Switch aria-labelledby={"tg-" + t.key} checked={quote[t.key]} onCheckedChange={(v) => q({ [t.key]: v })} />
+                  <Switch aria-labelledby={"tg-" + t.key} checked={quote[t.key]} onCheckedChange={(v) => handleToggle(t.key, v)} />
                 </div>
               ))}
             </div>
+
+            {quote.enable_music && (
+              <div className="border border-white/10 p-5 space-y-4 bg-white/[0.02]">
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="flex-1 min-w-[240px]">
+                    <Field label="Traccia musicale di sottofondo">
+                      <select
+                        className={input}
+                        value={quote.audio_track_id ?? ""}
+                        onChange={(e) => q({ audio_track_id: e.target.value || null })}
+                      >
+                        <option value="">
+                          {defaultTrackId
+                            ? `Traccia predefinita (${tracks.find((tr) => tr.id === defaultTrackId)?.title ?? "Media"})`
+                            : tracks.length === 0
+                            ? "Nessuna traccia in libreria — caricane una qui a fianco"
+                            : "Seleziona una traccia..."}
+                        </option>
+                        {tracks.map((tr) => (
+                          <option key={tr.id} value={tr.id}>
+                            {tr.title}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  </div>
+
+                  <label className="inline-flex h-11 px-4 border border-white/15 text-xs items-center gap-2 cursor-pointer hover:border-amber-500/60">
+                    <Upload className="w-4 h-4" /> {uploadingAudio ? "Caricamento..." : "Carica nuova traccia (.m4a / .mp3)"}
+                    <input
+                      type="file"
+                      accept="audio/*,.m4a,.aac,.mp3"
+                      className="hidden"
+                      onChange={handleAudioUpload}
+                      disabled={uploadingAudio}
+                    />
+                  </label>
+                </div>
+
+                {activeTrack && (
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Music className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span className="text-xs text-stone-300 truncate">{activeTrack.title}</span>
+                    <audio key={activeTrack.url} src={activeTrack.url} controls preload="none" className="h-8 ml-auto max-w-full" />
+                  </div>
+                )}
+
+                <p className="text-xs text-stone-500">
+                  La traccia partirà in sottofondo nel preventivo pubblico, con pulsante volume/mute in basso per la coppia.
+                </p>
+              </div>
+            )}
+
             {quote.enable_letter && (
               <Field label="Lettera per la coppia"><textarea className={area} value={quote.letter ?? ""} onChange={(e) => q({ letter: e.target.value })} /></Field>
             )}

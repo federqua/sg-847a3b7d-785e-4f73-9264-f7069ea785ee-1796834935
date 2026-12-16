@@ -355,9 +355,13 @@ export async function listAudio(): Promise<AudioTrack[]> {
   return (data ?? []) as AudioTrack[];
 }
 
-export async function addAudio(title: string, url: string): Promise<void> {
-  const { error } = await db.from("quote_audio_tracks").insert({ title, url });
-  if (error) console.error("addAudio", error);
+export async function addAudio(title: string, url: string): Promise<AudioTrack | null> {
+  const { data, error } = await db.from("quote_audio_tracks").insert({ title, url }).select().single();
+  if (error) {
+    console.error("addAudio", error);
+    return null;
+  }
+  return (data as AudioTrack) ?? null;
 }
 
 export async function deleteAudio(id: string): Promise<void> {
