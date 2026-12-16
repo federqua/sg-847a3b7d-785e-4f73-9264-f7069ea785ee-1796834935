@@ -20,20 +20,20 @@ export const QUOTE_PRESETS: QuotePreset[] = [
   {
     key: "videomaking",
     name_it: "Videomaking",
-    name_en: "Wedding film",
+    name_en: "Videomaking",
     description_it:
-      "Un film emozionale del vostro matrimonio, girato con sensibilità cinematografica: immagini, suoni e parole che resteranno vivi nel tempo.",
+      "Un film del vostro matrimonio, girato da professionisti della wedding cinematography. Riceverete un film e una versione short.",
     description_en:
-      "An emotional film of your wedding, shot with a cinematic sensibility: images, sounds and words that will stay alive over time.",
+      "A film of your wedding, shot by wedding cinematography professionals. You will receive a full film and a short version.",
   },
   {
     key: "album",
     name_it: "Album",
     name_en: "Album",
     description_it:
-      "Un album fine art, cucito a mano, con una selezione editoriale delle immagini più belle: la vostra storia, da sfogliare per sempre.",
+      "Album fine art, rilegato a mano, con una selezione di almeno 80 fotografie da voi indicate e copertina di materiali pregiati.",
     description_en:
-      "A hand-bound fine art album with an editorial selection of your finest images: your story, to be turned page by page, forever.",
+      "Hand-bound fine art album featuring a selection of at least 80 photographs chosen by you and a cover crafted from fine materials.",
   },
   {
     key: "album_genitori",
@@ -49,9 +49,9 @@ export const QUOTE_PRESETS: QuotePreset[] = [
     name_it: "Stampe",
     name_en: "Fine art prints",
     description_it:
-      "Stampe fine art su carta d'archivio, scelte insieme, pronte da incorniciare e da vivere ogni giorno nella vostra casa.",
+      "Prodotte su carta d’archivio e consegnate alla fine dell’evento. Una raccolta di momenti spontanei, ritratti e gruppi da regalare ai vostri ospiti e da portare a casa.",
     description_en:
-      "Fine art prints on archival paper, chosen together, ready to be framed and lived with every day in your home.",
+      "Printed on archival paper and delivered at the end of the event. A collection of candid moments, portraits and group photographs to gift your guests and take home.",
   },
   {
     key: "seconda_giornata",

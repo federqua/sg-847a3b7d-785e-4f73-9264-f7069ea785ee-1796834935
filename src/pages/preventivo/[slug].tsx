@@ -7,8 +7,8 @@ import { QuoteSplash } from "@/components/quote/QuoteSplash";
 import { QuoteHeader } from "@/components/quote/QuoteHeader";
 import { QuoteCompactCarousel, QuoteImagineGallery } from "@/components/quote/QuoteGalleries";
 import { QuoteServices } from "@/components/quote/QuoteServices";
+import { QuoteReviews } from "@/components/quote/QuoteReviews";
 import { QuoteCheckout } from "@/components/quote/QuoteCheckout";
-import { QuoteLogos } from "@/components/quote/QuoteLogos";
 import { formatEventDate, quoteCopy } from "@/components/quote/quoteCopy";
 import { computeTotal, getPublicQuote, initialSelection, submitSelection, type PublicQuote, type QuoteLang } from "@/services/quoteService";
 
@@ -209,11 +209,18 @@ export default function QuotePage() {
         {/* Prima galleria: carosello orizzontale compatto */}
         <QuoteCompactCarousel images={gallery1Images} title={t.galleryTitle} />
 
-        {/* Sezione About Us (senza Our commitment) */}
-        <motion.section {...reveal} className="max-w-2xl mx-auto px-5 py-28 sm:py-40 text-center border-t border-black/10">
+        {/* Sezione About Us (descrizione aggiornata) */}
+        <motion.section {...reveal} className="max-w-2xl mx-auto px-5 py-28 sm:py-36 text-center border-t border-black/10">
           <h2 className="font-editorial text-3xl sm:text-5xl font-light text-black">{t.aboutTitle}</h2>
           <div className="mx-auto mt-6 mb-12 h-px w-10 bg-black/20" />
           <p className="text-black/75 text-base sm:text-lg leading-[1.9] tracking-[0.01em]">{t.aboutBody}</p>
+        </motion.section>
+
+        {/* Nuova sezione "La Mia Promessa" */}
+        <motion.section {...reveal} className="max-w-2xl mx-auto px-5 py-24 sm:py-32 text-center border-t border-black/10">
+          <h2 className="font-editorial text-3xl sm:text-5xl font-light text-black">{t.promiseTitle}</h2>
+          <div className="mx-auto mt-6 mb-10 h-px w-10 bg-black/20" />
+          <p className="text-black/75 text-base sm:text-lg leading-[1.9] tracking-[0.01em]">{t.promiseBody}</p>
         </motion.section>
 
         {/* Sezione Preventivo ("La vostra soluzione", senza sottotitolo) */}
@@ -228,19 +235,19 @@ export default function QuotePage() {
           />
         )}
 
-        {/* Seconda galleria (spostata DOPO il preventivo): "Immaginatevi qui" */}
+        {/* Seconda galleria (DOPO il preventivo): "Immaginatevi qui" */}
         <QuoteImagineGallery images={quote.gallery_2} title={t.gallery2Title} />
+
+        {/* Sezione Recensioni + Fascia Loghi reali (media.frontpagestudio.it/loghi) */}
+        <QuoteReviews t={t} logos={logos} />
 
         {/* Blocco conferma e riferimenti */}
         <QuoteCheckout quote={quote} lang={lang} total={total} expired={expired} onExpire={handleExpire} />
 
-        {/* Chiusura editoriale e loghi reali */}
-        <motion.section {...reveal} className="max-w-3xl mx-auto px-5 py-28 sm:py-36 text-center border-t border-black/10">
+        {/* Chiusura editoriale */}
+        <motion.section {...reveal} className="max-w-3xl mx-auto px-5 py-24 sm:py-32 text-center border-t border-black/10">
           <p className="font-editorial text-2xl sm:text-4xl font-light leading-snug text-black">{t.closing}</p>
           <p className="mt-10 font-editorial italic text-xl text-black/60">Federico</p>
-          <div className="mt-20">
-            <QuoteLogos logos={logos} />
-          </div>
         </motion.section>
 
         <footer className="border-t border-black/10 py-14 text-center space-y-3 bg-white">

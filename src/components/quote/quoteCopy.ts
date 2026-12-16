@@ -1,5 +1,10 @@
 import type { QuoteLang } from "@/services/quoteService";
 
+export interface QuoteReviewItem {
+  quote: string;
+  author: string;
+}
+
 const it = {
   musicOn: "Musica",
   musicOff: "Silenzio",
@@ -10,7 +15,10 @@ const it = {
   galleryTitle: "osservare raccontare conservare",
   aboutTitle: "About Us",
   aboutBody:
-    "Sono un fotografo e giornalista con quasi quindici anni di esperienza tra reportage, storie e grandi eventi in tutta Europa. Nei matrimoni non chiedo pose a comando e non vi separo dalla scena: osservo, leggo l'aria e scatto ciò che si vede per davvero. Ho solo una regola: dovete divertirvi. Io sarò lì a raccontarlo.",
+    "Sono narratore di professione, in ogni aspetto della mia vita. Ho documentato oltre 2.000 eventi fra Italia, Svizzera e Cina, passando dal Quirinale ai matrimoni privati. Nella vita privata, sono il fondatore di due progetti di promozione del territorio, fra i più seguiti in Italia. Raccontare storie è la mia vita, non solo un lavoro.",
+  promiseTitle: "La Mia Promessa",
+  promiseBody:
+    "Non troverai un artista stravagante e tantomeno le solite foto di chi dice di fare reportage e poi ti mette in posa.",
   gallery2Title: "Immaginatevi qui",
   swipe: "Scorri",
   proposalTitle: "La vostra soluzione",
@@ -18,6 +26,36 @@ const it = {
   included: "Incluso",
   optional: "Facoltativo",
   total: "Investimento",
+  reviewsEyebrow: "Testimonianze",
+  reviewsTitle: "Dicono di me",
+  reviews: [
+    {
+      quote:
+        "Federico è, ancora prima che un ottimo professionista, una persona meravigliosa. Sa metterti a tuo agio e raccontare ogni dettaglio con i suoi occhi. Sceglietelo e lo scoprirete anche voi.",
+      author: "Alessandra & Giovanni",
+    },
+    {
+      quote:
+        "Mi ha stupito rivedere me stessa in quelle foto rappresentata esattamente come mi sono sentita quel giorno, felice, una felicità che ha catturato in tutte le sue sfumature, con una discrezione che è forse lo strumento segreto di questo fotografo.",
+      author: "Gretha & Andrea",
+    },
+    {
+      quote:
+        "Non è stato solo un fotografo, ma una presenza rassicurante che ha saputo farmi sorridere anche nei momenti di maggiore agitazione. Ha catturato ogni istante con discrezione e sensibilità: naturali, spontanee e autentiche.",
+      author: "Rosa & David",
+    },
+    {
+      quote:
+        "Avevamo aspettative alte ma sono riuscite a superarle tutte. Le foto sono incredibili, roba da cinema! Flessibile con le nostre richieste, mai invasivo.",
+      author: "Stefano & Laura",
+    },
+    {
+      quote:
+        "Ha centrato quello che volevamo: la luce, i colori, la spontaneità degli scatti. Abbiamo ripercorso tutta la giornata e ci è venuta voglia di rifarla.",
+      author: "Daniele & Rosa",
+    },
+  ] as QuoteReviewItem[],
+  accreditationsLabel: "Accreditamenti internazionali",
   depositTitle: "Confermaci subito e non perdere la data",
   balance: "Saldo residuo",
   countdownTitle: "Questa proposta resta riservata per voi per",
@@ -57,7 +95,10 @@ const en: QuoteCopy = {
   galleryTitle: "observe tell preserve",
   aboutTitle: "About Us",
   aboutBody:
-    "I am a photographer and journalist with nearly fifteen years of experience across reportage, stories and major events throughout Europe. At weddings I never ask for staged poses and I never pull you away from the scene: I observe, read the air and photograph what truly unfolds. I have only one rule: you must enjoy yourselves. I will be there to tell it.",
+    "I am a storyteller by profession, in every aspect of my life. I have documented over 2,000 events across Italy, Switzerland and China, from the Quirinale Presidential Palace to private weddings. In my private life, I am the founder of two cultural heritage projects among the most followed in Italy. Telling stories is my life, not just a job.",
+  promiseTitle: "My Promise",
+  promiseBody:
+    "You won't find an extravagant artist, nor the usual photos of someone who claims to do reportage and then puts you in poses.",
   gallery2Title: "Picture yourselves here",
   swipe: "Swipe",
   proposalTitle: "Your solution",
@@ -65,6 +106,36 @@ const en: QuoteCopy = {
   included: "Included",
   optional: "Optional",
   total: "Investment",
+  reviewsEyebrow: "Testimonials",
+  reviewsTitle: "Kind words",
+  reviews: [
+    {
+      quote:
+        "With great discretion and professionalism, they captured every special moment without ever being intrusive. Beautiful, natural, and spontaneous photos just as we wanted, delivered in less than a month.",
+      author: "Carmen & Mike",
+    },
+    {
+      quote:
+        "Federico is, even before being an excellent professional, a wonderful person. He knows how to put you at ease and tell every detail through his eyes.",
+      author: "Alessandra & Giovanni",
+    },
+    {
+      quote:
+        "I was amazed to see myself in those photos represented exactly as I felt that day — a happiness he captured in all its nuances, with a discretion that is perhaps his secret tool.",
+      author: "Gretha & Andrea",
+    },
+    {
+      quote:
+        "We had high expectations and they exceeded them all. The photos are incredible, truly cinematic — flexible with our requests and never invasive.",
+      author: "Stefano & Laura",
+    },
+    {
+      quote:
+        "He hit exactly what we wanted: the light, the tones, the spontaneity of the shots. Looking through the gallery made us want to live the whole day over again.",
+      author: "Daniele & Rosa",
+    },
+  ],
+  accreditationsLabel: "International accreditations",
   depositTitle: "Confirm now and secure your date",
   balance: "Remaining balance",
   countdownTitle: "This proposal remains reserved for you for",
