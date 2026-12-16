@@ -29,8 +29,7 @@ export function QuoteAudioPlayer({ lang, audioUrl, enableMusic }: QuoteAudioPlay
   const audioRef = useRef<HTMLAudioElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const mutedByUserRef = useRef(false);
-  const playingRef = useRef(false);
-  const [muted, setMuted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const t = quoteCopy[lang];
 
   const active = enableMusic && Boolean(audioUrl);
@@ -40,31 +39,34 @@ export function QuoteAudioPlayer({ lang, audioUrl, enableMusic }: QuoteAudioPlay
     const audio = audioRef.current;
     if (!audio) return;
 
-    let cancelled = false;
+    mutedByUserRef.current = false;
 
     const removeUnlockListeners = () => {
-      window.removeEventListener("pointerdown", unlockOnGesture, true);
-      window.removeEventListener("touchstart", unlockOnGesture, true);
       window.removeEventListener("click", unlockOnGesture, true);
+      window.removeEventListener("touchend", unlockOnGesture, true);
+      window.removeEventListener("pointerup", unlockOnGesture, true);
       window.removeEventListener("keydown", unlockOnGesture, true);
     };
 
-    const startPlayback = async () => {
-      if (cancelled || mutedByUserRef.current || playingRef.current) return;
+    // Chiamata sincrona a audio.play() per compatibilita' con le policy di user-activation di Safari/Chrome.
+    const tryPlay = () => {
+      if (mutedByUserRef.current || !audio.paused) return;
       audio.muted = false;
-      audio.volume = 0;
-      try {
-        await audio.play();
-        if (cancelled || mutedByUserRef.current) {
-          audio.pause();
-          return;
-        }
-        playingRef.current = true;
-        setMuted(false);
-        fadeVolume(audio, TARGET_VOLUME);
-        removeUnlockListeners();
-      } catch {
-        // Autoplay bloccato dal browser prima di un'interazione utente: riprova al primo tocco/click.
+      if (audio.volume < 0.05) audio.volume = 0.08;
+      const promise = audio.play();
+      if (promise !== undefined) {
+        promise
+          .then(() => {
+            if (mutedByUserRef.current) {
+              audio.pause();
+              return;
+            }
+            fadeVolume(audio, TARGET_VOLUME);
+            removeUnlockListeners();
+          })
+          .catch(() => {
+            // Se il browser blocca l'autoplay senza gesto, resta in ascolto del primo click/tap.
+          });
       }
     };
 
@@ -72,74 +74,82 @@ export function QuoteAudioPlayer({ lang, audioUrl, enableMusic }: QuoteAudioPlay
       if (buttonRef.current && e.target instanceof Node && buttonRef.current.contains(e.target)) {
         return;
       }
-      startPlayback();
+      tryPlay();
     }
 
-    window.addEventListener("pointerdown", unlockOnGesture, { capture: true, passive: true });
-    window.addEventListener("touchstart", unlockOnGesture, { capture: true, passive: true });
-    window.addEventListener("click", unlockOnGesture, { capture: true, passive: true });
-    window.addEventListener("keydown", unlockOnGesture, { capture: true });
+    const onCanPlay = () => tryPlay();
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
 
-    startPlayback();
+    audio.addEventListener("canplay", onCanPlay);
+    audio.addEventListener("play", onPlay);
+    audio.addEventListener("pause", onPause);
+
+    window.addEventListener("click", unlockOnGesture, true);
+    window.addEventListener("touchend", unlockOnGesture, true);
+    window.addEventListener("pointerup", unlockOnGesture, true);
+    window.addEventListener("keydown", unlockOnGesture, true);
+
+    tryPlay();
 
     return () => {
-      cancelled = true;
+      audio.removeEventListener("canplay", onCanPlay);
+      audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("pause", onPause);
       removeUnlockListeners();
     };
   }, [active, audioUrl]);
 
   if (!active) return null;
 
-  const toggleMute = async () => {
+  const toggleAudio = () => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (!muted && playingRef.current) {
+    if (!audio.paused) {
       mutedByUserRef.current = true;
-      playingRef.current = false;
-      setMuted(true);
       fadeVolume(audio, 0, () => {
         audio.pause();
       });
       return;
     }
 
-    if (!muted && !playingRef.current) {
-      // Se l'utente clicca il tasto prima che l'autoplay si sia sbloccato, considera il click come mute o avvio:
-      // se l'icona mostra volume attivo ma il browser non aveva ancora avviato l'audio, lo mette in mute.
-      mutedByUserRef.current = true;
-      setMuted(true);
-      audio.pause();
-      return;
-    }
-
     mutedByUserRef.current = false;
-    setMuted(false);
     audio.muted = false;
-    audio.volume = 0;
-    try {
-      await audio.play();
-      playingRef.current = true;
-      fadeVolume(audio, TARGET_VOLUME);
-    } catch {
-      playingRef.current = false;
-      setMuted(true);
+    audio.volume = 0.08;
+    const promise = audio.play();
+    if (promise !== undefined) {
+      promise
+        .then(() => {
+          fadeVolume(audio, TARGET_VOLUME);
+        })
+        .catch(() => {
+          setIsPlaying(false);
+        });
     }
   };
 
   return (
     <>
-      <audio ref={audioRef} src={audioUrl ?? undefined} loop preload="auto" playsInline className="hidden" />
+      <audio
+        ref={audioRef}
+        src={audioUrl ?? undefined}
+        autoPlay
+        loop
+        preload="auto"
+        playsInline
+        className="hidden"
+      />
       <button
         ref={buttonRef}
         type="button"
-        onClick={toggleMute}
-        aria-label={muted ? t.musicOn : t.musicOff}
-        aria-pressed={muted}
+        onClick={toggleAudio}
+        aria-label={isPlaying ? t.musicOff : t.musicOn}
+        aria-pressed={!isPlaying}
         className="fixed bottom-6 right-6 z-[70] h-11 w-11 sm:w-auto sm:px-4 rounded-full bg-white/92 backdrop-blur-md border border-black/20 shadow-sm flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.22em] text-black/80 hover:border-black hover:text-black transition-all duration-300"
       >
-        {muted ? <VolumeX className="w-4 h-4" strokeWidth={1.6} /> : <Volume2 className="w-4 h-4" strokeWidth={1.6} />}
-        <span className="hidden sm:inline">{muted ? t.musicOff : t.musicOn}</span>
+        {isPlaying ? <Volume2 className="w-4 h-4" strokeWidth={1.6} /> : <VolumeX className="w-4 h-4" strokeWidth={1.6} />}
+        <span className="hidden sm:inline">{isPlaying ? t.musicOn : t.musicOff}</span>
       </button>
     </>
   );
