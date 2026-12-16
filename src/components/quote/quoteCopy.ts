@@ -12,13 +12,10 @@ const it = {
   motto: "Osservare · Raccontare · Conservare",
   forYou: "Una proposta pensata per",
   letterTitle: "Una lettera per voi",
-  galleryTitle: "osservare raccontare conservare",
+  galleryTitle: "Osservare · raccontare · conservare",
   aboutTitle: "About Us",
   aboutBody:
     "Sono narratore di professione, in ogni aspetto della mia vita. Ho documentato oltre 2.000 eventi fra Italia, Svizzera e Cina, passando dal Quirinale ai matrimoni privati. Nella vita privata, sono il fondatore di due progetti di promozione del territorio, fra i più seguiti in Italia. Raccontare storie è la mia vita, non solo un lavoro.",
-  promiseTitle: "La Mia Promessa",
-  promiseBody:
-    "Non troverai un artista stravagante e tantomeno le solite foto di chi dice di fare reportage e poi ti mette in posa.",
   gallery2Title: "Immaginatevi qui",
   swipe: "Scorri",
   proposalTitle: "La vostra soluzione",
@@ -92,13 +89,10 @@ const en: QuoteCopy = {
   motto: "Observe · Tell · Preserve",
   forYou: "A proposal crafted for",
   letterTitle: "A letter for you",
-  galleryTitle: "observe tell preserve",
+  galleryTitle: "Observe · tell · preserve",
   aboutTitle: "About Us",
   aboutBody:
     "I am a storyteller by profession, in every aspect of my life. I have documented over 2,000 events across Italy, Switzerland and China, from the Quirinale Presidential Palace to private weddings. In my private life, I am the founder of two cultural heritage projects among the most followed in Italy. Telling stories is my life, not just a job.",
-  promiseTitle: "My Promise",
-  promiseBody:
-    "You won't find an extravagant artist, nor the usual photos of someone who claims to do reportage and then puts you in poses.",
   gallery2Title: "Picture yourselves here",
   swipe: "Swipe",
   proposalTitle: "Your solution",

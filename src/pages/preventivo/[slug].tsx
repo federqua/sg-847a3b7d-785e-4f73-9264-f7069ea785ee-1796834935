@@ -216,13 +216,6 @@ export default function QuotePage() {
           <p className="text-black/75 text-base sm:text-lg leading-[1.9] tracking-[0.01em]">{t.aboutBody}</p>
         </motion.section>
 
-        {/* Nuova sezione "La Mia Promessa" */}
-        <motion.section {...reveal} className="max-w-2xl mx-auto px-5 py-24 sm:py-32 text-center border-t border-black/10">
-          <h2 className="font-editorial text-3xl sm:text-5xl font-light text-black">{t.promiseTitle}</h2>
-          <div className="mx-auto mt-6 mb-10 h-px w-10 bg-black/20" />
-          <p className="text-black/75 text-base sm:text-lg leading-[1.9] tracking-[0.01em]">{t.promiseBody}</p>
-        </motion.section>
-
         {/* Sezione Preventivo ("La vostra soluzione", senza sottotitolo) */}
         {hasServices && (
           <QuoteServices
