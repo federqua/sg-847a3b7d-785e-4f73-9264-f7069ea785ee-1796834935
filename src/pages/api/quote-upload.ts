@@ -72,17 +72,19 @@ async function tryTranscodeToM4a(input: Buffer, ext: string): Promise<Buffer | n
 async function processMedia(
   buffer: Buffer,
   contentType: string,
-  fileName: string
+  fileName: string,
+  folder: string
 ): Promise<{ data: Buffer; ext: string; mime: string }> {
   const ext = (fileName.split(".").pop() || "").toLowerCase();
   const isImage =
-    contentType.startsWith("image/") || ["jpg", "jpeg", "png", "webp", "heic", "avif", "gif"].includes(ext);
+    contentType.startsWith("image/") || ["jpg", "jpeg", "png", "webp", "heic", "avif", "gif", "svg"].includes(ext);
 
   if (isImage) {
+    const isLogo = folder === "loghi" || folder.startsWith("loghi/");
     const webp = await sharp(buffer)
       .rotate()
-      .resize(2000, 2000, { fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 80 })
+      .resize(isLogo ? 800 : 2000, isLogo ? 800 : 2000, { fit: "inside", withoutEnlargement: true })
+      .webp(isLogo ? { quality: 92, alphaQuality: 100 } : { quality: 80 })
       .toBuffer();
     return { data: webp, ext: "webp", mime: "image/webp" };
   }
@@ -184,7 +186,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const contentType = String(req.headers["content-type"] || "application/octet-stream");
     const folder = sanitizeFolder(String(req.headers["x-folder"] || "quotes"));
 
-    const processed = await processMedia(raw, contentType, fileName);
+    const processed = await processMedia(raw, contentType, fileName, folder);
 
     const useHostinger = Boolean(process.env.HOSTINGER_UPLOAD_URL && process.env.HOSTINGER_UPLOAD_TOKEN);
     const url = useHostinger

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Music, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Music, Trash2, Upload } from "lucide-react";
 import { QuotePhotoBrowser } from "@/components/admin/QuotePhotoBrowser";
 import {
   addAudio,
@@ -17,6 +17,7 @@ export function QuoteMediaTab() {
   const [settings, setSettings] = useState<QuoteSettings | null>(null);
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [uploadingLogos, setUploadingLogos] = useState(false);
   const [targetGallery, setTargetGallery] = useState<"default_gallery_1" | "default_gallery_2">("default_gallery_1");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -45,6 +46,53 @@ export function QuoteMediaTab() {
     }
     setUploadingAudio(false);
     e.target.value = "";
+    load();
+  };
+
+  const handleLogos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setUploadingLogos(true);
+    setMessage(null);
+
+    const urls: string[] = [];
+    for (const file of files) {
+      const res = await uploadQuoteMedia(file, "loghi");
+      if (res.url) {
+        urls.push(res.url);
+      } else {
+        setMessage({ ok: false, text: res.error ?? `Errore su ${file.name}` });
+      }
+    }
+
+    if (urls.length > 0) {
+      const current = settings ?? (await getSettings());
+      const existing = current?.default_logos ?? [];
+      const saved = await saveSettings({ default_logos: [...existing, ...urls.filter((u) => !existing.includes(u))] });
+      setMessage(
+        saved.ok
+          ? { ok: true, text: `${urls.length} logo/loghi caricati in media.frontpagestudio.it/loghi.` }
+          : { ok: false, text: saved.error ?? "Errore nel salvataggio dei loghi." }
+      );
+      load();
+    }
+
+    setUploadingLogos(false);
+    e.target.value = "";
+  };
+
+  const moveLogo = async (index: number, dir: -1 | 1) => {
+    const logos = [...(settings?.default_logos ?? [])];
+    const target = index + dir;
+    if (target < 0 || target >= logos.length) return;
+    [logos[index], logos[target]] = [logos[target], logos[index]];
+    await saveSettings({ default_logos: logos });
+    load();
+  };
+
+  const removeLogo = async (index: number) => {
+    const logos = (settings?.default_logos ?? []).filter((_, i) => i !== index);
+    await saveSettings({ default_logos: logos });
     load();
   };
 
@@ -104,9 +152,52 @@ export function QuoteMediaTab() {
     load();
   };
 
+  const logos = settings?.default_logos ?? [];
+
   return (
     <div className="space-y-16">
       {message && <p role="status" className={`text-sm ${message.ok ? "text-emerald-300" : "text-red-300"}`}>{message.text}</p>}
+
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-serif text-2xl mb-2">Loghi (media.frontpagestudio.it/loghi)</h2>
+            <p className="text-xs text-stone-500">
+              Carica i loghi (ANFM, Fearless Photographers, MyWed, ecc.) in PNG/SVG/WebP trasparenti: vengono salvati in{" "}
+              <code className="text-stone-300">loghi/</code> e mostrati nella copertina iniziale e in fondo al preventivo.
+            </p>
+          </div>
+          <label className="inline-flex h-10 px-4 border border-white/15 text-xs items-center gap-2 cursor-pointer hover:border-amber-500/60">
+            <Upload className="w-4 h-4" /> {uploadingLogos ? "Caricamento loghi..." : "Carica loghi"}
+            <input type="file" accept="image/*,.svg,.png,.webp" multiple className="hidden" onChange={handleLogos} disabled={uploadingLogos} />
+          </label>
+        </div>
+
+        {logos.length === 0 ? (
+          <p className="text-sm text-stone-500 py-8 text-center border border-dashed border-white/10">
+            Nessun logo caricato. Carica i file per sostituire i badge testuali nella copertina e nel footer.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+            {logos.map((url, i) => (
+              <div key={url + i} className="group relative bg-white p-4 h-24 flex items-center justify-center overflow-hidden">
+                <img src={url} alt={`Logo ${i + 1}`} className="max-h-12 max-w-full object-contain" />
+                <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
+                  <button type="button" aria-label="Sposta prima" onClick={() => moveLogo(i, -1)} className="p-1.5 bg-white/15 text-white hover:bg-white/30">
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button type="button" aria-label="Sposta dopo" onClick={() => moveLogo(i, 1)} className="p-1.5 bg-white/15 text-white hover:bg-white/30">
+                    <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
+                  </button>
+                  <button type="button" aria-label="Rimuovi logo" onClick={() => removeLogo(i)} className="p-1.5 bg-red-500/60 text-white hover:bg-red-500">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section>
         <h2 className="font-serif text-2xl mb-2">Musica</h2>

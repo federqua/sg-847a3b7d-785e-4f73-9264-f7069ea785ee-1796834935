@@ -93,6 +93,7 @@ export function QuoteSettingsTab() {
           default_deposit: 1000,
           default_gallery_1: [],
           default_gallery_2: [],
+          default_logos: [],
           default_audio_track_id: null,
         }
       );

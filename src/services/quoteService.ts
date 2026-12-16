@@ -75,6 +75,7 @@ export interface QuoteSettings {
   default_deposit: number;
   default_gallery_1: string[];
   default_gallery_2: string[];
+  default_logos: string[];
   default_audio_track_id: string | null;
 }
 
@@ -106,6 +107,7 @@ export interface PublicQuote extends Quote {
   services: QuoteServiceItem[];
   gallery_1: string[];
   gallery_2: string[];
+  logos: string[];
   audio_url: string | null;
 }
 

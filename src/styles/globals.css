@@ -43,3 +43,17 @@
   background-color: #f3f3f3;
   color: #000;
 }
+
+.quote-editorial {
+  font-family: 'Telegraf', 'PP Telegraf', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+.quote-editorial h1,
+.quote-editorial h2,
+.quote-editorial h3,
+.quote-editorial h4,
+.quote-editorial .font-editorial {
+  font-family: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
+}
