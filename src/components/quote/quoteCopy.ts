@@ -8,6 +8,7 @@ export interface QuoteReviewItem {
 const it = {
   musicOn: "Musica",
   musicOff: "Silenzio",
+  enterProposal: "Apri la proposta",
   diary: "The Frontpage Wedding Diary",
   motto: "Osservare · Raccontare · Conservare",
   forYou: "Una proposta pensata per",
@@ -85,6 +86,7 @@ export type QuoteCopy = typeof it;
 const en: QuoteCopy = {
   musicOn: "Music",
   musicOff: "Silence",
+  enterProposal: "Open proposal",
   diary: "The Frontpage Wedding Diary",
   motto: "Observe · Tell · Preserve",
   forYou: "A proposal crafted for",

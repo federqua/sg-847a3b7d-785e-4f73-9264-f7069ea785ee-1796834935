@@ -5,7 +5,7 @@ import { Cormorant_Garamond } from "next/font/google";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { QuoteSplash } from "@/components/quote/QuoteSplash";
 import { QuoteHeader } from "@/components/quote/QuoteHeader";
-import { QuoteAudioPlayer } from "@/components/quote/QuoteAudioPlayer";
+import { QuoteAudioPlayer, useQuoteAudio } from "@/components/quote/QuoteAudioPlayer";
 import { QuoteCompactCarousel, QuoteImagineGallery } from "@/components/quote/QuoteGalleries";
 import { QuoteServices } from "@/components/quote/QuoteServices";
 import { QuoteReviews } from "@/components/quote/QuoteReviews";
@@ -144,6 +144,7 @@ export default function QuotePage() {
   const handleExpire = useCallback(() => setExpired(true), []);
   const total = useMemo(() => (quote ? computeTotal(quote.services, selected, quote.package_price) : 0), [quote, selected]);
   const t = quoteCopy[lang];
+  const audio = useQuoteAudio(quote?.audio_url ?? null, Boolean(quote?.enable_music));
 
   const toggle = (id: string) => {
     const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
@@ -184,11 +185,26 @@ export default function QuotePage() {
       </Head>
 
       <div className={`${cormorant.variable} quote-editorial min-h-screen bg-white text-black`}>
-        <QuoteSplash logos={logos} title={t.diary} />
+        <QuoteSplash
+          logos={logos}
+          title={t.diary}
+          enterLabel={t.enterProposal}
+          audioActive={audio.active}
+          audioPlaying={audio.isPlaying}
+          waitForAudioGesture={audio.requiresInteraction}
+          onEnter={audio.startFromGesture}
+        />
 
         <QuoteHeader lang={lang} onLangChange={setLang} />
 
-        <QuoteAudioPlayer lang={lang} audioUrl={quote.audio_url} enableMusic={quote.enable_music} />
+        <QuoteAudioPlayer
+          lang={lang}
+          audioUrl={quote.audio_url}
+          active={audio.active}
+          audioRef={audio.audioRef}
+          isPlaying={audio.isPlaying}
+          onToggle={audio.toggle}
+        />
 
         <HeroSection
           hero={hero}
